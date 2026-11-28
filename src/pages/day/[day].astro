@@ -1,0 +1,793 @@
+---
+export const prerender = true;
+
+import { getCollection, render } from "astro:content";
+import SiteHeader from "../../components/SiteHeader.astro";
+import Layout from "../../layouts/Layout.astro";
+import {
+	ADVENT_YEAR,
+	daysUntilDoor,
+	formatDoorOpensIn,
+	getCategoryAccent,
+	getDoorUnlockIso,
+	getEffectiveAdventDate,
+	getNaturalUnlockedDay,
+	getTodayDoorNumber,
+	isDoorUnlocked,
+	TOTAL_DOORS,
+} from "../../lib/advent";
+
+export async function getStaticPaths() {
+	const effective = getEffectiveAdventDate();
+	const entries = await getCollection("doors");
+	const naturalUnlocked = getNaturalUnlockedDay(effective.date);
+	const todayDoorNum = getTodayDoorNumber(effective.date);
+	const simulatedDateIso = effective.source === "system" ? null : effective.iso;
+
+	const byDay = new Map(entries.map((entry) => [entry.data.day, entry]));
+
+	const todayEntry =
+		todayDoorNum !== null && isDoorUnlocked(todayDoorNum, effective)
+			? byDay.get(todayDoorNum)
+			: undefined;
+	const todayLink = todayEntry
+		? {
+				day: todayEntry.data.day,
+				title: todayEntry.data.title,
+			}
+		: null;
+
+	return Array.from({ length: TOTAL_DOORS }, (_, index) => {
+		const day = index + 1;
+
+		// Locked doors never receive content metadata so future lessons cannot leak.
+		if (!isDoorUnlocked(day, effective)) {
+			return {
+				params: { day: String(day) },
+				props: {
+					kind: "sealed" as const,
+					day,
+					daysRemaining: daysUntilDoor(day, effective.date),
+					unlockIso: getDoorUnlockIso(day),
+					simulatedDateIso,
+					todayLink,
+				},
+			};
+		}
+
+		const entry = byDay.get(day);
+		if (!entry) {
+			throw new Error(`Missing content entry for Advent door ${day}`);
+		}
+
+		const prevEntry =
+			day > 1 && isDoorUnlocked(day - 1, effective)
+				? byDay.get(day - 1)
+				: undefined;
+		const nextEntry =
+			day < TOTAL_DOORS && isDoorUnlocked(day + 1, effective)
+				? byDay.get(day + 1)
+				: undefined;
+
+		const nextLocked =
+			day < TOTAL_DOORS && !nextEntry
+				? {
+						day: day + 1,
+						daysRemaining: daysUntilDoor(day + 1, effective.date),
+						unlockIso: getDoorUnlockIso(day + 1),
+					}
+				: null;
+
+		return {
+			params: { day: String(day) },
+			props: {
+				kind: "open" as const,
+				entry,
+				accent: getCategoryAccent(entry.data.category),
+				isPreview: effective.unlockAll && day > naturalUnlocked,
+				simulatedDateIso,
+				prev: prevEntry
+					? {
+							day: prevEntry.data.day,
+							title: prevEntry.data.title,
+							category: prevEntry.data.category,
+							accent: getCategoryAccent(prevEntry.data.category),
+						}
+					: null,
+				next: nextEntry
+					? {
+							day: nextEntry.data.day,
+							title: nextEntry.data.title,
+							category: nextEntry.data.category,
+							accent: getCategoryAccent(nextEntry.data.category),
+						}
+					: null,
+				nextLocked,
+			},
+		};
+	});
+}
+
+const props = Astro.props;
+const rendered = props.kind === "open" ? await render(props.entry) : null;
+const Content = rendered?.Content;
+---
+
+{props.kind === "sealed" ? (
+	<Layout
+		title={`Door ${props.day} ${formatDoorOpensIn(props.daysRemaining)} — Advent of AI ${ADVENT_YEAR}`}
+		description={`Door ${props.day} unlocks December ${props.day}, ${ADVENT_YEAR} at 00:00 UTC.`}
+	>
+		<div class="cover page">
+			<div class="center shell">
+				<SiteHeader showBackLink />
+			</div>
+
+			<main class="center stack centered sealed-view">
+				<div class="sealed-tile" aria-hidden="true">
+					<span class="sealed-number">{props.day}</span>
+				</div>
+
+				<h1 class="sealed-heading">
+					{`Door ${props.day} ${formatDoorOpensIn(props.daysRemaining)}`}
+				</h1>
+
+				<p class="sealed-schedule">
+					{`Unlocks December ${props.day}, ${ADVENT_YEAR} at 00:00 UTC`}
+				</p>
+
+				<p
+					class="sealed-clock"
+					data-countdown-target={props.unlockIso}
+					data-countdown-base={props.simulatedDateIso ?? undefined}
+					data-countdown-done="00:00:00"
+					aria-live="off"
+				>
+					{props.daysRemaining <= 1
+						? "--:--:--"
+						: `${props.daysRemaining}d --:--:--`}
+				</p>
+
+				<div class="cluster sealed-actions">
+					{props.todayLink && (
+						<a href={`/day/${props.todayLink.day}`} class="box cta-today">
+							{`Read today's lesson — Day ${props.todayLink.day}`}
+						</a>
+					)}
+					<a href="/" class="box cta-calendar">
+						&larr; All doors
+					</a>
+				</div>
+			</main>
+		</div>
+	</Layout>
+) : (
+	<Layout
+		title={`Day ${props.entry.data.day}: ${props.entry.data.title} — Advent of AI ${ADVENT_YEAR}`}
+		description={props.entry.data.summary}
+		ogTitle={`Day ${props.entry.data.day} — ${props.entry.data.title}`}
+		ogDescription={props.entry.data.summary}
+	>
+		<div class="cover page" data-accent={props.accent}>
+			<div class="center shell">
+				<div class="stack page-flow">
+					<SiteHeader showBackLink />
+
+					<main class="stack article-flow">
+						{/* Single left edge: compact day tile sits above the title. */}
+						<header class="stack article-head">
+							<div class="cluster head-meta">
+								<span class="day-tile">{`Day ${props.entry.data.day}`}</span>
+								<span class="chip chip-category">
+									{props.entry.data.category}
+								</span>
+								{props.isPreview && (
+									<span class="chip chip-preview">Dev preview</span>
+								)}
+								<span class="meta-text">
+									{`December ${props.entry.data.day}, ${ADVENT_YEAR} · ${props.entry.data.readingTime}`}
+								</span>
+							</div>
+
+							<h1 class="door-heading">{props.entry.data.title}</h1>
+							<p class="door-summary">{props.entry.data.summary}</p>
+						</header>
+
+						<article class="stack prose">{Content && <Content />}</article>
+
+						<aside class="box stack callout-takeaway" aria-label="Takeaway">
+							<p class="callout-label">Takeaway</p>
+							<p class="callout-text">{props.entry.data.takeaway}</p>
+						</aside>
+
+						<nav class="container pager" aria-label="Advent day navigation">
+							<div class="pager-row">
+								{props.prev ? (
+									<a
+										href={`/day/${props.prev.day}`}
+										class="box stack pager-card"
+										data-accent={props.prev.accent}
+									>
+										<span class="pager-dir">
+											{`\u2190 Day ${props.prev.day} · ${props.prev.category}`}
+										</span>
+										<span class="pager-title">{props.prev.title}</span>
+									</a>
+								) : (
+									<div class="pager-spacer" aria-hidden="true" />
+								)}
+
+								<a href="/" class="box pager-all">
+									All doors
+								</a>
+
+								{props.next ? (
+									<a
+										href={`/day/${props.next.day}`}
+										class="box stack pager-card pager-card-next"
+										data-accent={props.next.accent}
+									>
+										<span class="pager-dir">
+											{`Day ${props.next.day} · ${props.next.category} \u2192`}
+										</span>
+										<span class="pager-title">{props.next.title}</span>
+									</a>
+								) : props.nextLocked ? (
+									<a
+										href={`/day/${props.nextLocked.day}`}
+										class="box stack pager-card pager-card-next pager-card-locked"
+									>
+										<span class="pager-dir">
+											{`Next · Door ${props.nextLocked.day}`}
+										</span>
+										<span
+											class="pager-title pager-countdown"
+											data-countdown-target={props.nextLocked.unlockIso}
+											data-countdown-base={props.simulatedDateIso ?? undefined}
+											data-countdown-prefix="Opens in "
+											data-countdown-done="Opening now"
+										>
+											{props.nextLocked.daysRemaining === 1
+												? "Opens tomorrow"
+												: `Opens in ${props.nextLocked.daysRemaining} days`}
+										</span>
+									</a>
+								) : (
+									<div class="pager-spacer" aria-hidden="true" />
+								)}
+							</div>
+						</nav>
+					</main>
+				</div>
+			</div>
+		</div>
+	</Layout>
+)}
+
+<style>
+	.page {
+		--cover-space: var(--space-s-l);
+		--door-accent: var(--color-purple);
+		--door-on-accent: var(--color-plum);
+	}
+
+	/* Category-derived accent tokens (shared by page root and pager cards). */
+	[data-accent="orange"] {
+		--door-accent: var(--color-orange);
+		--door-on-accent: var(--color-paper);
+	}
+
+	[data-accent="purple"] {
+		--door-accent: var(--color-purple);
+		--door-on-accent: var(--color-plum);
+	}
+
+	[data-accent="coral"] {
+		--door-accent: var(--color-coral);
+		--door-on-accent: var(--color-paper);
+	}
+
+	[data-accent="lavender"] {
+		--door-accent: var(--color-lavender);
+		--door-on-accent: var(--color-plum);
+	}
+
+	[data-accent="mint"] {
+		--door-accent: var(--color-mint);
+		--door-on-accent: var(--color-forest);
+	}
+
+	[data-accent="cream"] {
+		--door-accent: var(--color-cream);
+		--door-on-accent: var(--color-paper);
+	}
+
+	.shell {
+		--center-max: 46rem;
+		inline-size: 100%;
+	}
+
+	.page-flow {
+		--stack-space: var(--space-l);
+	}
+
+	.article-flow {
+		--stack-space: var(--space-xl);
+	}
+
+	/* Article header: tile above title, all aligned to one left edge. */
+	.article-head {
+		--stack-space: var(--space-s);
+		--dot: calc(var(--border-medium) * 1.25);
+
+		padding-block-end: calc(var(--space-m) + var(--dot));
+		background:
+			radial-gradient(
+				circle closest-side,
+				color-mix(in oklch, var(--color-silver) 45%, transparent) 100%,
+				transparent
+			)
+			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
+	}
+
+	.head-meta {
+		--cluster-space: var(--space-xs);
+		--cluster-align: center;
+	}
+
+	.day-tile {
+		--py: 0.35em;
+		display: inline-flex;
+		align-items: center;
+		padding: var(--py) calc(var(--py) + var(--half-leading));
+		border-radius: var(--py);
+		background-color: var(--door-accent);
+		color: var(--door-on-accent);
+		font-family: var(--font-display);
+		font-size: var(--step-0);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+
+	.chip {
+		--py: 0.35em;
+		display: inline-flex;
+		align-items: center;
+		padding: var(--py) calc(var(--py) + var(--half-leading));
+		border-radius: var(--py);
+		font-size: var(--step--2);
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.chip-category {
+		border: var(--border-thin) solid var(--door-accent);
+		color: var(--color-ink);
+	}
+
+	.chip-preview {
+		background-color: var(--color-gray);
+		color: var(--color-paper);
+	}
+
+	.meta-text {
+		color: var(--color-silver);
+		font-size: var(--step--1);
+		font-weight: 500;
+	}
+
+	.door-heading {
+		font-family: var(--font-display);
+		font-size: var(--step-4);
+		line-height: 1.08;
+		letter-spacing: -0.01em;
+		color: var(--color-ink);
+	}
+
+	.door-summary {
+		color: var(--color-silver);
+		font-size: var(--step-1);
+		line-height: 1.4;
+	}
+
+	/*
+	 * Article body: white headings & white links with category-colored accents
+	 * for strong AA/AAA contrast, dark code panels, and framed Takeaway callout.
+	 */
+	.prose {
+		--stack-space: var(--space-m);
+
+		& :global(h2) {
+			padding-inline-start: var(--space-xs);
+			border-inline-start: var(--border-thick) solid var(--door-accent);
+			color: var(--color-ink);
+			font-size: var(--step-2);
+			font-weight: 800;
+			letter-spacing: -0.01em;
+			line-height: 1.2;
+			margin-block-start: var(--space-l);
+		}
+
+		& :global(h3) {
+			color: var(--color-ink);
+			font-size: var(--step-1);
+			font-weight: 800;
+			line-height: 1.25;
+			margin-block-start: var(--space-m);
+		}
+
+		& :global(p) {
+			color: color-mix(in oklch, var(--color-ink) 92%, var(--color-silver));
+		}
+
+		& :global(strong) {
+			color: var(--color-ink);
+			font-weight: 800;
+		}
+
+		& :global(ul),
+		& :global(ol) {
+			margin: 0;
+			padding-inline-start: var(--space-m);
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-2xs);
+			color: color-mix(in oklch, var(--color-ink) 92%, var(--color-silver));
+		}
+
+		/* White text with category-colored underline passes AAA cleanly. */
+		& :global(a) {
+			color: var(--color-ink);
+			text-decoration: underline;
+			text-decoration-color: var(--door-accent);
+			text-decoration-thickness: var(--border-medium);
+			text-underline-offset: 0.2em;
+
+			&:focus-visible {
+				outline: var(--border-thick) solid var(--color-focus);
+				outline-offset: var(--border-medium);
+			}
+		}
+
+		& :global(:not(pre) > code) {
+			--py: 0.14em;
+			padding: var(--py) calc(var(--py) + 0.25em);
+			border-radius: var(--radius-s);
+			background-color: color-mix(
+				in oklch,
+				var(--color-ink) 10%,
+				var(--color-paper)
+			);
+			color: var(--color-ink);
+			font-size: 0.9em;
+		}
+
+		& :global(blockquote) {
+			padding-inline-start: var(--space-m);
+			border-inline-start: var(--border-thick) solid var(--door-accent);
+			color: var(--color-silver);
+		}
+
+		& :global(.expressive-code) {
+			max-inline-size: 100%;
+		}
+	}
+
+	/* Takeaway callout box aligned to the same left edge as the article prose. */
+	.callout-takeaway {
+		--box-padding: var(--space-m);
+		--box-border-width: var(--border-medium);
+		--stack-space: var(--space-2xs);
+
+		border-color: color-mix(
+			in oklch,
+			var(--door-accent) 45%,
+			var(--color-paper)
+		);
+		border-inline-start-width: calc(var(--border-thick) * 1.5);
+		border-inline-start-color: var(--door-accent);
+		border-radius: var(--space-2xs);
+		background-color: color-mix(
+			in oklch,
+			var(--door-accent) 9%,
+			var(--color-paper)
+		);
+	}
+
+	.callout-label {
+		color: var(--door-accent);
+		font-size: var(--step--2);
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.callout-text {
+		color: var(--color-ink);
+		font-weight: 500;
+	}
+
+	/* Bottom navigation: Previous (in its own color) + All doors + Next in one row. */
+	.pager {
+		--dot: calc(var(--border-medium) * 1.25);
+
+		padding-block-start: calc(var(--space-l) + var(--dot));
+		background:
+			radial-gradient(
+				circle closest-side,
+				color-mix(in oklch, var(--color-silver) 45%, transparent) 100%,
+				transparent
+			)
+			center top / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
+	}
+
+	.pager-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		gap: var(--space-s);
+		align-items: stretch;
+	}
+
+	@container (max-width: 38rem) {
+		.pager-row {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.pager-card {
+		--u: var(--border-thick);
+		--side: var(--border-thick);
+		--lift: 0px;
+		--box-padding: var(--space-s);
+		--box-border-width: var(--border-medium);
+		--stack-space: var(--space-3xs);
+
+		margin-block-end: var(--side);
+		border-color: color-mix(
+			in oklch,
+			var(--door-accent) 55%,
+			var(--color-paper)
+		);
+		border-radius: var(--space-2xs);
+		background-color: color-mix(
+			in oklch,
+			var(--color-ink) 3%,
+			var(--color-paper)
+		);
+		color: var(--color-ink);
+		text-decoration: none;
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0
+			color-mix(in oklch, var(--door-accent) 60%, var(--color-paper));
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease),
+			border-color var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (hover: hover) {
+			&:not(.pager-card-locked):hover {
+				--lift: var(--border-medium);
+				border-color: var(--door-accent);
+				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--door-accent);
+			}
+		}
+	}
+
+	.pager-card-next {
+		text-align: end;
+		align-items: flex-end;
+	}
+
+	.pager-card-locked {
+		margin-block-end: 0;
+		border-style: dashed;
+		border-color: color-mix(in oklch, var(--color-silver) 42%, transparent);
+		background-image: repeating-linear-gradient(
+			-45deg,
+			transparent 0 calc(var(--u) * 2),
+			color-mix(in oklch, var(--color-silver) 5%, transparent)
+				calc(var(--u) * 2) calc(var(--u) * 3)
+		);
+		box-shadow: none;
+		color: var(--color-silver);
+
+		@media (hover: hover) {
+			&:hover {
+				border-color: color-mix(in oklch, var(--color-silver) 75%, transparent);
+			}
+		}
+	}
+
+	.pager-dir {
+		font-size: var(--step--2);
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--door-accent);
+	}
+
+	.pager-card-locked .pager-dir {
+		color: var(--color-silver);
+	}
+
+	.pager-title {
+		font-size: var(--step--1);
+		font-weight: 800;
+		line-height: 1.25;
+		color: var(--color-ink);
+	}
+
+	.pager-countdown {
+		font-variant-numeric: tabular-nums;
+		color: var(--color-silver);
+	}
+
+	/* Pressable "All doors" button centered in the same navigation row. */
+	.pager-all {
+		--py: 0.6em;
+		--side: var(--border-thick);
+		--lift: 0px;
+		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 2);
+		--box-border-width: 0px;
+
+		align-self: center;
+		justify-self: center;
+		margin-block-end: var(--side);
+		border-radius: calc(var(--py) + 0.5lh);
+		background-color: var(--color-indigo);
+		color: var(--color-ink);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		line-height: 1;
+		text-decoration: none;
+		text-transform: uppercase;
+		white-space: nowrap;
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: var(--border-medium);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--border-medium) * -1);
+		}
+	}
+
+	/* Sealed future door view (replaces 404 on valid future door URLs). */
+	.sealed-view {
+		--center-max: 36rem;
+		--stack-space: var(--space-m);
+		inline-size: 100%;
+	}
+
+	.sealed-tile {
+		--u: var(--border-thick);
+		display: inline-grid;
+		place-items: center;
+		inline-size: calc(var(--space-3xl) * 1.15);
+		block-size: calc(var(--space-3xl) * 1.15);
+		border: var(--border-medium) dashed
+			color-mix(in oklch, var(--color-silver) 55%, transparent);
+		border-radius: var(--space-xs);
+		background-color: color-mix(
+			in oklch,
+			var(--color-ink) 3%,
+			var(--color-paper)
+		);
+		background-image: repeating-linear-gradient(
+			-45deg,
+			transparent 0 calc(var(--u) * 2),
+			color-mix(in oklch, var(--color-silver) 7%, transparent)
+				calc(var(--u) * 2) calc(var(--u) * 3)
+		);
+	}
+
+	.sealed-number {
+		font-family: var(--font-display);
+		font-size: var(--step-6);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		color: var(--color-silver);
+	}
+
+	.sealed-heading {
+		font-family: var(--font-display);
+		font-size: var(--step-4);
+		line-height: 1.08;
+		color: var(--color-ink);
+	}
+
+	.sealed-schedule {
+		color: var(--color-silver);
+		font-size: var(--step-0);
+		font-weight: 600;
+	}
+
+	.sealed-clock {
+		font-family: var(--font-display);
+		font-size: var(--step-5);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		color: var(--color-cream);
+	}
+
+	.sealed-actions {
+		--cluster-space: var(--space-s);
+		--cluster-align: center;
+		margin-block-start: var(--space-xs);
+	}
+
+	.cta-today {
+		background-color: var(--color-cream);
+		color: var(--color-paper);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-red);
+	}
+
+	.cta-calendar {
+		background-color: var(--color-indigo);
+		color: var(--color-ink);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
+	}
+
+	.cta-today,
+	.cta-calendar {
+		--py: 0.65em;
+		--side: var(--border-thick);
+		--lift: 0px;
+		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 2);
+		--box-border-width: 0px;
+
+		margin-block-end: var(--side);
+		border-radius: calc(var(--py) + 0.5lh);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		text-decoration: none;
+		text-transform: uppercase;
+		translate: 0 calc(var(--lift) * -1);
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: var(--border-medium);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--border-medium) * -1);
+		}
+	}
+</style>
+
+<script>
+	import { startLiveCountdowns } from "../../scripts/live-countdown";
+
+	startLiveCountdowns();
+</script>

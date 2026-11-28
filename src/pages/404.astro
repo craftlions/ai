@@ -1,0 +1,113 @@
+---
+export const prerender = true;
+
+import SiteHeader from "../components/SiteHeader.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+	title="Page not found — Advent of AI"
+	description="That page does not exist on Advent of AI."
+>
+	<div class="cover page">
+		<div class="center shell">
+			<SiteHeader showBackLink />
+		</div>
+
+		<main class="center stack centered not-found">
+			<p class="stack stat">
+				<span class="stat-value">404</span>
+				<span class="stat-label">Page not found</span>
+			</p>
+
+			<p class="message">
+				That address doesn't match a calendar door or page. Head back to Advent
+				of AI to see what's open today.
+			</p>
+
+			<a href="/" class="box home-btn">&larr; Back to Advent Calendar</a>
+		</main>
+	</div>
+</Layout>
+
+<style>
+	.page {
+		--cover-space: var(--space-s-l);
+	}
+
+	.shell {
+		--center-max: 72rem;
+		inline-size: 100%;
+	}
+
+	.not-found {
+		--center-max: 36rem;
+		--stack-space: var(--space-m);
+		inline-size: 100%;
+	}
+
+	.stat {
+		--stack-space: var(--space-2xs);
+	}
+
+	.stat-value {
+		font-family: var(--font-display);
+		font-size: var(--step-8);
+		line-height: 1;
+		margin-block-end: calc(var(--half-leading) * -1);
+	}
+
+	.stat-label {
+		font-size: var(--step-1);
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		line-height: 1.1;
+		text-transform: uppercase;
+		margin-block-start: calc(var(--half-leading) * -1);
+	}
+
+	.message {
+		color: var(--color-silver);
+	}
+
+	/* Pressable primary button in indigo with crisp white ink. */
+	.home-btn {
+		--py: 0.65em;
+		--u: var(--border-thick);
+		--side: calc(var(--u) * 1.5);
+		--lift: 0px;
+		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 2);
+		--box-border-width: 0px;
+
+		align-self: start;
+		margin-block-end: var(--side);
+		border-radius: calc(var(--py) + 0.5lh);
+		background-color: var(--color-indigo);
+		color: var(--color-ink);
+		font-weight: 900;
+		letter-spacing: -0.01em;
+		line-height: 1;
+		text-decoration: none;
+		text-transform: uppercase;
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: var(--border-medium);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--border-medium) * -1);
+		}
+	}
+</style>
