@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import { getCollection, render } from "astro:content";
+import Chip from "../../components/Chip.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import Layout from "../../layouts/Layout.astro";
 import {
@@ -178,12 +179,8 @@ const Content = rendered?.Content;
 						<header class="stack article-head">
 							<div class="cluster head-meta">
 								<span class="day-tile">{`Day ${props.entry.data.day}`}</span>
-								<span class="chip chip-category">
-									{props.entry.data.category}
-								</span>
-								{props.isPreview && (
-									<span class="chip chip-preview">Dev preview</span>
-								)}
+								<Chip tone="outline">{props.entry.data.category}</Chip>
+								{props.isPreview && <Chip tone="muted">Dev preview</Chip>}
 								<span class="meta-text">
 									{`December ${props.entry.data.day}, ${ADVENT_YEAR} · ${props.entry.data.readingTime}`}
 								</span>
@@ -314,29 +311,6 @@ const Content = rendered?.Content;
 		font-size: var(--step-0);
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
-	}
-
-	.chip {
-		--py: 0.35em;
-		display: inline-flex;
-		align-items: center;
-		padding: var(--py) calc(var(--py) + var(--half-leading));
-		border-radius: var(--py);
-		font-size: var(--step--2);
-		font-weight: 800;
-		letter-spacing: 0.04em;
-		line-height: 1;
-		text-transform: uppercase;
-	}
-
-	.chip-category {
-		border: var(--border-thin) solid var(--accent);
-		color: var(--color-ink);
-	}
-
-	.chip-preview {
-		background-color: var(--color-gray);
-		color: var(--color-paper);
 	}
 
 	.meta-text {

@@ -148,6 +148,20 @@
 		--border-medium: 2px;
 		--border-thick: 4px;
 
+		/*
+		 * Chips: small uppercase labels, set at --chip-size with a line height
+		 * of 1 and a thin border. That makes a chip's height known anywhere:
+		 * one line plus the block padding and the border on both sides. Its
+		 * corner radius is its block padding.
+		 */
+		--chip-size: var(--step--2);
+		--chip-py: calc(var(--chip-size) * 0.35);
+		--chip-block-size: calc(
+			var(--chip-size) +
+			2 *
+			(var(--chip-py) + var(--border-thin))
+		);
+
 		/* Corner radii. The pill radius rounds any box into a capsule. */
 		--radius-s: 0.375em;
 		--radius-pill: 100vmax;

@@ -1,5 +1,6 @@
 ---
 import type { CategoryAccent, DoorCategory } from "../content.config";
+import Chip from "./Chip.astro";
 
 export type DoorCardProps =
 	| {
@@ -35,7 +36,7 @@ const props = Astro.props;
 		}
 	>
 		<span class="cluster door-chips">
-			{props.isUpNext && <span class="chip chip-next">Up next</span>}
+			{props.isUpNext && <Chip tone="next">Up next</Chip>}
 		</span>
 
 		<span class="door-number" aria-hidden="true">
@@ -75,14 +76,14 @@ const props = Astro.props;
 	>
 		<span class="cluster door-chips">
 			{props.status === "today" ? (
-				<span class="chip chip-today">
+				<Chip tone="live">
 					<span class="live-dot" aria-hidden="true" />
 					Today
-				</span>
+				</Chip>
 			) : (
-				<span class="chip chip-category">{props.category}</span>
+				<Chip>{props.category}</Chip>
 			)}
-			{props.isPreview && <span class="chip chip-preview">Dev</span>}
+			{props.isPreview && <Chip tone="muted">Dev</Chip>}
 		</span>
 
 		<span class="door-number" aria-hidden="true">
@@ -102,7 +103,8 @@ const props = Astro.props;
 <style>
 	/*
 	 * Uniform 4-row grid across every door card:
-	 *   Row 1: fixed-height chips slot (keeps every big number level across a row)
+	 *   Row 1: one chip tall, with or without a chip, so every big number
+	 *          sits level across a row
 	 *   Row 2: readable Lilita One door number
 	 *   Row 3: flexible title slot (1fr) giving lesson titles generous room
 	 *   Row 4: footer pinned to the bottom edge
@@ -119,7 +121,7 @@ const props = Astro.props;
 		--u: var(--border-thick);
 		--side: calc(var(--u) * 1.5);
 		--lift: 0px;
-		--chip-row: 1.75em;
+		--chip-row: var(--chip-block-size);
 
 		display: grid;
 		grid-template-rows: var(--chip-row) auto 1fr auto;
@@ -243,47 +245,6 @@ const props = Astro.props;
 		--cluster-align: center;
 
 		min-block-size: var(--chip-row);
-	}
-
-	/* Optical padding so uppercase capitals have equal breathing room on all sides. */
-	.chip {
-		--py: 0.34em;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4em;
-		padding: var(--py) calc(var(--py) + var(--half-leading));
-		border-radius: var(--py);
-		font-size: var(--step--2);
-		font-weight: 800;
-		letter-spacing: 0.03em;
-		line-height: 1;
-		text-transform: uppercase;
-	}
-
-	.chip-category {
-		background-color: var(--accent);
-		color: var(--on-accent);
-	}
-
-	.chip-today {
-		background-color: var(--color-red);
-		color: var(--color-ink);
-	}
-
-	.chip-next {
-		border: var(--border-thin) solid
-			color-mix(in oklch, var(--color-silver) 65%, transparent);
-		background-color: color-mix(
-			in oklch,
-			var(--color-silver) 14%,
-			var(--color-paper)
-		);
-		color: var(--color-ink);
-	}
-
-	.chip-preview {
-		background-color: var(--color-gray);
-		color: var(--color-paper);
 	}
 
 	.live-dot {

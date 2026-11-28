@@ -1,0 +1,72 @@
+---
+interface Props {
+	/**
+	 * accent: the accent pair of the nearest [data-accent].
+	 * outline: ink text in an accent border.
+	 * live: red, reserved for "now".
+	 * next: the sealed door that opens next.
+	 * muted: dev-only labels.
+	 */
+	tone?: "accent" | "outline" | "live" | "next" | "muted";
+}
+
+const { tone = "accent" } = Astro.props;
+---
+
+<span class="box with-icon chip" data-tone={tone}><slot /></span>
+
+<style>
+	/*
+	 * A small uppercase label. Its size comes from the --chip-* tokens in
+	 * global.css, so the boxes around a chip can derive from its height and
+	 * radius. The inline padding adds the half-leading, so the capitals get
+	 * the same visible space on all four sides, and the radius is the block
+	 * padding. Every tone has the border, so every chip is the same height.
+	 */
+	.chip {
+		--py: var(--chip-py);
+		--box-padding: var(--py) calc(var(--py) + var(--half-leading));
+		--box-border-width: var(--border-thin);
+
+		border-color: var(--chip-edge, var(--chip-face));
+		border-radius: var(--py);
+		background-color: var(--chip-face);
+		color: var(--chip-ink);
+		font-size: var(--chip-size);
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.chip[data-tone="accent"] {
+		--chip-face: var(--accent);
+		--chip-ink: var(--on-accent);
+	}
+
+	.chip[data-tone="outline"] {
+		--chip-face: transparent;
+		--chip-edge: var(--accent);
+		--chip-ink: var(--color-ink);
+	}
+
+	.chip[data-tone="live"] {
+		--chip-face: var(--color-live);
+		--chip-ink: var(--color-ink);
+	}
+
+	.chip[data-tone="next"] {
+		--chip-face: color-mix(
+			in oklch,
+			var(--color-silver) 14%,
+			var(--color-paper)
+		);
+		--chip-edge: color-mix(in oklch, var(--color-silver) 65%, transparent);
+		--chip-ink: var(--color-ink);
+	}
+
+	.chip[data-tone="muted"] {
+		--chip-face: var(--color-gray);
+		--chip-ink: var(--color-paper);
+	}
+</style>
