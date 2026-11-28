@@ -33,47 +33,49 @@ async function* benchmarkModels(modelList: typeof models) {
 		try {
 			const start = performance.now();
 			const res = await openRouter.chat.send({
-				model,
-				stream: false,
-				provider: {
-					allowFallbacks: true,
-					sort: "throughput",
-				},
-				temperature: 0.1,
-				messages: [
-					{
-						role: "system",
-						content:
-							"You are an expert at validating data correctness. Look for inconsistencies and misspelled words in the data. Answer with yes or no and wrap it in <correct></correct> tag. In case that the answer is no, provide a short explanation of the issue. The data must be found in the image, otherwise it is not correct. The value and unit must be exactly the same as in the image. The output should follow the format <correct></correct><explanation></explanation>.",
+				chatRequest: {
+					model,
+					stream: false,
+					provider: {
+						allowFallbacks: true,
+						sort: "throughput",
 					},
-					{
-						role: "user",
-						content: [
-							{
-								type: "image_url",
-								imageUrl: {
-									url: "https://craftlions.ai/_internal/techdata.png",
+					temperature: 0.1,
+					messages: [
+						{
+							role: "system",
+							content:
+								"You are an expert at validating data correctness. Look for inconsistencies and misspelled words in the data. Answer with yes or no and wrap it in <correct></correct> tag. In case that the answer is no, provide a short explanation of the issue. The data must be found in the image, otherwise it is not correct. The value and unit must be exactly the same as in the image. The output should follow the format <correct></correct><explanation></explanation>.",
+						},
+						{
+							role: "user",
+							content: [
+								{
+									type: "image_url",
+									imageUrl: {
+										url: "https://craftlions.ai/_internal/techdata.png",
+									},
 								},
-							},
-							{
-								type: "text",
-								text: "Given the image and the following attribute, is everything correct?",
-							},
-							{
-								type: "text",
-								text: `Title: Hub`,
-							},
-							{
-								type: "text",
-								text: `Value: 150`,
-							},
-							{
-								type: "text",
-								text: `Unit: mm`,
-							},
-						],
-					},
-				],
+								{
+									type: "text",
+									text: "Given the image and the following attribute, is everything correct?",
+								},
+								{
+									type: "text",
+									text: `Title: Hub`,
+								},
+								{
+									type: "text",
+									text: `Value: 150`,
+								},
+								{
+									type: "text",
+									text: `Unit: mm`,
+								},
+							],
+						},
+					],
+				},
 			});
 			console.log(res.choices[0]?.message);
 			const end = performance.now();
