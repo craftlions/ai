@@ -1,25 +1,10 @@
 amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
 
-local biome = (Builtins.biome) {
-  glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.md", "**/*.mjs", "**/*.svg", "**/*.ts", "**/*.yaml")
-}
-
-hooks {
-  ["pre-commit"] {
-    steps {
-      ["biome"] = biome
-    }
-  }
-  ["check"] {
-    steps {
-      ["biome"] = biome
-    }
-  }
-  ["fix"] {
-    fix = true
-    steps {
-      ["biome"] = biome
-    }
+// Top-level steps give the default check, fix and pre-commit hooks. The
+// pre-commit hook applies biome's safe fixes to staged files and stages them.
+steps {
+  ["biome"] = (Builtins.biome) {
+    glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.md", "**/*.mjs", "**/*.svg", "**/*.ts", "**/*.yaml")
   }
 }
