@@ -19,6 +19,8 @@ export type TodayDoorProps =
 			state: "today" | "all-open";
 			day: number;
 			title: string;
+			summary: string;
+			readingTime: string;
 			category: DoorCategory;
 			openCount: number;
 	  }
@@ -98,28 +100,38 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 					</p>
 				</div>
 				<p class="today-note">
-					{`Behind each door is a short lesson on ${topics}, free to read with no sign-up.`}
+					{`Behind each door is a short lesson on ${topics}.`}
 				</p>
 			</>
 		) : (
 			<>
-				<h2 class="today-title" id="today-title">
-					<a class="today-link" href={getDoorPath(props.day)}>
-						{props.title}
-					</a>
-				</h2>
-				{/* Once the reader has read today's door, it offers a second read. */}
-				<span class="today-cta" aria-hidden="true">
-					<span class="today-cta-first">
-						{props.state === "all-open"
-							? `Start at Day ${props.day}`
-							: isFinale
-								? "Read the finale"
-								: "Read lesson"}
+				{/*
+					What the lesson is about, and below it how long it takes: the
+					two things that decide between reading it now and later.
+				*/}
+				<div class="stack today-head">
+					<h2 class="today-title" id="today-title">
+						<a class="today-link" href={getDoorPath(props.day)}>
+							{props.title}
+						</a>
+					</h2>
+					<p class="today-summary">{props.summary}</p>
+				</div>
+				<p class="cluster today-action">
+					{/* Once the reader has read today's door, it offers a second read. */}
+					<span class="today-cta" aria-hidden="true">
+						<span class="today-cta-first">
+							{props.state === "all-open"
+								? `Start at Day ${props.day}`
+								: isFinale
+									? "Read the finale"
+									: "Read lesson"}
+						</span>
+						<span class="today-cta-again">Read again</span>{" "}
+						<Arrow class="today-arrow" />
 					</span>
-					<span class="today-cta-again">Read again</span>{" "}
-					<Arrow class="today-arrow" />
-				</span>
+					<span class="today-reading-time">{props.readingTime}</span>
+				</p>
 			</>
 		)}
 	</div>
@@ -279,12 +291,26 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		);
 	}
 
-	/* The title on top and the action at the bottom of the face. */
+	/*
+	 * The title on top and the action at the bottom of the face.
+	 * --ink-soft is the face's own ink eased toward the face (8.3:1 on
+	 * cream), for the lines that support the title without competing
+	 * with it.
+	 */
 	.today-main {
 		--stack-space: var(--space-s-m);
+		--ink-soft: color-mix(in oklch, var(--color-paper) 70%, var(--color-cream));
 
 		justify-content: space-between;
 		align-items: start;
+	}
+
+	/*
+	 * The title and its summary read as one block: a step under the gap
+	 * to the action, measured to the summary's trimmed line box.
+	 */
+	.today-head {
+		--stack-space: var(--space-2xs);
 	}
 
 	/* The lesson page's heading face, trimmed to its capitals on top. */
@@ -296,6 +322,38 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		line-height: var(--leading-display);
 		letter-spacing: -0.01em;
 		text-wrap: balance;
+	}
+
+	/*
+	 * The lesson's summary, as on its page but in the face's soft ink.
+	 * Its line box is trimmed on both sides, so the gaps above and below
+	 * are measured from its text.
+	 */
+	.today-summary {
+		margin-block: calc(var(--half-leading) * -1);
+		color: var(--ink-soft);
+		font-size: var(--step-0);
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	/*
+	 * The action and the time it takes on one baseline, so the reading
+	 * time reads as part of the decision, not as more metadata.
+	 */
+	.today-action {
+		--cluster-space: var(--space-xs) var(--space-s);
+		--cluster-align: baseline;
+	}
+
+	/* Label type, like the caption, in the soft ink. */
+	.today-reading-time {
+		color: var(--ink-soft);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: var(--label-tracking);
+		line-height: 1;
+		text-transform: uppercase;
 	}
 
 	/*

@@ -81,12 +81,26 @@ if (!firstDoor) {
 	throw new Error("The Advent calendar has no doors");
 }
 
+// The face says what an open door is about and how long it takes. It only
+// asks for a door that is open, so a sealed lesson's summary never loads.
+function openDoorDetails(day: number) {
+	const entry = byDay.get(day);
+	if (!entry) {
+		throw new Error(`Missing content entry for Advent door ${day}`);
+	}
+	return {
+		summary: entry.data.summary,
+		readingTime: entry.data.readingTime,
+	};
+}
+
 const todayDoor: TodayDoorProps =
 	todayEntry && todayEntry.status !== "locked"
 		? {
 				state: "today",
 				day: todayEntry.day,
 				title: todayEntry.title,
+				...openDoorDetails(todayEntry.day),
 				category: todayEntry.category,
 				openCount: unlockedCount,
 			}
@@ -102,6 +116,7 @@ const todayDoor: TodayDoorProps =
 					state: "all-open",
 					day: firstDoor.day,
 					title: firstDoor.title,
+					...openDoorDetails(firstDoor.day),
 					category: firstDoor.category,
 					openCount: unlockedCount,
 				};
@@ -139,17 +154,23 @@ const showNextDoor =
 								<h1 class="hero-title" id="hero-heading">
 									Advent of AI <span class="hero-year">{ADVENT_YEAR}</span>
 								</h1>
-								{/* Once the last door is open, no new door is coming. */}
+								{/*
+									What the calendar is, that it costs nothing, and its schedule.
+									Once the last door is open, no new door is coming. Sign-up
+									takes a non-breaking hyphen, so the word never splits.
+								*/}
 								<p class="schedule">
 									{nextUnlockDay === null ? (
 										<>
-											25 practical AI engineering lessons, one door for each day
-											of Dec&nbsp;1&ndash;25.
+											25 practical AI engineering lessons, free to read with no
+											sign&#8209;up. One door for each day of
+											Dec&nbsp;1&ndash;25.
 										</>
 									) : (
 										<>
-											25 practical AI engineering lessons. A new door opens
-											every day at 00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
+											25 practical AI engineering lessons, free to read with no
+											sign&#8209;up. A new door opens every day at
+											00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
 										</>
 									)}
 								</p>
