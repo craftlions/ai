@@ -37,13 +37,13 @@ type Props = TodayDoorProps;
 const props = Astro.props;
 const isFinale = props.state === "today" && props.day === TOTAL_DOORS;
 
-// The number reads with a short word in front: Day 12, Dec 1, All 25.
+// The number reads with a short word in front: Door 12, Dec 1, All 25.
 const dateLabel =
 	props.state === "countdown"
 		? "Dec"
 		: props.state === "all-open"
 			? "All"
-			: "Day";
+			: "Door";
 const dateNumber = props.state === "all-open" ? props.openCount : props.day;
 
 // Before December 1 the face says what the doors hold. It names the
@@ -137,7 +137,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 					<span class="today-cta" aria-hidden="true">
 						<span class="today-cta-first">
 							{props.state === "all-open"
-								? `Start at Day ${props.day}`
+								? `Start at door ${props.day}`
 								: isFinale
 									? "Read the finale"
 									: "Read lesson"}
@@ -264,7 +264,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 * The largest type on the page: three steps over the archive's door
 	 * numbers (step 5), the same step as the 404's big number. Its capitals
 	 * stand about as tall as two lines of the title beside it. At least 2ch
-	 * wide, two zeros, which no door number outgrows, so Day 1 and Day 25
+	 * wide, two zeros, which no door number outgrows, so door 1 and door 25
 	 * hold the same column. The line box is trimmed to the capitals.
 	 */
 	.today-date-number {

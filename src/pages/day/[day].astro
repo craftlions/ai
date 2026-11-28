@@ -195,7 +195,7 @@ const Content = rendered?.Content;
 						class="sealed-action"
 						data-countdown-pending
 					>
-						{`Read Day ${props.todayLink.day}, today's lesson`}
+						{`Read door ${props.todayLink.day}, today's lesson`}
 					</PillLink>
 				)}
 			</main>
@@ -203,9 +203,9 @@ const Content = rendered?.Content;
 	</Layout>
 ) : (
 	<Layout
-		title={`Day ${props.entry.data.day}: ${props.entry.data.title} — Advent of AI ${ADVENT_YEAR}`}
+		title={`Door ${props.entry.data.day}: ${props.entry.data.title} — Advent of AI ${ADVENT_YEAR}`}
 		description={props.entry.data.summary}
-		ogTitle={`Day ${props.entry.data.day} — ${props.entry.data.title}`}
+		ogTitle={`Door ${props.entry.data.day} — ${props.entry.data.title}`}
 		ogDescription={props.entry.data.summary}
 	>
 		<div class="cover page" data-accent={props.accent}>
@@ -217,10 +217,10 @@ const Content = rendered?.Content;
 						{/* Single left edge: compact day tile sits above the title. */}
 						<header class="stack article-head">
 							<div class="cluster head-meta">
-								<span class="day-tile">{`Day ${props.entry.data.day}`}</span>
+								<span class="day-tile">{`Door ${props.entry.data.day}`}</span>
 								<Chip tone="outline">{props.entry.data.category}</Chip>
 								{props.isPreview && <Chip tone="muted">Dev preview</Chip>}
-								{/* Day 5 is December 5, so the reading time is all the meta adds. */}
+								{/* Door 5 opens December 5, so the reading time is all the meta adds. */}
 								<span class="meta-text">{props.entry.data.readingTime}</span>
 							</div>
 
@@ -249,7 +249,7 @@ const Content = rendered?.Content;
 									>
 										<span class="pager-dir">
 											<Arrow back />{" "}
-											{`Day ${props.prev.day} · ${props.prev.category}`}
+											{`Door ${props.prev.day} · ${props.prev.category}`}
 										</span>
 										<span class="pager-title">{props.prev.title}</span>
 									</a>
@@ -268,7 +268,7 @@ const Content = rendered?.Content;
 										data-accent={props.next.accent}
 									>
 										<span class="pager-dir">
-											{`Day ${props.next.day} · ${props.next.category}`}{" "}
+											{`Door ${props.next.day} · ${props.next.category}`}{" "}
 											<Arrow />
 										</span>
 										<span class="pager-title">{props.next.title}</span>
