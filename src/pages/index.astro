@@ -230,6 +230,12 @@ const nextUnlockDaysRemaining = nextUnlockDay
 		margin: 0;
 	}
 
+	/*
+	 * A number over its label (a dl puts the label first in the source).
+	 * The number's line box is trimmed below and the
+	 * label's above, so the stack space is the visible gap from the
+	 * digits' baseline to the top of the label's capitals.
+	 */
 	.metric {
 		--stack-space: var(--space-3xs);
 		flex-direction: column-reverse;
@@ -259,6 +265,7 @@ const nextUnlockDaysRemaining = nextUnlockDay
 		line-height: 1.1;
 		text-transform: uppercase;
 		color: var(--color-fg-muted);
+		margin-block-start: calc(var(--half-leading) * -1);
 	}
 
 	/* One unified printed calendar sheet holding all 25 doors. */
@@ -276,12 +283,19 @@ const nextUnlockDaysRemaining = nextUnlockDay
 		);
 	}
 
+	/*
+	 * The board's heading on a row of dots. The font size is set here, on
+	 * the element whose padding subtracts --half-leading, so the token
+	 * resolves for the text it trims. Uppercase has no descenders, so the
+	 * dots sit --space-xs below the baseline.
+	 */
 	.board-head {
 		--cluster-justify: space-between;
 		--cluster-align: baseline;
 		--cluster-space: var(--space-xs);
 		--dot: calc(var(--border-medium) * 1.25);
 
+		font-size: var(--step--1);
 		padding-block-end: calc(var(--space-xs) - var(--half-leading) + var(--dot));
 		background:
 			radial-gradient(
@@ -292,8 +306,9 @@ const nextUnlockDaysRemaining = nextUnlockDay
 			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
 	}
 
+	/* Inherit over the browser's larger h2 size, so the trim above fits. */
 	.board-title {
-		font-size: var(--step--1);
+		font-size: inherit;
 		font-weight: 800;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
@@ -301,7 +316,6 @@ const nextUnlockDaysRemaining = nextUnlockDay
 	}
 
 	.board-status {
-		font-size: var(--step--1);
 		font-weight: 800;
 		letter-spacing: 0.03em;
 		text-transform: uppercase;

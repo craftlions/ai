@@ -278,7 +278,11 @@ const Content = rendered?.Content;
 		--stack-space: var(--space-xl);
 	}
 
-	/* Article header: tile above title, all aligned to one left edge. */
+	/*
+	 * Article header: tile above title, all aligned to one left edge, on a
+	 * row of dots. The summary's line box is trimmed below, so the dots sit
+	 * --space-m under its baseline.
+	 */
 	.article-head {
 		--stack-space: var(--space-s);
 		--dot: calc(var(--border-medium) * 1.25);
@@ -330,6 +334,7 @@ const Content = rendered?.Content;
 		color: var(--color-silver);
 		font-size: var(--step-1);
 		line-height: 1.4;
+		margin-block-end: calc(var(--half-leading) * -1);
 	}
 
 	/*
