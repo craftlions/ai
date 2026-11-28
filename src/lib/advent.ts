@@ -191,10 +191,3 @@ export function getDoorUnlockIso(doorDay: number, year = ADVENT_YEAR): string {
 	const dd = String(doorDay).padStart(2, "0");
 	return `${year}-12-${dd}T00:00:00Z`;
 }
-
-/** Human-readable relative open label for a future door ("opens tomorrow", "opens in 4 days"). */
-export function formatDoorOpensIn(daysRemaining: number): string {
-	if (daysRemaining <= 0) return "opens today";
-	if (daysRemaining === 1) return "opens tomorrow";
-	return `opens in ${daysRemaining} days`;
-}

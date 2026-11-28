@@ -10,7 +10,6 @@ import Layout from "../../layouts/Layout.astro";
 import {
 	ADVENT_YEAR,
 	daysUntilDoor,
-	formatDoorOpensIn,
 	getCategoryAccent,
 	getDoorUnlockIso,
 	getEffectiveAdventDate,
@@ -19,6 +18,8 @@ import {
 	isDoorUnlocked,
 	TOTAL_DOORS,
 } from "../../lib/advent";
+import { formatClockPlaceholder } from "../../scripts/live-countdown";
+import { formatUtcDayAndTime } from "../../scripts/local-time";
 
 export async function getStaticPaths() {
 	const effective = getEffectiveAdventDate();
@@ -133,25 +134,29 @@ const Content = rendered?.Content;
 					<span>{props.day}</span>
 				</div>
 
-				<h1 class="sealed-heading">
-					{`Door ${props.day} ${formatDoorOpensIn(props.daysRemaining)}`}
-				</h1>
+				{/*
+					Reads like the calendar's own countdown: the door, the clock, then
+					the moment in the reader's time zone. "Tomorrow" counted in UTC
+					is wrong for much of the Americas and Asia-Pacific.
+				*/}
+				<h1 class="sealed-heading">{`Door ${props.day} opens in`}</h1>
 
-				<p class="sealed-schedule">
-					{`Unlocks December ${props.day}, ${ADVENT_YEAR} at 00:00 UTC`}
-				</p>
-
-				<p
-					class="sealed-clock"
-					data-countdown-target={props.unlockIso}
-					data-countdown-base={props.simulatedDateIso ?? undefined}
-					data-countdown-done="00:00:00"
-					aria-live="off"
-				>
-					{props.daysRemaining <= 1
-						? "--:--:--"
-						: `${props.daysRemaining}d --:--:--`}
-				</p>
+				<div class="stack sealed-when">
+					<p
+						class="sealed-clock"
+						data-countdown-target={props.unlockIso}
+						data-countdown-base={props.simulatedDateIso ?? undefined}
+						data-countdown-done="00:00:00"
+						aria-live="off"
+					>
+						{formatClockPlaceholder(props.daysRemaining)}
+					</p>
+					<p class="sealed-schedule">
+						<time datetime={props.unlockIso} data-local-time>
+							{formatUtcDayAndTime(props.unlockIso)}
+						</time>
+					</p>
+				</div>
 
 				<div class="cluster sealed-actions">
 					{props.todayLink && (
@@ -642,6 +647,11 @@ const Content = rendered?.Content;
 		color: var(--color-ink);
 	}
 
+	/* The clock and its moment read as one group, as on the calendar. */
+	.sealed-when {
+		--stack-space: var(--space-xs);
+	}
+
 	.sealed-schedule {
 		color: var(--color-silver);
 		font-size: var(--step-0);
@@ -666,6 +676,8 @@ const Content = rendered?.Content;
 
 <script>
 	import { startLiveCountdowns } from "../../scripts/live-countdown";
+	import { showLocalTimes } from "../../scripts/local-time";
 
 	startLiveCountdowns();
+	showLocalTimes();
 </script>
