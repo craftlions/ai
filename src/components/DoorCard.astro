@@ -9,8 +9,6 @@ export type DoorCardProps =
 			day: number;
 			daysRemaining: number;
 			isUpNext: boolean;
-			unlockIso: string;
-			simulatedDateIso: string | null;
 	  }
 	| {
 			status: "past" | "today";
@@ -49,26 +47,11 @@ const props = Astro.props;
 			{props.day}
 		</span>
 
+		{/* The live clock for the next door is on the page once, above. */}
 		<span class="door-foot">
-			{props.isUpNext ? (
-				<span
-					class="door-countdown"
-					data-countdown-target={props.unlockIso}
-					data-countdown-base={props.simulatedDateIso ?? undefined}
-					data-countdown-prefix="in "
-					data-countdown-done="unlocking..."
-				>
-					{props.daysRemaining === 1
-						? "tomorrow"
-						: `in ${props.daysRemaining}d`}
-				</span>
-			) : (
-				<span class="door-countdown">
-					{props.daysRemaining === 1
-						? "tomorrow"
-						: `in ${props.daysRemaining}d`}
-				</span>
-			)}
+			<span class="door-countdown">
+				{props.daysRemaining === 1 ? "tomorrow" : `in ${props.daysRemaining}d`}
+			</span>
 		</span>
 	</a>
 ) : (

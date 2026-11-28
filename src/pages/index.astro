@@ -45,8 +45,6 @@ const doors: DoorCardProps[] = Array.from(
 				day,
 				daysRemaining: daysUntilDoor(day, effective.date),
 				isUpNext: day === nextUnlockDay,
-				unlockIso: getDoorUnlockIso(day),
-				simulatedDateIso,
 			};
 		}
 
