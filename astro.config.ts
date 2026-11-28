@@ -29,7 +29,9 @@ const cssTarget = Object.entries(targets).flatMap(([browser, version]) => {
 export default defineConfig({
 	site: "https://craftlions.ai",
 	adapter: cloudflare({
-		imageService: "cloudflare-binding",
+		// Sharp optimizes images at build time. Images on on-demand pages go
+		// through the IMAGES binding at runtime.
+		imageService: { build: "compile", runtime: "cloudflare-binding" },
 	}),
 	session: false,
 	// Astro sets NODE_ENV before loading the config: development for astro dev,
