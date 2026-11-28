@@ -137,6 +137,27 @@
 	}
 }
 
+/*
+ * Frame: a box at the aspect ratio --frame-n / --frame-d with its content
+ * centered. Media inside fill it and are cropped to fit.
+ */
+.frame {
+	--frame-n: 16;
+	--frame-d: 9;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	aspect-ratio: var(--frame-n) / var(--frame-d);
+	overflow: clip;
+
+	& > :is(img, video) {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+}
+
 /* Container: a query container for @container rules on its descendants. */
 .container {
 	container-type: inline-size;

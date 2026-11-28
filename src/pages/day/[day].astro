@@ -126,8 +126,8 @@ const Content = rendered?.Content;
 			</div>
 
 			<main class="center stack centered sealed-view">
-				<div class="sealed-tile" aria-hidden="true">
-					<span class="sealed-number">{props.day}</span>
+				<div class="frame sealed-tile" aria-hidden="true">
+					<span>{props.day}</span>
 				</div>
 
 				<h1 class="sealed-heading">
@@ -581,12 +581,17 @@ const Content = rendered?.Content;
 		inline-size: 100%;
 	}
 
+	/*
+	 * A square frame that fits a two-digit door number with --p around it.
+	 * The number's font is set on the tile, so 2ch is two digits wide.
+	 */
 	.sealed-tile {
 		--u: var(--border-thick);
-		display: inline-grid;
-		place-items: center;
-		inline-size: calc(var(--space-3xl) * 1.15);
-		block-size: calc(var(--space-3xl) * 1.15);
+		--p: var(--space-m);
+		--frame-n: 1;
+		--frame-d: 1;
+
+		inline-size: calc(2ch + 2 * (var(--p) + var(--border-medium)));
 		border: var(--border-medium) dashed
 			color-mix(in oklch, var(--color-silver) 55%, transparent);
 		border-radius: var(--space-xs);
@@ -601,14 +606,11 @@ const Content = rendered?.Content;
 			color-mix(in oklch, var(--color-silver) 7%, transparent)
 				calc(var(--u) * 2) calc(var(--u) * 3)
 		);
-	}
-
-	.sealed-number {
+		color: var(--color-silver);
 		font-family: var(--font-display);
 		font-size: var(--step-6);
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
-		color: var(--color-silver);
 	}
 
 	.sealed-heading {
