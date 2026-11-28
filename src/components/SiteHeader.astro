@@ -39,9 +39,9 @@ const { showBackLink = false } = Astro.props;
 		}
 	}
 
-	/* Halved from the splash masthead so Advent of AI leads the page. */
+	/* One fluid --space-2xl wide, small enough that the page title leads. */
 	.logo {
-		inline-size: calc(var(--space-3xl) * 0.75);
+		inline-size: var(--space-2xl);
 		block-size: auto;
 	}
 
