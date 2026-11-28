@@ -88,6 +88,7 @@ import Layout from "../layouts/Layout.astro";
 		];
 
 		const sound = sounds[Math.floor(Math.random() * sounds.length)];
+		if (!sound) return;
 
 		const oscillator = ctx.createOscillator();
 		const gainNode = ctx.createGain();

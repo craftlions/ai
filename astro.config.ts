@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders, svgoOptimizer } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import browserslist from "browserslist";
-import { browserslistToTargets, Features } from "lightningcss";
+import { browserslistToTargets } from "lightningcss";
 
 export default defineConfig({
 	site: "https://craftlions.ai",
