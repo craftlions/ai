@@ -1,6 +1,11 @@
 ---
 import type { EffectiveAdventDate } from "../lib/advent";
-import { ADVENT_YEAR, getNaturalUnlockedDay, TOTAL_DOORS } from "../lib/advent";
+import {
+	ADVENT_YEAR,
+	getDoorPath,
+	getNaturalUnlockedDay,
+	TOTAL_DOORS,
+} from "../lib/advent";
 
 interface Props {
 	effective: EffectiveAdventDate;
@@ -118,7 +123,7 @@ const presets = [
 						<option value="">Jump to&hellip;</option>
 						<option value="/">Calendar (/)</option>
 						{days.map((day) => (
-							<option value={`/day/${day}`}>
+							<option value={getDoorPath(day)}>
 								{`Day ${day}${day > visibleUnlocked ? " (locked)" : ""}`}
 							</option>
 						))}

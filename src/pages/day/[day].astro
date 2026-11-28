@@ -12,6 +12,7 @@ import {
 	ADVENT_YEAR,
 	daysUntilDoor,
 	getCategoryAccent,
+	getDoorPath,
 	getDoorUnlockIso,
 	getEffectiveAdventDate,
 	getNaturalUnlockedDay,
@@ -168,7 +169,7 @@ const Content = rendered?.Content;
 				{/* The way back to all doors is in the header. */}
 				{props.todayLink && (
 					<PillLink
-						href={`/day/${props.todayLink.day}`}
+						href={getDoorPath(props.todayLink.day)}
 						tone="today"
 						class="sealed-action"
 					>
@@ -220,7 +221,7 @@ const Content = rendered?.Content;
 							<div class="switcher pager-row">
 								{props.prev ? (
 									<a
-										href={`/day/${props.prev.day}`}
+										href={getDoorPath(props.prev.day)}
 										class="box stack pager-card"
 										data-accent={props.prev.accent}
 									>
@@ -240,7 +241,7 @@ const Content = rendered?.Content;
 
 								{props.next ? (
 									<a
-										href={`/day/${props.next.day}`}
+										href={getDoorPath(props.next.day)}
 										class="box stack pager-card pager-card-next"
 										data-accent={props.next.accent}
 									>
@@ -252,7 +253,7 @@ const Content = rendered?.Content;
 									</a>
 								) : props.nextLocked ? (
 									<a
-										href={`/day/${props.nextLocked.day}`}
+										href={getDoorPath(props.nextLocked.day)}
 										class="box stack pager-card pager-card-next pager-card-locked"
 									>
 										<span class="pager-dir">

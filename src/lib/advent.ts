@@ -186,6 +186,15 @@ export function daysUntilDoor(
 	return Math.round((targetUtc - todayUtc) / DAY_MS);
 }
 
+/**
+ * A door's page path. Each door is built as `/day/N/index.html`, so its URL
+ * ends in a slash. A link without it is answered with a redirect, and the
+ * reader waits a round trip before the door starts to load.
+ */
+export function getDoorPath(doorDay: number): string {
+	return `/day/${doorDay}/`;
+}
+
 /** Exact UTC timestamp (ms) when a door unlocks (`YYYY-12-DDT00:00:00Z`). */
 export function getDoorUnlockIso(doorDay: number, year = ADVENT_YEAR): string {
 	const dd = String(doorDay).padStart(2, "0");

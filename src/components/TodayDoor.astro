@@ -1,7 +1,7 @@
 ---
 import type { DoorCategory } from "../content.config";
 import { DOOR_CATEGORIES } from "../content.config";
-import { TOTAL_DOORS } from "../lib/advent";
+import { getDoorPath, TOTAL_DOORS } from "../lib/advent";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
 import { formatUtcDayAndTime } from "../scripts/local-time";
 import Arrow from "./Arrow.astro";
@@ -104,7 +104,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		) : (
 			<>
 				<h2 class="today-title" id="today-title">
-					<a class="today-link" href={`/day/${props.day}`}>
+					<a class="today-link" href={getDoorPath(props.day)}>
 						{props.title}
 					</a>
 				</h2>
