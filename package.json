@@ -11,7 +11,6 @@
 		"build": "astro build",
 		"preview": "astro build && astro preview",
 		"deploy": "cf deploy",
-		"bench": "node --env-file=.env scripts/bench.ts",
 		"update": "update-browserslist-db latest"
 	},
 	"dependencies": {
