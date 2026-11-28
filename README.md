@@ -1,46 +1,42 @@
-# Astro Starter Kit: Basics
+# craftlions ai
+
+The splash page for [craftlions.ai](https://craftlions.ai). An
+[Astro](https://astro.build) site that runs on Cloudflare Workers.
+
+## Setup
+
+[mise](https://mise.jdx.dev) installs the pinned Node.js, aube and hk
+versions from `mise.toml`. Its postinstall hook then installs the
+dependencies and the git hooks.
 
 ```sh
-aube create astro@latest -- --template basics
+mise install
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Commands
 
-## 🚀 Project Structure
+| Command            | Action                                                |
+| :----------------- | :---------------------------------------------------- |
+| `aube dev`         | Start the dev server at `localhost:4321`              |
+| `aube check`       | Sync Astro types and type-check the project           |
+| `aube build`       | Build the site to `./dist/`                           |
+| `aube preview`     | Build, then serve the build locally in workerd        |
+| `aube deploy`      | Deploy the Worker with the `cf` CLI                   |
+| `aube types`       | Regenerate the Worker types in `.cloudflare/types/`   |
+| `aube update`      | Update the browserslist database                      |
+| `aube biome check` | Lint and format check (the pre-commit hook runs this) |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Layout
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+├── worker.ts          Worker entrypoint: static assets, then Astro
+├── pages/index.astro  The splash page
+├── scripts/           Christmas countdown and the Web Audio sound
+├── layouts/           Page shell with meta tags and fonts
+└── styles/            Tokens, reset and the layout primitives
+astro.config.ts        Astro, the Cloudflare adapter, fonts and CSS targets
+cloudflare.config.ts   Worker name, bindings, domains and observability
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                | Action                                           |
-| :--------------------- | :----------------------------------------------- |
-| `aube install`         | Installs dependencies                            |
-| `aube dev`             | Starts local dev server at `localhost:4321`      |
-| `aube build`           | Build your production site to `./dist/`          |
-| `aube preview`         | Preview your build locally, before deploying     |
-| `aube astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `aube astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Conventions for CSS and browser support are in [AGENTS.md](./AGENTS.md).
