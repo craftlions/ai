@@ -5,6 +5,28 @@ import expressiveCode from "astro-expressive-code";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 
+// Browser support comes from the "browserslist" field in package.json.
+const targets = browserslistToTargets(browserslist());
+
+// Vite minifies CSS for build.cssTarget, not for css.lightningcss.targets.
+// Left unset, it falls back to Vite's own older Baseline snapshot and lowers
+// modern CSS such as nesting and light-dark() again. build.cssTarget takes
+// esbuild-style names like "safari17.5", so convert the same targets.
+const esbuildNames: Record<string, string> = {
+	chrome: "chrome",
+	edge: "edge",
+	firefox: "firefox",
+	opera: "opera",
+	safari: "safari",
+	ios_saf: "ios",
+};
+const cssTarget = Object.entries(targets).flatMap(([browser, version]) => {
+	const name = esbuildNames[browser];
+	return name && version
+		? [`${name}${version >> 16}.${(version >> 8) & 0xff}`]
+		: [];
+});
+
 export default defineConfig({
 	site: "https://craftlions.ai",
 	adapter: cloudflare({
@@ -35,19 +57,9 @@ export default defineConfig({
 	vite: {
 		css: {
 			transformer: "lightningcss",
-			lightningcss: {
-				targets: browserslistToTargets(
-					browserslist([
-						"> 0.5%",
-						"last 2 versions",
-						"Firefox ESR",
-						"not dead",
-						"cover 80% in CN",
-						"unreleased versions",
-					]),
-				),
-			},
+			lightningcss: { targets },
 		},
+		build: { cssTarget },
 		plugins: [tailwindcss()],
 	},
 });

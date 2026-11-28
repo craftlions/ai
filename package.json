@@ -34,5 +34,8 @@
 		"cf": "1.0.0-rc.6",
 		"typescript": "7.1.0-dev.20261127.1",
 		"update-browserslist-db": "1.4.0"
-	}
+	},
+	"browserslist": [
+		"baseline widely available"
+	]
 }
