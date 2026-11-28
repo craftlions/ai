@@ -67,7 +67,7 @@ const props = Astro.props;
 			props.status === "today" ? "door-today" : "door-open",
 		]}
 		data-accent={props.accent}
-		aria-label={`Door ${props.day}: ${props.title}`}
+		aria-label={`Door ${props.day}${props.status === "today" ? ", today" : ""}: ${props.title}`}
 	>
 		<span class="cluster door-chips">
 			{props.status === "today" ? (
