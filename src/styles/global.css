@@ -1,11 +1,20 @@
 /*
- * Site-wide styles: layer order, design tokens, a small element reset and
- * page defaults. Component styles live in each component's scoped <style>
- * block. Those stay unlayered, so they always win over these layers.
+ * Site-wide styles: layer order, design tokens, a small element reset, page
+ * defaults and the layout primitives from layout.css. Component styles live
+ * in each component's scoped <style> block. Those stay unlayered, so they
+ * always win over these layers.
  */
-@layer reset, theme, base;
+@layer reset, theme, base, layout;
+@import "./layout.css" layer(layout);
 
 @layer reset {
+	/* Sizes include padding and border, so boxes never outgrow what they get. */
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
 	:where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
 		margin: 0;
 	}
@@ -148,6 +157,14 @@
 		--space-2xl-3xl: clamp(4rem, 2.7826rem + 6.087vi, 7.5rem);
 		--space-s-l: clamp(1rem, 0.4783rem + 2.6087vi, 2.5rem);
 
+		/* The measure axiom: no line of text runs longer than this. */
+		--measure: 60ch;
+
+		/* Border widths, kept in pixels for the pixel-art edges. */
+		--border-thin: 1px;
+		--border-medium: 2px;
+		--border-thick: 4px;
+
 		/* Motion */
 		--ease: cubic-bezier(0.4, 0, 0.2, 1);
 		--duration: 150ms;
@@ -167,6 +184,11 @@
 		background-color: var(--color-bg);
 		color: var(--color-fg);
 		font-size: var(--step-0);
+	}
+
+	/* Text blocks follow the measure axiom wherever they appear. */
+	:where(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
+		max-inline-size: var(--measure);
 	}
 }
 
