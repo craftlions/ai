@@ -21,15 +21,24 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
   `global.css` instead of editing values. Fixed pixels are only for the
   `--border-*` widths and offsets tied to them.
 - Build layout from the Every Layout primitives in `layout.css` (Stack, Box,
-  Center, Cluster, Cover, Icon, Container) rather than hand-written flexbox or
-  grid. Configure one by setting its `--<primitive>-*` custom properties on
-  the same element in the scoped style. Add a primitive from the book, such as
-  Sidebar, Switcher, Grid, Frame, Reel or Imposter, when a page needs it.
-- Keep layout intrinsic: no viewport `@media` breakpoints for layout. When a
-  component has to change with its size, make it a `.container` and use
-  `@container` queries.
+  Center, Cluster, Cover, Icon, Switcher, Frame, Container, Grid) rather than
+  hand-written flexbox or grid. Configure one by setting its
+  `--<primitive>-*` custom properties on the same element in the scoped
+  style. Add a primitive from the book, such as Sidebar, Reel or Imposter,
+  when a page needs it.
+- Keep layout intrinsic: no viewport `@media` breakpoints for layout. Reach
+  for a primitive that switches on its own, such as Switcher or Grid, before a
+  query. When a component has to change with its size in a way no primitive
+  covers, make it a `.container` and use `@container` queries.
 - Text blocks are capped at `--measure` (60ch) by a base rule.
-- Use the color tokens from `global.css`. The site is dark only
+- Share what repeats. Chips (`Chip.astro`), pill links (`PillLink.astro`) and
+  the live dot (`LiveDot.astro`) are components, and the page, message,
+  chip and door sizes are tokens in `global.css`. A component that renders
+  its root from a parent passes `class` and the rest of its props on, so the
+  parent's scoped styles reach it.
+- Use the color tokens from `global.css`. A category's pastel and its dark
+  partner are `--accent` and `--on-accent`; set `data-accent` on an element
+  to pick the pair for it and everything inside it. The site is dark only
   (`color-scheme: dark`). Its look follows the bfcm.shopify.com live dashboard:
   near-black paper, off-white ink, pastel highlights, big numbers in the
   display font (`--font-display`) over uppercase Inter labels.
@@ -40,18 +49,29 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
 
 Design the rule, not the instance. A component declares a few parameters and
 derives every other size from them in `calc()`, with a comment that says why.
-No magic numbers. The splash's play banner in `src/pages/index.astro` is the
-worked example.
+No magic numbers. The sound toggle in `src/components/SoundtrackToggle.astro`
+and the pill link in `src/components/PillLink.astro` are worked examples.
 
 - Optical padding: line boxes carry empty half-leading above the capitals and
   below the baseline. Give text the same visible space on every side with
   `px = py + var(--half-leading)`, and trim a line box to its capitals with a
-  negative `var(--half-leading)` margin.
+  negative `var(--half-leading)` margin. The token resolves on the element
+  that uses it, so set the font size on that element, not only on its
+  children. It measures the line box, so it does not fit inline elements,
+  whose background covers the font's content area instead.
 - Pills: the radius is half the height. For one line of text that is
-  `py + 0.5lh`.
+  `py + 0.5lh`, plus the border width when the pill has a border.
 - Concentric nesting: an inner corner radius is the outer radius minus the
-  padding between them, `max(0, r - p)`. An icon at a pill's round end gets
-  `py` on its three outer sides, so it shares the end's center.
+  padding and border between them, `max(0, r - p)`. Derive it in whichever
+  direction keeps the parameters few: a door's radius is a chip's radius plus
+  the door's padding and border. An icon at a pill's round end gets `py` on
+  its three outer sides, so it shares the end's center.
+- Extrusions: a pressable face sits `--side` above its base. Hover lifts it
+  by `--side / 2` and pressing sinks it by `--side / 2`, while the base stays
+  put.
+- Counts and proportions come from the layout they serve. The door grid's
+  `--grid-min` puts the board's width halfway between fitting five and six
+  columns, and a door is a 4:5 panel at that five-column width.
 - Round ends: over the full height a round end takes `r * (1 - pi / 4)` of
   width on average. Add that to the padding on that side so it looks as wide
   as a straight edge would.
