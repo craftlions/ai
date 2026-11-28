@@ -31,10 +31,11 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
   query. When a component has to change with its size in a way no primitive
   covers, make it a `.container` and use `@container` queries.
 - Text blocks are capped at `--measure` (60ch) by a base rule.
-- Display type is Rubik ExtraBold (`--font-display` at
+- Type has three roles. Display is Rubik ExtraBold (`--font-display` at
   `--font-display-weight`, the only weight loaded), for big numbers and
-  display headings. Everything else is Inter. Give a number that ticks, such
-  as a clock, `tabular-nums`, so it holds still. Static numbers keep
+  display headings. Labels are Inter capitals at weight 800 with
+  `--label-tracking`. Everything else is Inter. Give a number that ticks,
+  such as a clock, `tabular-nums`, so it holds still. Static numbers keep
   proportional figures.
 - The Inter subset has no arrows, so a typed ← or → falls back to a thin
   system glyph. Use `Arrow.astro`, drawn in Inter's units.

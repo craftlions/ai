@@ -102,6 +102,14 @@
 		--font-display-weight: 800;
 
 		/*
+		 * Labels are Inter capitals at weight 800. Capitals are spaced to sit
+		 * among lowercase letters, so a word set in capitals alone needs a
+		 * little air between them. Every label, chip, pill and button takes
+		 * the same tracking, so the role reads as one.
+		 */
+		--label-tracking: 0.04em;
+
+		/*
 		 * Fluid type and space scales from Utopia. Each value grows linearly
 		 * with the viewport between 320px and 1240px and holds still outside
 		 * that range. The rem parts keep the user's font size setting in play.

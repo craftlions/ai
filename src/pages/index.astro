@@ -325,7 +325,7 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 	.metric-label {
 		font-size: var(--step--2);
 		font-weight: 800;
-		letter-spacing: 0.03em;
+		letter-spacing: var(--label-tracking);
 		line-height: 1.1;
 		text-transform: uppercase;
 		color: var(--color-fg-muted);
@@ -385,14 +385,14 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 	.board-title {
 		font-size: inherit;
 		font-weight: 800;
-		letter-spacing: 0.04em;
+		letter-spacing: var(--label-tracking);
 		text-transform: uppercase;
 		color: var(--color-silver);
 	}
 
 	.board-status {
 		font-weight: 800;
-		letter-spacing: 0.03em;
+		letter-spacing: var(--label-tracking);
 		text-transform: uppercase;
 		color: var(--color-ink);
 	}
