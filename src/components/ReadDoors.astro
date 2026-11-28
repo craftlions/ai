@@ -47,4 +47,15 @@ const readKey = `advent-of-ai-${ADVENT_YEAR}:read`;
 		});
 		observer.observe(end);
 	}
+
+	// On the calendar, every door the reader has read is marked, along with
+	// its accessible name. The script sits after the doors and runs while
+	// the page is parsed, so a read door never paints closed and then flips.
+	const read = load(readKey);
+	for (const door of document.querySelectorAll("[data-door]")) {
+		if (!read.has(Number(door.getAttribute("data-door")))) continue;
+		door.toggleAttribute("data-read", true);
+		const label = door.getAttribute("data-read-label");
+		if (label) door.setAttribute("aria-label", label);
+	}
 </script>
