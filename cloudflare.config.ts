@@ -7,8 +7,8 @@ export default defineConfig({
 		compatibilityDate: "2026-11-23",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
-		workersDev: true,
-		previewUrls: true,
+		workersDev: false,
+		previewUrls: false,
 		placement: {
 			mode: "smart",
 		},
