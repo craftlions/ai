@@ -88,7 +88,10 @@ async function* benchmarkModels(modelList: typeof models) {
 					: "failure",
 				duration: Math.round(end - start),
 			};
-		} catch (error) {}
+		} catch (error) {
+			console.error(`${model}: request failed`, error);
+			process.exitCode = 1;
+		}
 	}
 }
 
