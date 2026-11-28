@@ -2,11 +2,13 @@
 export const prerender = true;
 
 import type { DoorCardProps } from "../components/DoorCard.astro";
+import type { TodayDoorProps } from "../components/TodayDoor.astro";
 import { getCollection } from "astro:content";
 import DoorCard from "../components/DoorCard.astro";
 import LiveDot from "../components/LiveDot.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SoundtrackToggle from "../components/SoundtrackToggle.astro";
+import TodayDoor from "../components/TodayDoor.astro";
 import Layout from "../layouts/Layout.astro";
 import {
 	ADVENT_YEAR,
@@ -74,6 +76,46 @@ const nextUnlockIso = nextUnlockDay ? getDoorUnlockIso(nextUnlockDay) : null;
 const nextUnlockDaysRemaining = nextUnlockDay
 	? daysUntilDoor(nextUnlockDay, effective.date)
 	: 0;
+
+// Today's door leads the page. Before December 1 it counts down to door 1;
+// after the season it starts the reader at door 1. It reads the same door
+// list as the archive, so it never sees a door that has not opened.
+const todayEntry = doors.find((door) => door.status === "today");
+const firstDoor = doors[0];
+if (!firstDoor) {
+	throw new Error("The Advent calendar has no doors");
+}
+
+const todayDoor: TodayDoorProps =
+	todayEntry && todayEntry.status !== "locked"
+		? {
+				state: "today",
+				day: todayEntry.day,
+				title: todayEntry.title,
+				category: todayEntry.category,
+				openCount: unlockedCount,
+			}
+		: firstDoor.status === "locked"
+			? {
+					state: "countdown",
+					day: firstDoor.day,
+					daysRemaining: firstDoor.daysRemaining,
+					unlockIso: getDoorUnlockIso(firstDoor.day),
+					simulatedDateIso,
+				}
+			: {
+					state: "all-open",
+					day: firstDoor.day,
+					title: firstDoor.title,
+					category: firstDoor.category,
+					openCount: unlockedCount,
+				};
+
+// Stats the door above already states are left out: its countdown to door 1
+// and its count of open doors.
+const showNextDoor =
+	nextUnlockDay !== null && nextUnlockIso && todayDoor.state !== "countdown";
+const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 ---
 
 <Layout
@@ -88,40 +130,46 @@ const nextUnlockDaysRemaining = nextUnlockDay
 				</SiteHeader>
 
 				<main class="stack main-flow">
-					<section class="cluster hero" aria-labelledby="hero-heading">
-						<div class="stack hero-title-block">
-							<h1 class="hero-title" id="hero-heading">
-								Advent of AI <span class="hero-year">{ADVENT_YEAR}</span>
-							</h1>
-							<p class="schedule">
-								25 practical AI engineering lessons. A new door unlocks daily at
-								00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
-							</p>
-						</div>
+					<div class="stack now-flow">
+						<section class="cluster hero" aria-labelledby="hero-heading">
+							<div class="stack hero-title-block">
+								<h1 class="hero-title" id="hero-heading">
+									Advent of AI <span class="hero-year">{ADVENT_YEAR}</span>
+								</h1>
+								<p class="schedule">
+									25 practical AI engineering lessons. A new door unlocks daily
+									at 00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
+								</p>
+							</div>
 
-						<dl class="cluster metrics" aria-label="Calendar status">
-							{nextUnlockDay !== null && nextUnlockIso && (
-								<div class="stack metric">
-									<dt class="metric-label">{`Next door (${nextUnlockDay}) in`}</dt>
-									<dd
-										class="metric-value metric-clock"
-										data-countdown-target={nextUnlockIso}
-										data-countdown-base={simulatedDateIso ?? undefined}
-										data-countdown-done="00:00:00"
-									>
-										{formatClockPlaceholder(nextUnlockDaysRemaining)}
-									</dd>
-								</div>
-							)}
+							{(showNextDoor || showOpenCount) && (
+								<dl class="cluster metrics" aria-label="Calendar status">
+									{showNextDoor && (
+										<div class="stack metric">
+											<dt class="metric-label">{`Next door (${nextUnlockDay}) in`}</dt>
+											<dd
+												class="metric-value metric-clock"
+												data-countdown-target={nextUnlockIso}
+												data-countdown-base={simulatedDateIso ?? undefined}
+												data-countdown-done="00:00:00"
+											>
+												{formatClockPlaceholder(nextUnlockDaysRemaining)}
+											</dd>
+										</div>
+									)}
 
-							{unlockedCount > 0 && (
-								<div class="stack metric">
-									<dt class="metric-label">Open</dt>
-									<dd class="metric-value">{`${unlockedCount}/${TOTAL_DOORS}`}</dd>
-								</div>
+									{showOpenCount && (
+										<div class="stack metric">
+											<dt class="metric-label">Open</dt>
+											<dd class="metric-value">{`${unlockedCount}/${TOTAL_DOORS}`}</dd>
+										</div>
+									)}
+								</dl>
 							)}
-						</dl>
-					</section>
+						</section>
+
+						<TodayDoor {...todayDoor} />
+					</div>
 
 					<section
 						class="box stack calendar-board"
@@ -173,7 +221,15 @@ const nextUnlockDaysRemaining = nextUnlockDay
 		--stack-space: var(--space-l);
 	}
 
+	/*
+	 * Today's door stays close to the title and stats above it. The
+	 * archive keeps a step more distance, so it reads as a separate part.
+	 */
 	.main-flow {
+		--stack-space: var(--space-xl);
+	}
+
+	.now-flow {
 		--stack-space: var(--space-l);
 	}
 

@@ -1,0 +1,325 @@
+---
+import type { DoorCategory } from "../content.config";
+import { TOTAL_DOORS } from "../lib/advent";
+import { formatClockPlaceholder } from "../scripts/live-countdown";
+import LiveDot from "./LiveDot.astro";
+
+/**
+ * The door the calendar points at right now:
+ * - today: the door that opened today. Door 25 is the finale.
+ * - countdown: before December 1, door 1 and the time until it opens.
+ * - all-open: after the season, every door is open and reading starts at
+ *   door 1.
+ */
+export type TodayDoorProps =
+	| {
+			state: "today" | "all-open";
+			day: number;
+			title: string;
+			category: DoorCategory;
+			openCount: number;
+	  }
+	| {
+			state: "countdown";
+			day: number;
+			daysRemaining: number;
+			unlockIso: string;
+			simulatedDateIso: string | null;
+	  };
+
+type Props = TodayDoorProps;
+
+const props = Astro.props;
+const isFinale = props.state === "today" && props.day === TOTAL_DOORS;
+
+// The number reads with a short word in front: Day 12, Dec 1, All 25.
+const dateLabel =
+	props.state === "countdown"
+		? "Dec"
+		: props.state === "all-open"
+			? "All"
+			: "Day";
+const dateNumber = props.state === "all-open" ? props.openCount : props.day;
+---
+
+<section
+	id="today"
+	class="box switcher today-door"
+	data-state={isFinale ? "finale" : props.state}
+	aria-labelledby="today-title"
+>
+	<div class="stack today-tile">
+		<p class="cluster today-date">
+			<span class="today-date-label">{dateLabel}</span>
+			<span class="today-date-number">{dateNumber}</span>
+		</p>
+
+		{props.state === "today" ? (
+			<p class="with-icon today-caption">
+				<LiveDot />
+				{`${isFinale ? "Christmas Day" : "Today"} · ${props.category}`}
+			</p>
+		) : props.state === "all-open" ? (
+			<p class="today-caption">Doors open</p>
+		) : (
+			<p class="today-caption">00:00 UTC</p>
+		)}
+	</div>
+
+	<div class="stack today-main">
+		{props.state === "countdown" ? (
+			<>
+				<h2 class="today-title" id="today-title">
+					{`Door ${props.day} opens in`}
+				</h2>
+				<p
+					class="today-clock"
+					data-countdown-target={props.unlockIso}
+					data-countdown-base={props.simulatedDateIso ?? undefined}
+					data-countdown-done="00:00:00"
+				>
+					{formatClockPlaceholder(props.daysRemaining)}
+				</p>
+			</>
+		) : (
+			<>
+				<h2 class="today-title" id="today-title">
+					<a class="today-link" href={`/day/${props.day}`}>
+						{props.title}
+					</a>
+				</h2>
+				<span class="today-cta" aria-hidden="true">
+					{props.state === "all-open"
+						? `Start at Day ${props.day}`
+						: isFinale
+							? "Open the finale"
+							: "Open lesson"}
+					<span class="today-arrow">&rarr;</span>
+				</span>
+			</>
+		)}
+	</div>
+</section>
+
+<style>
+	/*
+	 * Today's door: the archive's cream-and-red today door, grown to the
+	 * width of the page. Parameters:
+	 *
+	 * - --p: the inset, one step past the board's so the face reads larger.
+	 * - --side: the depth of the red extrusion, twice the thick border, a
+	 *   step deeper than an archive door's 1.5.
+	 * - --r: the calendar board's radius (its padding and border around a
+	 *   door's radius), so the two page-wide panels share one corner.
+	 *
+	 * The tile with the number and the main column sit side by side while
+	 * the face is a measure wide, and stack below that (Switcher). The tile
+	 * keeps its own width. Hover lifts the face by half the side and
+	 * pressing sinks it by half, while the base stays put.
+	 */
+	.today-door {
+		--p: var(--space-m-l);
+		--side: calc(var(--border-thick) * 2);
+		--r: calc(var(--door-radius) + var(--space-m) + var(--border-medium));
+		--lift: 0px;
+		--box-padding: var(--p);
+		--box-border-width: var(--border-medium);
+		--switcher-space: var(--space-m-l);
+
+		position: relative;
+		margin-block-end: var(--side);
+		border-color: var(--color-cream);
+		border-radius: var(--r);
+		background-color: var(--color-cream);
+		color: var(--color-paper);
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-red);
+		/* The skip link lands here: leave room above the face. */
+		scroll-margin-block-start: var(--space-l);
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+	}
+
+	/* Only a door with a lesson behind it presses. */
+	.today-door:has(.today-link) {
+		@media (hover: hover) {
+			&:hover {
+				--lift: calc(var(--side) / 2);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--side) / -2);
+		}
+	}
+
+	/*
+	 * Door 25 comes wrapped: the border widens into a band of red and cream
+	 * stripes, like ribbon on a present. Each stripe is as wide as the band,
+	 * and the content stays where the plain border would put it, so only
+	 * the wrapping changes.
+	 */
+	.today-door[data-state="finale"] {
+		--wrap: var(--space-2xs);
+		--box-border-width: var(--wrap);
+		--box-padding: calc(var(--p) + var(--border-medium) - var(--wrap));
+
+		border-color: transparent;
+		background:
+			linear-gradient(var(--color-cream), var(--color-cream)) padding-box,
+			repeating-linear-gradient(
+				-45deg,
+				var(--color-red) 0 var(--wrap),
+				var(--color-cream) var(--wrap) calc(var(--wrap) * 2)
+			)
+			border-box;
+	}
+
+	/*
+	 * The tile: the number on top, its caption at the bottom, so on a wide
+	 * face the number's capitals line up with the title's and the caption
+	 * with the action.
+	 */
+	.today-tile {
+		--stack-space: var(--space-s);
+
+		flex: none;
+		justify-content: space-between;
+	}
+
+	.today-date {
+		--cluster-space: 0.3em;
+		--cluster-align: baseline;
+
+		flex-wrap: nowrap;
+		font-size: var(--step-0);
+	}
+
+	.today-date-label {
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+
+	/*
+	 * The largest type on the page: three steps over the archive's door
+	 * numbers (step 5), the same step as the 404's big number. Its capitals
+	 * stand about as tall as two lines of the title beside it. At least 2ch
+	 * wide with tabular figures, so Day 1 and Day 25 hold the same column.
+	 * The line box is trimmed to the capitals.
+	 */
+	.today-date-number {
+		min-inline-size: 2ch;
+		margin-block: calc(var(--half-leading) * -1);
+		font-family: var(--font-display);
+		font-size: var(--step-8);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+
+	.today-caption {
+		margin-block-end: calc(var(--half-leading) * -1);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	/* The title on top and the action at the bottom of the face. */
+	.today-main {
+		--stack-space: var(--space-s-m);
+
+		justify-content: space-between;
+		align-items: start;
+	}
+
+	/* The lesson page's heading face, trimmed to its capitals on top. */
+	.today-title {
+		margin-block-start: calc(var(--half-leading) * -1);
+		font-family: var(--font-display);
+		font-size: var(--step-4);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	/*
+	 * The heading's link covers the whole face, so the face is one target
+	 * and the heading names it. The focus ring goes around the face.
+	 */
+	.today-link {
+		color: inherit;
+		text-decoration: none;
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: calc(var(--box-border-width) * -1);
+			border-radius: var(--r);
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+
+		&:focus-visible::after {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+	}
+
+	.today-clock {
+		margin-block-end: calc(var(--half-leading) * -1);
+		font-family: var(--font-display);
+		font-size: var(--step-5);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+
+	/*
+	 * The action as a red pill with paper text (5.4:1). It is a picture of
+	 * a button: the heading's link already covers the face. The pill
+	 * geometry follows PillLink:
+	 * - the radius is half the height of one line: --py + 0.5lh;
+	 * - the inline padding adds the half-leading and --curve, the average
+	 *   width a round end takes over the height, r(1 - π/4).
+	 */
+	.today-cta {
+		--py: 0.6em;
+		--pill: calc(var(--py) + 0.5lh);
+		--curve: calc(var(--pill) * (1 - pi / 4));
+
+		display: inline-flex;
+		gap: 0.5em;
+		padding: var(--py) calc(var(--py) + var(--half-leading) + var(--curve));
+		border-radius: var(--pill);
+		background-color: var(--color-red);
+		color: var(--color-paper);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		text-transform: uppercase;
+
+		@media (forced-colors: active) {
+			border: var(--border-medium) solid ButtonText;
+		}
+	}
+
+	.today-arrow {
+		transition: translate var(--duration) var(--ease);
+	}
+
+	@media (hover: hover) {
+		.today-door:hover .today-arrow {
+			translate: var(--border-thick) 0;
+		}
+	}
+</style>

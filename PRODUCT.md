@@ -73,6 +73,9 @@ read early.
 - Door fields: day, title, summary, category, reading time, takeaway, and a
   Markdown body with titled code blocks (Expressive Code).
 - Six fixed categories: prompting, agents, tooling, models, patterns, finale.
+- Today's door leads the calendar page. Before December 1 it counts down to
+  door 1, on December 25 it is the finale, and after the season it starts
+  the reader at door 1. The calendar below it is the archive.
 - Calendar status counters: a countdown to the next door and doors open out
   of 25.
 - An opt-in Jingle Bells soundtrack. It is a public-domain melody synthesized
