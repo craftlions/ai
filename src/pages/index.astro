@@ -8,17 +8,17 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout title="Splash">
 	<div
-		class="min-h-screen flex items-center justify-center bg-neutral-50 dark:bg-neutral-950 relative"
+		class="relative flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-950"
 	>
 		<div
-			class="absolute top-4 z-10 px-4 py-2 rounded-lg bg-neutral-900/10 dark:bg-white/10 backdrop-blur-sm border border-neutral-200/50 dark:border-neutral-700/50"
+			class="absolute top-4 z-10 rounded-lg border border-neutral-200/50 bg-neutral-900/10 px-4 py-2 backdrop-blur-sm dark:border-neutral-700/50 dark:bg-white/10"
 		>
 			<p
-				class="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-2"
+				class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"
 			>
 				<svg
 					aria-hidden="true"
-					class="w-3.5 h-3.5"
+					class="h-3.5 w-3.5"
 					fill="none"
 					stroke="currentColor"
 					stroke-width="2"
@@ -33,21 +33,21 @@ import Layout from "../layouts/Layout.astro";
 				Sound enabled
 			</p>
 		</div>
-		<div class="flex flex-col items-center gap-3 z-10">
+		<div class="z-10 flex flex-col items-center gap-3">
 			<Logo
 				transition:name="logo"
-				class="w-72 h-72 text-current dark:text-white"
+				class="h-72 w-72 text-current dark:text-white"
 			/>
 			<a
 				id="enter-group"
 				href="/bench"
-				class="group flex flex-col items-center gap-1 cursor-pointer transition-transform duration-75 hover:scale-90 active:scale-75 select-none"
+				class="group flex cursor-pointer flex-col items-center gap-1 transition-transform duration-75 select-none hover:scale-90 active:scale-75"
 			>
 				<Pointer
-					class="w-8 h-8 text-neutral-600 dark:text-neutral-400 transition-colors group-hover:text-neutral-800 dark:group-hover:text-neutral-200"
+					class="h-8 w-8 text-neutral-600 transition-colors group-hover:text-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-200"
 				/>
 				<span
-					class="font-silkscreen text-xs text-neutral-600 dark:text-neutral-400 tracking-wider transition-colors group-hover:text-neutral-800 dark:group-hover:text-neutral-200"
+					class="font-silkscreen text-xs tracking-wider text-neutral-600 transition-colors group-hover:text-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-200"
 				>
 					ENTER
 				</span>
