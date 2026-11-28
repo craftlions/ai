@@ -123,6 +123,8 @@ const props = Astro.props;
 		--lift: 0px;
 		--stack-space: var(--space-xs);
 
+		/* The title steps down in a narrow door, and the flap's eye is set in cqi. */
+		container-type: inline-size;
 		inline-size: 100%;
 		padding: var(--p);
 		border: var(--door-border) solid transparent;
@@ -261,7 +263,6 @@ const props = Astro.props;
 		.door[data-reveal] {
 			position: relative;
 			z-index: 1;
-			container-type: inline-size;
 
 			&::before {
 				content: attr(data-door);
@@ -370,6 +371,22 @@ const props = Astro.props;
 
 	.door-today .door-title {
 		font-weight: 800;
+	}
+
+	/*
+	 * A narrow door, two across a phone, steps its title down a size. A
+	 * long word such as "Deterministic" runs about 6.5em in the title's
+	 * type, so once the door's content box is under 7em at the page's
+	 * size, the title takes --step--1. A word that still does not fit
+	 * breaks with a hyphen, or, in a browser without a hyphenation
+	 * dictionary, breaks anyway instead of crossing the door's edge.
+	 */
+	@container (inline-size < 7em) {
+		.door-title {
+			font-size: var(--step--1);
+			hyphens: auto;
+			overflow-wrap: break-word;
+		}
 	}
 
 	.door-foot {

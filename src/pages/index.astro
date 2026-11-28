@@ -365,14 +365,18 @@ const showNextDoor =
 	 * The 25 doors fill a 5 × 5 sheet at full width. --grid-min puts
 	 * --board-inner halfway between fitting five and six columns,
 	 * (width + gap) / (min + gap) = 5.5, so rounding can never tip the
-	 * count. Narrower, the grid drops to 4, 3, 2 and 1 columns on its own.
+	 * count. Narrower, the grid drops to 4, 3 and 2 columns on its own.
+	 * It stops at two, half the sheet less the gap: one door a row would
+	 * turn a phone's calendar into a list 25 panels long.
 	 */
 	.doors-grid {
 		--grid-space: var(--space-s);
-		--grid-min: calc(
+		--grid-min: min(
 			(var(--board-inner) + var(--grid-space)) /
 			5.5 -
-			var(--grid-space)
+			var(--grid-space),
+			(100% - var(--grid-space)) /
+			2
 		);
 
 		list-style: none;
@@ -381,16 +385,26 @@ const showNextDoor =
 	}
 
 	/*
-	 * A door is a 4:5 panel at the five-column width and keeps that height
-	 * when the grid has fewer columns. The slot is a flex row, so the door
-	 * stretches to fill it.
+	 * A door is a 4:5 panel. In fewer, wider columns it keeps the height
+	 * it has at the full five-column width, so the sheet does not grow
+	 * tall. A narrower door, two across a phone, stays 4:5 of its own
+	 * width. The slot is a flex row, so the door stretches to fill it,
+	 * and a door with more to say still grows past the panel.
+	 *
+	 * The height is held by a strut: an empty first item, which can read
+	 * the slot's width as 100cqi because the slot is its query container.
 	 */
 	.door-slot {
 		--door-inline-size: calc((var(--board-inner) - 4 * var(--grid-space)) / 5);
 
+		container-type: inline-size;
 		display: flex;
-		min-block-size: calc(var(--door-inline-size) * 5 / 4);
 		max-inline-size: none;
+
+		&::before {
+			content: "";
+			min-block-size: min(calc(var(--door-inline-size) * 5 / 4), 125cqi);
+		}
 	}
 </style>
 
