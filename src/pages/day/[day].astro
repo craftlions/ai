@@ -5,6 +5,7 @@ import { getCollection, render } from "astro:content";
 import Arrow from "../../components/Arrow.astro";
 import Chip from "../../components/Chip.astro";
 import PillLink from "../../components/PillLink.astro";
+import ReadDoors from "../../components/ReadDoors.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import Layout from "../../layouts/Layout.astro";
 import {
@@ -212,7 +213,11 @@ const Content = rendered?.Content;
 							<p class="callout-text">{props.entry.data.takeaway}</p>
 						</aside>
 
-						<nav class="pager" aria-label="Previous and next doors">
+						<nav
+							class="pager"
+							aria-label="Previous and next doors"
+							data-door-end={props.entry.data.day}
+						>
 							<div class="switcher pager-row">
 								{props.prev ? (
 									<a
@@ -274,6 +279,7 @@ const Content = rendered?.Content;
 				</div>
 			</div>
 		</div>
+		<ReadDoors />
 	</Layout>
 )}
 
