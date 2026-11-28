@@ -6,6 +6,7 @@ import type { TodayDoorProps } from "../components/TodayDoor.astro";
 import { getCollection } from "astro:content";
 import DoorCard from "../components/DoorCard.astro";
 import LiveDot from "../components/LiveDot.astro";
+import PillLink from "../components/PillLink.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SoundtrackToggle from "../components/SoundtrackToggle.astro";
 import TodayDoor from "../components/TodayDoor.astro";
@@ -111,6 +112,12 @@ const todayDoor: TodayDoorProps =
 					openCount: unlockedCount,
 				};
 
+const skipLabel = {
+	today: "Skip to today's door",
+	countdown: "Skip to the countdown",
+	"all-open": `Skip to Day ${firstDoor.day}`,
+}[todayDoor.state];
+
 // Stats the door above already states are left out: its countdown to door 1
 // and its count of open doors.
 const showNextDoor =
@@ -122,6 +129,8 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 	title={`Advent of AI ${ADVENT_YEAR} — craftlions ai`}
 	description="25 daily doors of practical AI engineering craft, unlocking at 00:00 UTC every December."
 >
+	<PillLink href="#today" class="skip-link">{skipLabel}</PillLink>
+
 	<div class="cover page">
 		<div class="center shell">
 			<div class="stack page-flow">
@@ -208,6 +217,22 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 </Layout>
 
 <style>
+	/*
+	 * The skip link is the first stop for the keyboard. It stays clipped
+	 * away until it has focus, then shows in the page's corner, inset by
+	 * the page's own padding.
+	 */
+	.skip-link {
+		position: absolute;
+		inset-block-start: var(--space-s-l);
+		inset-inline-start: var(--space-s-l);
+		z-index: 1;
+
+		&:not(:focus) {
+			clip-path: inset(50%);
+		}
+	}
+
 	.page {
 		--cover-space: var(--space-s-l);
 	}
