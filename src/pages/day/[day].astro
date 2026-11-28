@@ -158,6 +158,12 @@ const Content = rendered?.Content;
 					</p>
 				</div>
 
+				{/* A shared link can be someone's first look at the calendar. */}
+				<p class="sealed-note">
+					Every door in Advent of AI holds a short, practical AI engineering
+					lesson, free to read with no sign-up.
+				</p>
+
 				<div class="cluster sealed-actions">
 					{props.todayLink && (
 						<PillLink href={`/day/${props.todayLink.day}`} tone="today">
@@ -656,6 +662,12 @@ const Content = rendered?.Content;
 		color: var(--color-silver);
 		font-size: var(--step-0);
 		font-weight: 600;
+	}
+
+	.sealed-note {
+		color: var(--color-silver);
+		font-size: var(--step-0);
+		text-wrap: pretty;
 	}
 
 	.sealed-clock {
