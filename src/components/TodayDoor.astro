@@ -55,6 +55,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	id="today"
 	class="box switcher today-door"
 	data-state={isFinale ? "finale" : props.state}
+	data-door={props.state === "today" ? props.day : undefined}
 	aria-labelledby="today-title"
 >
 	<div class="stack today-tile">
@@ -107,12 +108,16 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 						{props.title}
 					</a>
 				</h2>
+				{/* Once the reader has read today's door, it offers a second read. */}
 				<span class="today-cta" aria-hidden="true">
-					{props.state === "all-open"
-						? `Start at Day ${props.day}`
-						: isFinale
-							? "Read the finale"
-							: "Read lesson"}{" "}
+					<span class="today-cta-first">
+						{props.state === "all-open"
+							? `Start at Day ${props.day}`
+							: isFinale
+								? "Read the finale"
+								: "Read lesson"}
+					</span>
+					<span class="today-cta-again">Read again</span>{" "}
 					<Arrow class="today-arrow" />
 				</span>
 			</>
@@ -363,6 +368,11 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		@media (forced-colors: active) {
 			border: var(--border-medium) solid ButtonText;
 		}
+	}
+
+	.today-door:not([data-read]) .today-cta-again,
+	.today-door[data-read] .today-cta-first {
+		display: none;
 	}
 
 	.today-arrow {
