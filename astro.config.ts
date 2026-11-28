@@ -1,6 +1,6 @@
 import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig, fontProviders, svgoOptimizer } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import browserslist from "browserslist";
 import { browserslistToTargets, Features } from "lightningcss";
@@ -11,17 +11,17 @@ export default defineConfig({
 		imageService: "cloudflare-binding",
 	}),
 	compressHTML: false,
+	fonts: [
+		{
+			provider: fontProviders.fontsource(),
+			name: "Silkscreen",
+			cssVariable: "--font-silkscreen",
+		},
+	],
 	experimental: {
 		contentIntellisense: true,
-		svgo: true,
+		svgOptimizer: svgoOptimizer(),
 		chromeDevtoolsWorkspace: true,
-		fonts: [
-			{
-				provider: fontProviders.fontsource(),
-				name: "Silkscreen",
-				cssVariable: "--font-silkscreen",
-			},
-		],
 	},
 	integrations: [expressiveCode()],
 	devToolbar: {
