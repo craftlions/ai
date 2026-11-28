@@ -115,6 +115,8 @@ const props = Astro.props;
 	 * - --r: corner radius
 	 * - --u: thick-border extrusion unit
 	 * - --side: 3D extrusion depth derived from --u
+	 * - --lift: hover lifts the face by half the side and pressing sinks it
+	 *   by half, while the base stays put
 	 */
 	.door {
 		--p: var(--space-s);
@@ -207,14 +209,14 @@ const props = Astro.props;
 
 		@media (hover: hover) {
 			&:hover {
-				--lift: var(--border-thick);
+				--lift: calc(var(--side) / 2);
 				border-color: var(--accent);
 				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--accent);
 			}
 		}
 
 		&:active {
-			--lift: calc(var(--border-medium) * -1);
+			--lift: calc(var(--side) / -2);
 		}
 	}
 
@@ -232,12 +234,12 @@ const props = Astro.props;
 
 		@media (hover: hover) {
 			&:hover {
-				--lift: var(--border-thick);
+				--lift: calc(var(--side) / 2);
 			}
 		}
 
 		&:active {
-			--lift: calc(var(--border-medium) * -1);
+			--lift: calc(var(--side) / -2);
 		}
 	}
 

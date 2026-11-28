@@ -470,7 +470,7 @@ const Content = rendered?.Content;
 
 	.pager-card {
 		--u: var(--border-thick);
-		--side: var(--border-thick);
+		--side: var(--u);
 		--lift: 0px;
 		--box-padding: var(--space-s);
 		--box-border-width: var(--border-medium);
@@ -501,10 +501,14 @@ const Content = rendered?.Content;
 
 		@media (hover: hover) {
 			&:not(.pager-card-locked):hover {
-				--lift: var(--border-medium);
+				--lift: calc(var(--side) / 2);
 				border-color: var(--accent);
 				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--accent);
 			}
+		}
+
+		&:not(.pager-card-locked):active {
+			--lift: calc(var(--side) / -2);
 		}
 	}
 

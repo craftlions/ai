@@ -78,12 +78,12 @@ import LiveDot from "./LiveDot.astro";
 
 		@media (hover: hover) {
 			&:hover {
-				--lift: var(--border-medium);
+				--lift: calc(var(--side) / 2);
 			}
 		}
 
 		&:active {
-			--lift: calc(var(--border-medium) * -1);
+			--lift: calc(var(--side) / -2);
 		}
 
 		@media (forced-colors: active) {
