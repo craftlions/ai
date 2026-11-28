@@ -145,13 +145,22 @@ const presets = [
 		z-index: 1000;
 		inset-block-end: var(--space-s);
 		inset-inline-end: var(--space-s);
-		max-inline-size: calc(100vi - var(--space-m));
+		/*
+		 * Keep the same inset on the other side. A fixed box's 100% is the
+		 * viewport without its scrollbar, which 100vi would include.
+		 */
+		max-inline-size: calc(100% - 2 * var(--space-s));
 	}
 
-	/* Strictly monochrome grey so the dev bar never competes with site semantics. */
+	/*
+	 * Strictly monochrome grey so the dev bar never competes with site
+	 * semantics. The controls in the top corners share --control-r, so the
+	 * panel's radius adds its padding and border to stay concentric.
+	 */
 	.dev-panel {
 		--p: var(--space-xs);
-		--r: var(--space-2xs);
+		--control-r: 0.3em;
+		--r: calc(var(--control-r) + var(--p) + var(--box-border-width));
 		--box-padding: var(--p);
 		--box-border-width: var(--border-medium);
 		--stack-space: var(--space-xs);
@@ -195,7 +204,7 @@ const presets = [
 	}
 
 	.dev-pill {
-		--py: 0.3em;
+		--py: var(--control-r);
 		padding: var(--py) calc(var(--py) + var(--half-leading));
 		border-radius: var(--py);
 		font-weight: 800;
@@ -249,7 +258,7 @@ const presets = [
 		padding: var(--py) calc(var(--py) + var(--half-leading));
 		border: var(--border-thin) solid
 			color-mix(in oklch, var(--color-gray) 55%, transparent);
-		border-radius: var(--py);
+		border-radius: var(--control-r);
 		background-color: var(--color-paper);
 		color: var(--color-ink);
 		font-weight: 700;
