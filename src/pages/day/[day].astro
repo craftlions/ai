@@ -456,15 +456,17 @@ const Content = rendered?.Content;
 		}
 	}
 
-	/* Takeaway callout box aligned to the same left edge as the article prose. */
+	/*
+	 * Takeaway callout aligned to the same left edge as the article prose.
+	 * Its tint and its label in the category color set it apart; the border
+	 * is even on every side.
+	 */
 	.callout-takeaway {
 		--box-padding: var(--space-m);
 		--box-border-width: var(--border-medium);
 		--stack-space: var(--space-2xs);
 
 		border-color: color-mix(in oklch, var(--accent) 45%, var(--color-paper));
-		border-inline-start-width: calc(var(--border-thick) * 1.5);
-		border-inline-start-color: var(--accent);
 		border-radius: var(--space-2xs);
 		background-color: color-mix(in oklch, var(--accent) 9%, var(--color-paper));
 	}
