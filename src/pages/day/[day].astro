@@ -111,6 +111,8 @@ export async function getStaticPaths() {
 	});
 }
 
+// A sealed door's title and description name its opening moment, never a
+// relative "in 2 days": share previews are cached and would go stale.
 const props = Astro.props;
 const rendered = props.kind === "open" ? await render(props.entry) : null;
 const Content = rendered?.Content;
@@ -118,8 +120,8 @@ const Content = rendered?.Content;
 
 {props.kind === "sealed" ? (
 	<Layout
-		title={`Door ${props.day} ${formatDoorOpensIn(props.daysRemaining)} — Advent of AI ${ADVENT_YEAR}`}
-		description={`Door ${props.day} unlocks December ${props.day}, ${ADVENT_YEAR} at 00:00 UTC.`}
+		title={`Door ${props.day} — Advent of AI ${ADVENT_YEAR}`}
+		description={`Door ${props.day} of Advent of AI ${ADVENT_YEAR} opens December ${props.day} at 00:00 UTC. Every door holds a short, practical AI engineering lesson, free to read.`}
 	>
 		<div class="cover page">
 			<div class="center shell">
