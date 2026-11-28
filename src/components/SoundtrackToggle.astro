@@ -35,11 +35,14 @@ import LiveDot from "./LiveDot.astro";
 	 * pressable controls; red live dot appears only while audio is live.
 	 *
 	 * Derived geometry:
-	 * - --py: padding around the disc
+	 * - --py: padding around the disc, on all four sides: the label keeps
+	 *   the same distance as the edges do
 	 * - --disc: 1.5lh so the play disc stays compact in the header
 	 * - --pill: half total height (--py + --disc / 2)
 	 * - --curve: r(1 - pi/4) added on the end so the round cap has equal
 	 *   optical inset to a straight edge
+	 * - --lift: hover lifts the face by half the side and pressing sinks it
+	 *   by half
 	 */
 	.sound-toggle {
 		--py: 0.3em;
@@ -50,7 +53,7 @@ import LiveDot from "./LiveDot.astro";
 		--curve: calc(var(--pill) * (1 - pi / 4));
 		--side: calc(var(--u) * 1.5);
 		--lift: 0px;
-		--icon-space: 0.45em;
+		--icon-space: var(--py);
 
 		align-items: center;
 		margin-block-end: var(--side);
