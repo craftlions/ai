@@ -37,14 +37,20 @@ type Props = TodayDoorProps;
 const props = Astro.props;
 const isFinale = props.state === "today" && props.day === TOTAL_DOORS;
 
-// The number reads with a short word in front: Door 12, Dec 1, All 25.
-const dateLabel =
+// The number reads with a short word in front: Door 12, or Dec 1 before
+// the season. The big number is always the door it names, so after the
+// season the face shows door 1, where reading starts, and the caption
+// says how many are open.
+const dateLabel = props.state === "countdown" ? "Dec" : "Door";
+
+// The link's name matches the same door's in the calendar below, which a
+// screen reader lists beside it: "Door 12, today: …".
+const linkPrefix =
 	props.state === "countdown"
-		? "Dec"
+		? ""
 		: props.state === "all-open"
-			? "All"
-			: "Door";
-const dateNumber = props.state === "all-open" ? props.openCount : props.day;
+			? `Door ${props.day}: `
+			: `Door ${props.day}, ${isFinale ? "Christmas Day" : "today"}: `;
 
 // Before December 1 the face says what the doors hold. It names the
 // categories as topics, all but the finale, and never a door's own.
@@ -64,7 +70,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	<div class="stack today-tile">
 		<p class="cluster today-date">
 			<span class="today-date-label">{dateLabel}</span>
-			<span class="today-date-number">{dateNumber}</span>
+			<span class="today-date-number">{props.day}</span>
 		</p>
 
 		{props.state === "today" ? (
@@ -73,7 +79,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 				{`${isFinale ? "Christmas Day" : "Today"} · ${props.category}`}
 			</p>
 		) : props.state === "all-open" ? (
-			<p class="today-caption">Doors open</p>
+			<p class="today-caption">{`All ${props.openCount} open`}</p>
 		) : (
 			<p class="today-caption">00:00 UTC</p>
 		)}
@@ -127,6 +133,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 				<div class="stack today-head">
 					<h2 class="today-title" id="today-title">
 						<a class="today-link" href={getDoorPath(props.day)}>
+							<span class="sr-only">{linkPrefix}</span>
 							{props.title}
 						</a>
 					</h2>
