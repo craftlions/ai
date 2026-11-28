@@ -129,7 +129,8 @@ not chosen.
 - **Wrong share image.** The default social image is
   `public/craftlions_ai_bench_dark_og.png`. It is left over from the removed
   bench page ("Bench AI. With style.") and does not describe Advent of AI.
-- **Default favicon.** `public/favicon.svg` is still Astro's default icon.
+- **Seasonal favicon.** `public/favicon.svg` is the lion icon in a Santa hat
+  for the advent season.
 - **Nothing else exists yet.** There are no testimonials, subscriber or
   visitor numbers, client list, press, case studies, author bylines, or
   product details. Do not invent them, and do not name or tease specific
