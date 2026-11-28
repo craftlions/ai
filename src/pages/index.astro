@@ -5,7 +5,6 @@ import type { DoorCardProps } from "../components/DoorCard.astro";
 import type { TodayDoorProps } from "../components/TodayDoor.astro";
 import { getCollection } from "astro:content";
 import DoorCard from "../components/DoorCard.astro";
-import LiveDot from "../components/LiveDot.astro";
 import PillLink from "../components/PillLink.astro";
 import ReadDoors from "../components/ReadDoors.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -67,12 +66,6 @@ const doors: DoorCardProps[] = Array.from(
 		};
 	},
 );
-
-const isAdventLive =
-	effective.date.year === ADVENT_YEAR &&
-	effective.date.month === 12 &&
-	effective.date.day >= 1 &&
-	effective.date.day <= TOTAL_DOORS;
 
 const nextUnlockIso = nextUnlockDay ? getDoorUnlockIso(nextUnlockDay) : null;
 const nextUnlockDaysRemaining = nextUnlockDay
@@ -184,19 +177,9 @@ const showNextDoor =
 						class="box stack calendar-board"
 						aria-labelledby="calendar-heading"
 					>
-						<div class="cluster board-head">
-							<h2 class="board-title" id="calendar-heading">
-								December {ADVENT_YEAR}
-							</h2>
-							{isAdventLive ? (
-								<p class="with-icon board-status">
-									<LiveDot />
-									{`Day ${effective.date.day} live`}
-								</p>
-							) : unlockedCount === TOTAL_DOORS ? (
-								<p class="board-status">All 25 doors open</p>
-							) : null}
-						</div>
+						<h2 class="board-title" id="calendar-heading">
+							December {ADVENT_YEAR}
+						</h2>
 
 						<ol class="grid doors-grid">
 							{doors.map((door) => (
@@ -355,15 +338,18 @@ const showNextDoor =
 	 * The board's heading on a row of dots. The font size is set here, on
 	 * the element whose padding subtracts --half-leading, so the token
 	 * resolves for the text it trims. Uppercase has no descenders, so the
-	 * dots sit --space-xs below the baseline.
+	 * dots sit --space-xs below the baseline. The dots run the board's full
+	 * width, past the measure that caps text blocks.
 	 */
-	.board-head {
-		--cluster-justify: space-between;
-		--cluster-align: baseline;
-		--cluster-space: var(--space-xs);
+	.board-title {
 		--dot: calc(var(--border-medium) * 1.25);
 
+		max-inline-size: none;
 		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: var(--label-tracking);
+		text-transform: uppercase;
+		color: var(--color-silver);
 		padding-block-end: calc(var(--space-xs) - var(--half-leading) + var(--dot));
 		background:
 			radial-gradient(
@@ -372,22 +358,6 @@ const showNextDoor =
 				transparent
 			)
 			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
-	}
-
-	/* Inherit over the browser's larger h2 size, so the trim above fits. */
-	.board-title {
-		font-size: inherit;
-		font-weight: 800;
-		letter-spacing: var(--label-tracking);
-		text-transform: uppercase;
-		color: var(--color-silver);
-	}
-
-	.board-status {
-		font-weight: 800;
-		letter-spacing: var(--label-tracking);
-		text-transform: uppercase;
-		color: var(--color-ink);
 	}
 
 	/*
