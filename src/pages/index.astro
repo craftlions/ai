@@ -2,190 +2,375 @@
 export const prerender = false;
 
 import Logo from "../assets/logoWithText.svg";
-import Pointer from "../assets/pointer.svg";
 import Layout from "../layouts/Layout.astro";
+import { countdown, daysUntilChristmas } from "../scripts/christmas-countdown";
+
+// Counted in UTC on the server. The script below recounts in the visitor's
+// time zone.
+const now = new Date();
+const { value, label } = countdown(
+	daysUntilChristmas(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+);
 ---
 
 <Layout title="Splash">
 	<div class="cover splash">
-		<div class="center intrinsic">
-			<p class="box with-icon sound-hint">
-				<svg
-					aria-hidden="true"
-					class="icon"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					viewBox="0 0 24 24"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
-					/>
-				</svg>
-				Sound enabled
+		<h1 class="masthead">
+			<Logo class="logo" role="img" aria-label="craftlions ai" />
+		</h1>
+
+		<main class="center stack centered panel">
+			<p class="stack stat">
+				<span class="stat-value" id="countdown-value">{value}</span>
+				<span class="stat-label" id="countdown-label">{label}</span>
 			</p>
-		</div>
-		<div class="center intrinsic stack centered hero">
-			<Logo transition:name="logo" class="logo" />
-			<a id="enter-group" href="/bench" class="center intrinsic stack enter">
-				<Pointer class="pointer" />
-				<span class="enter-label">ENTER</span>
-			</a>
-		</div>
+
+			<section
+				class="stack soundtrack"
+				id="soundtrack"
+				aria-labelledby="soundtrack-title"
+			>
+				<div class="cluster rule">
+					<h2 class="rule-title" id="soundtrack-title">Soundtrack</h2>
+					<p class="rule-note">
+						<span class="when-off">opt-in</span>
+						<span class="with-icon when-on">
+							<span class="live-dot" aria-hidden="true"></span>
+							live
+						</span>
+					</p>
+				</div>
+
+				<button type="button" class="with-icon play" id="sound-toggle">
+					<span class="play-disc">
+						<!--
+							Both glyphs fit the circle of half the disc's radius (12 of
+							24). The play triangle is equilateral, so its centroid, the
+							point the eye takes as its middle, is the disc's center. Its
+							3-unit stroke rounds the corners: the path is the triangle
+							shrunk by twice the half stroke, so the stroke grows it back
+							to full size. The pause bars span that circle's inscribed
+							rectangle, 12 × 12√3, split into bar, gap, bar.
+						-->
+						<svg class="play-glyph" viewBox="0 0 48 48" aria-hidden="true">
+							<path class="play-glyph-play" d="M33 24 19.5 31.7942V16.2058Z" />
+							<g class="play-glyph-pause">
+								<rect x="18" y="13.6077" width="4" height="20.7846" rx="1.5" />
+								<rect x="26" y="13.6077" width="4" height="20.7846" rx="1.5" />
+							</g>
+						</svg>
+					</span>
+					<span id="sound-toggle-label">Play Christmas sounds</span>
+				</button>
+
+				<p class="cluster credits">
+					<span class="box tag tag-orange">Jingle Bells</span>
+					<span>synthesized with</span>
+					<span class="box tag tag-purple">Web Audio</span>
+				</p>
+			</section>
+		</main>
 	</div>
 </Layout>
 
 <style>
-	/* Cover keeps the hint at the top and the hero in the space below it. */
 	.splash {
-		--cover-space: var(--space-s);
+		--cover-space: var(--space-s-l);
 	}
 
-	.sound-hint {
-		--box-padding: var(--space-2xs) var(--space-s);
-
-		border-color: light-dark(
-			color-mix(in oklab, var(--color-neutral-200) 50%, transparent),
-			color-mix(in oklab, var(--color-neutral-700) 50%, transparent)
-		);
-		border-radius: 0.5rem;
-		background-color: light-dark(
-			color-mix(in oklab, var(--color-neutral-900) 10%, transparent),
-			color-mix(in oklab, white 10%, transparent)
-		);
-		color: var(--color-fg-subtle);
-		font-size: var(--step--2);
-
-		/* The speaker reads better a bit taller than the default cap height. */
-		& .icon {
-			align-self: center;
-			inline-size: 1.2em;
-			block-size: 1.2em;
-		}
-	}
-
-	.hero {
-		--stack-space: var(--space-xs);
-	}
-
-	/* Utopia clamp: 240px wide at a 320px viewport, 288px from 1240px. */
 	.logo {
-		inline-size: clamp(15rem, 13.9565rem + 5.2174vi, 18rem);
+		inline-size: calc(var(--space-3xl) * 1.5);
 		block-size: auto;
 	}
 
-	/* The pointer and label inherit color, so the hover color is set once here. */
-	.enter {
-		--stack-space: var(--space-3xs);
+	.panel {
+		--center-max: 40ch;
+		--stack-space: var(--space-xl);
 
+		inline-size: 100%;
+	}
+
+	/*
+	 * A big number over an uppercase label. Each line box is trimmed by its
+	 * half-leading, so the stack space is the visible gap from the digits'
+	 * baseline to the top of the label's capitals.
+	 */
+	.stat {
+		--stack-space: var(--space-2xs);
+	}
+
+	.stat-value {
+		font-family: var(--font-display);
+		font-size: var(--step-8);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		margin-block-end: calc(var(--half-leading) * -1);
+	}
+
+	.stat-label {
+		font-size: var(--step-1);
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		line-height: 1.1;
+		text-transform: uppercase;
+		margin-block-start: calc(var(--half-leading) * -1);
+	}
+
+	.soundtrack {
+		--stack-space: var(--space-m);
+	}
+
+	/*
+	 * Section heading on a row of dots. Uppercase has no descenders, so the
+	 * padding puts the dots --space-xs below the baseline. Round repeat fits
+	 * a whole number of dots, centered, so no dot is cut at either end.
+	 */
+	.rule {
+		--cluster-justify: space-between;
+		--cluster-align: baseline;
+		--cluster-space: var(--space-2xs);
+		--dot: calc(var(--border-medium) * 1.5);
+
+		padding-block-end: calc(var(--space-xs) - var(--half-leading) + var(--dot));
+		background:
+			radial-gradient(circle closest-side, var(--color-rule) 100%, transparent)
+			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
+	}
+
+	.rule-title {
+		font-size: var(--step-0);
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+	}
+
+	.rule-note {
 		color: var(--color-fg-muted);
-		text-decoration: none;
-		user-select: none;
-		transition:
-			scale 75ms var(--ease),
-			color var(--duration) var(--ease);
+		font-size: var(--step--1);
+		font-weight: 500;
+	}
+
+	/* As tall as a lowercase letter and sitting on the baseline, like an o. */
+	.live-dot {
+		inline-size: 1ex;
+		block-size: 1ex;
+		border-radius: 50%;
+		background-color: var(--color-live);
+	}
+
+	.soundtrack:not([data-playing]) .when-on,
+	.soundtrack[data-playing] .when-off {
+		display: none;
+	}
+
+	/*
+	 * The play banner: a tilted off-white capsule on an indigo side and a
+	 * checkered strip, both pseudo-element layers under the disc and label.
+	 *
+	 * Parameters: --py, the space around the disc, and --u, the unit of the
+	 * extrusion. Everything else is derived:
+	 *
+	 * - The disc is two label lines tall and has --py on its three outer
+	 *   sides, so it is concentric with the capsule's round start.
+	 * - The capsule radius is half its height: --py + --disc / 2.
+	 * - The label's end padding is its optical inset, --py plus the
+	 *   half-leading, plus --curve. Over the capsule's height a round end
+	 *   takes r(1 - π/4) of width on average, so --curve gives that back
+	 *   and the end looks as wide as a straight edge with --px would.
+	 * - --lift moves the face while the base stays put: the side grows by
+	 *   what the face rises, and the strip follows.
+	 */
+	.play {
+		--py: 0.375em;
+		--u: var(--border-thick);
+		--tilt: -3deg;
+		--lift: 0px;
+
+		--disc: 2lh;
+		--pill: calc(var(--py) + var(--disc) / 2);
+		--px: calc(var(--py) + var(--half-leading));
+		--curve: calc(var(--pill) * (1 - pi / 4));
+		--side: calc(var(--u) * 2);
+		--strip: calc(var(--u) * 3);
+		--icon-space: var(--py);
+
+		position: relative;
+		align-self: start;
+		align-items: center;
+		margin-block-end: calc(var(--side) + var(--strip));
+		padding: var(--py) calc(var(--px) + var(--curve)) var(--py) var(--py);
+		border: 0;
+		border-radius: var(--pill);
+		background: none;
+		color: var(--color-paper);
+		font-size: var(--step-1);
+		font-weight: 900;
+		letter-spacing: -0.03em;
+		line-height: 1;
+		text-align: start;
+		text-transform: uppercase;
+		rotate: var(--tilt);
+		translate: 0 calc(var(--lift) * -1);
+		cursor: pointer;
+		transition: translate var(--duration) var(--ease);
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			inset: 0;
+			border-radius: inherit;
+			transition-duration: var(--duration);
+			transition-timing-function: var(--ease);
+		}
+
+		/* The strip: a copy of the face, moved down by side and strip. */
+		&::before {
+			translate: 0 calc(var(--side) + var(--strip) + var(--lift));
+			background:
+				repeating-conic-gradient(
+					var(--color-ink) 0 25%,
+					var(--color-paper) 0 50%
+				)
+				center bottom / calc(var(--u) * 2) calc(var(--u) * 2);
+			transition-property: translate;
+		}
+
+		&::after {
+			background-color: var(--color-ink);
+			box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo);
+			transition-property: box-shadow;
+		}
+
+		/* An outline follows the radius, so it stays concentric. */
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
 
 		@media (hover: hover) {
 			&:hover {
-				scale: 0.9;
-				color: var(--color-fg-hover);
+				--lift: var(--border-medium);
 			}
 		}
 
 		&:active {
-			scale: 0.75;
+			--lift: calc(var(--border-thick) * -1);
+		}
+
+		/* Forced colors drop the painted capsule, so draw a plain border. */
+		@media (forced-colors: active) {
+			border: var(--border-medium) solid ButtonText;
 		}
 	}
 
-	.pointer {
-		inline-size: var(--space-l);
-		block-size: var(--space-l);
+	/* The inset shadow shades the disc without changing its round outline. */
+	.play-disc {
+		flex: none;
+		inline-size: var(--disc);
+		block-size: var(--disc);
+		border-radius: 50%;
+		background-color: var(--color-indigo);
+		box-shadow: inset 0 calc(var(--u) * -1) 0 var(--color-indigo-deep);
 	}
 
-	.enter-label {
-		font-family: var(--font-silkscreen);
-		font-size: var(--step--2);
-		letter-spacing: 0.05em;
+	.play-glyph {
+		inline-size: 100%;
+		block-size: 100%;
+		fill: var(--color-ink);
+	}
+
+	.play-glyph-play {
+		stroke: var(--color-ink);
+		stroke-linejoin: round;
+		stroke-width: 3;
+	}
+
+	.soundtrack:not([data-playing]) .play-glyph-pause,
+	.soundtrack[data-playing] .play-glyph-play {
+		display: none;
+	}
+
+	/* Tags and plain words in one line, like a live feed item. */
+	.credits {
+		--cluster-space: var(--space-2xs);
+		--cluster-align: center;
+
+		font-size: var(--step--1);
+		font-weight: 800;
+		text-transform: uppercase;
+	}
+
+	/*
+	 * The inline padding adds the half-leading, so the capitals get the
+	 * same visible space on all four sides. The radius equals the block
+	 * padding.
+	 */
+	.tag {
+		--py: 0.375em;
+		--box-padding: var(--py) calc(var(--py) + var(--half-leading));
+
+		border-radius: var(--py);
+		line-height: 1;
+	}
+
+	.tag-orange {
+		border-color: var(--color-orange);
+		background-color: var(--color-orange);
+		color: var(--color-paper);
+	}
+
+	.tag-purple {
+		border-color: var(--color-purple);
+		background-color: var(--color-purple);
+		color: var(--color-plum);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.live-dot {
+			animation: pulse 1.2s var(--ease) infinite alternate;
+		}
+	}
+
+	@keyframes pulse {
+		to {
+			opacity: 0.3;
+		}
 	}
 </style>
 
 <script>
-	const enterGroup = document.getElementById("enter-group");
-	let audioContext: AudioContext | null = null;
-	let audioUnlocked = false;
-	let isHovering = false;
+	import {
+		countdown,
+		daysUntilChristmas,
+	} from "../scripts/christmas-countdown";
+	import { createChristmasSound } from "../scripts/christmas-sound";
 
-	function getAudioContext() {
-		if (!audioContext) {
-			audioContext = new (
-				window.AudioContext || (window as any).webkitAudioContext
-			)();
-		}
-		if (audioContext.state === "suspended") {
-			audioContext.resume();
-		}
-		return audioContext;
-	}
+	// Recount in the visitor's time zone.
+	const now = new Date();
+	const { value, label } = countdown(
+		daysUntilChristmas(now.getFullYear(), now.getMonth(), now.getDate()),
+	);
+	const valueElement = document.getElementById("countdown-value");
+	const labelElement = document.getElementById("countdown-label");
+	if (valueElement) valueElement.textContent = value;
+	if (labelElement) labelElement.textContent = label;
 
-	function playClickSound() {
-		if (!audioUnlocked) return;
-		const ctx = getAudioContext();
+	// Sound is opt-in: nothing plays until the visitor presses the button.
+	const soundtrack = document.getElementById("soundtrack");
+	const toggle = document.getElementById("sound-toggle");
+	const toggleLabel = document.getElementById("sound-toggle-label");
+	const sound = createChristmasSound();
 
-		// Different click sound variations
-		const sounds = [
-			{ freq: 800, type: "square" as OscillatorType, duration: 0.05 },
-			{ freq: 600, type: "square" as OscillatorType, duration: 0.04 },
-			{ freq: 1000, type: "square" as OscillatorType, duration: 0.03 },
-			{ freq: 700, type: "triangle" as OscillatorType, duration: 0.05 },
-			{ freq: 900, type: "sawtooth" as OscillatorType, duration: 0.02 },
-			{ freq: 500, type: "square" as OscillatorType, duration: 0.06 },
-		];
-
-		const sound = sounds[Math.floor(Math.random() * sounds.length)];
-		if (!sound) return;
-
-		const oscillator = ctx.createOscillator();
-		const gainNode = ctx.createGain();
-
-		oscillator.connect(gainNode);
-		gainNode.connect(ctx.destination);
-
-		oscillator.frequency.value = sound.freq;
-		oscillator.type = sound.type;
-
-		gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
-		gainNode.gain.exponentialRampToValueAtTime(
-			0.01,
-			ctx.currentTime + sound.duration,
-		);
-
-		oscillator.start(ctx.currentTime);
-		oscillator.stop(ctx.currentTime + sound.duration);
-	}
-
-	// Unlock audio on first user interaction anywhere on the page
-	function unlockAudio() {
-		if (audioUnlocked) return;
-		getAudioContext();
-		audioUnlocked = true;
-	}
-
-	document.addEventListener("click", unlockAudio, { once: true });
-	document.addEventListener("touchstart", unlockAudio, { once: true });
-	document.addEventListener("keydown", unlockAudio, { once: true });
-
-	enterGroup?.addEventListener("mouseenter", () => {
-		if (!isHovering) {
-			isHovering = true;
-			playClickSound();
+	toggle?.addEventListener("click", () => {
+		if (sound.playing) sound.stop();
+		else sound.start();
+		soundtrack?.toggleAttribute("data-playing", sound.playing);
+		if (toggleLabel) {
+			toggleLabel.textContent = sound.playing
+				? "Stop Christmas sounds"
+				: "Play Christmas sounds";
 		}
 	});
-
-	enterGroup?.addEventListener("mouseleave", () => {
-		isHovering = false;
-	});
-
-	enterGroup?.addEventListener("click", playClickSound);
 </script>

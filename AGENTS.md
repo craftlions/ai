@@ -29,8 +29,9 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
   component has to change with its size, make it a `.container` and use
   `@container` queries.
 - Text blocks are capped at `--measure` (60ch) by a base rule.
-- Use the color tokens from `global.css`. Dark mode works through
-  `light-dark()` and `color-scheme: light dark`, not through
-  `prefers-color-scheme` media queries.
+- Use the color tokens from `global.css`. The site is dark only
+  (`color-scheme: dark`). Its look follows the bfcm.shopify.com live dashboard:
+  near-black paper, off-white ink, pastel highlights, big numbers in the
+  display font (`--font-display`) over uppercase Inter labels.
 - Wrap hover effects in `@media (hover: hover)` and decorative animation in
   `@media (prefers-reduced-motion: no-preference)`.

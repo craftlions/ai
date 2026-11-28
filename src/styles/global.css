@@ -37,83 +37,44 @@
 
 @layer theme {
 	:root {
-		color-scheme: light dark;
+		/* The site is dark only, like the live dashboard its look follows. */
+		color-scheme: dark;
 
-		/* Palette. Same OKLCH values as the Tailwind CSS v4 palette this site used before. */
-		--color-neutral-50: oklch(98.5% 0 none);
-		--color-neutral-100: oklch(97% 0 none);
-		--color-neutral-200: oklch(92.2% 0 none);
-		--color-neutral-300: oklch(87% 0 none);
-		--color-neutral-400: oklch(70.8% 0 none);
-		--color-neutral-500: oklch(55.6% 0 none);
-		--color-neutral-600: oklch(43.9% 0 none);
-		--color-neutral-700: oklch(37.1% 0 none);
-		--color-neutral-800: oklch(26.9% 0 none);
-		--color-neutral-900: oklch(20.5% 0 none);
-		--color-neutral-950: oklch(14.5% 0 none);
-		--color-red-300: oklch(80.8% 0.114 19.571);
-		--color-red-400: oklch(70.4% 0.191 22.216);
-		--color-red-500: oklch(63.7% 0.237 25.331);
-		--color-red-600: oklch(57.7% 0.245 27.325);
-		--color-red-700: oklch(50.5% 0.213 27.518);
-		--color-orange-300: oklch(83.7% 0.128 66.29);
-		--color-orange-400: oklch(75% 0.183 55.934);
-		--color-amber-300: oklch(87.9% 0.169 91.605);
-		--color-amber-400: oklch(82.8% 0.189 84.429);
-		--color-yellow-500: oklch(79.5% 0.184 86.047);
-		--color-yellow-700: oklch(55.4% 0.135 66.442);
-		--color-lime-300: oklch(89.7% 0.196 126.665);
-		--color-lime-400: oklch(84.1% 0.238 128.85);
-		--color-green-400: oklch(79.2% 0.209 151.711);
-		--color-green-500: oklch(72.3% 0.219 149.579);
-		--color-green-600: oklch(62.7% 0.194 149.214);
-		--color-green-700: oklch(52.7% 0.154 150.069);
-		--color-emerald-300: oklch(84.5% 0.143 164.978);
-		--color-emerald-400: oklch(76.5% 0.177 163.223);
-		--color-cyan-300: oklch(86.5% 0.127 207.078);
-		--color-cyan-400: oklch(78.9% 0.154 211.53);
-		--color-violet-400: oklch(70.2% 0.183 293.541);
-		--color-violet-500: oklch(60.6% 0.25 292.717);
-		--color-fuchsia-400: oklch(74% 0.238 322.16);
-		--color-fuchsia-500: oklch(66.7% 0.295 322.15);
-		--color-rose-300: oklch(81% 0.117 11.638);
-		--color-rose-400: oklch(71.2% 0.194 13.428);
+		/*
+		 * Palette: near-black paper, off-white ink and pastel highlights, after
+		 * the bfcm.shopify.com live dashboard. Each pastel has a dark partner
+		 * for text on top of it.
+		 */
+		--color-paper: oklch(14.5% 0 none);
+		--color-ink: oklch(97.6% 0.003 106.4);
+		--color-gray: oklch(64% 0 none);
+		--color-silver: oklch(79.8% 0 none);
+		--color-purple: oklch(72.7% 0.165 306.9);
+		--color-lavender: oklch(88% 0.053 300.9);
+		--color-plum: oklch(21.3% 0.104 317.5);
+		--color-cream: oklch(93.7% 0.048 96.8);
+		--color-indigo: oklch(57.7% 0.177 273.6);
+		--color-indigo-deep: oklch(46.4% 0.174 272.9);
+		--color-mint: oklch(90.9% 0.028 157.3);
+		--color-forest: oklch(33.1% 0.047 159.8);
+		--color-orange: oklch(65.7% 0.179 40.4);
+		--color-coral: oklch(71.1% 0.147 31.2);
+		--color-red: oklch(64.3% 0.202 28.3);
 
-		/* Semantic colors. light-dark() follows the color-scheme set above. */
-		--color-bg: light-dark(var(--color-neutral-50), var(--color-neutral-950));
-		--color-fg: light-dark(black, white);
-		--color-fg-muted: light-dark(
-			var(--color-neutral-600),
-			var(--color-neutral-400)
-		);
-		--color-fg-subtle: light-dark(
-			var(--color-neutral-500),
-			var(--color-neutral-400)
-		);
-		--color-fg-hover: light-dark(
-			var(--color-neutral-800),
-			var(--color-neutral-200)
-		);
-		--color-success: light-dark(var(--color-green-600), var(--color-green-400));
-		--color-danger: light-dark(var(--color-red-600), var(--color-red-400));
-		--color-panel-bg: light-dark(
-			var(--color-neutral-100),
-			var(--color-neutral-950)
-		);
-		--color-panel-bar: light-dark(
-			var(--color-neutral-200),
-			var(--color-neutral-900)
-		);
-		--color-panel-border: light-dark(
-			var(--color-neutral-300),
-			var(--color-neutral-600)
-		);
+		/* Semantic colors */
+		--color-bg: var(--color-paper);
+		--color-fg: var(--color-ink);
+		--color-fg-muted: var(--color-gray);
+		--color-rule: var(--color-silver);
+		--color-focus: var(--color-purple);
+		--color-live: var(--color-red);
 
-		/* Typography. The pixel font is --font-silkscreen, which Astro's <Font> defines. */
-		--font-sans:
-			-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-			"Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-			"Segoe UI Symbol", "Noto Color Emoji";
+		/*
+		 * Typography. Astro's <Font> defines --font-inter and --font-lilita-one,
+		 * fallbacks included. Lilita One sets the big numbers, Inter the rest.
+		 */
+		--font-sans: var(--font-inter);
+		--font-display: var(--font-lilita-one);
 
 		/*
 		 * Fluid type and space scales from Utopia. Each value grows linearly
@@ -122,7 +83,7 @@
 		 * Regenerate the block from the links instead of editing values by hand.
 		 *
 		 * Type: 16px at a 1.2 ratio up to 20px at a 1.25 ratio.
-		 * @link https://utopia.fyi/type/calculator?c=320,16,1.2,1240,20,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
+		 * @link https://utopia.fyi/type/calculator?c=320,16,1.2,1240,20,1.25,8,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
 		 */
 		--step--2: clamp(0.6944rem, 0.6577rem + 0.1836vi, 0.8rem);
 		--step--1: clamp(0.8333rem, 0.7754rem + 0.2899vi, 1rem);
@@ -132,11 +93,14 @@
 		--step-3: clamp(1.728rem, 1.4799rem + 1.2407vi, 2.4414rem);
 		--step-4: clamp(2.0736rem, 1.7334rem + 1.7011vi, 3.0518rem);
 		--step-5: clamp(2.4883rem, 2.027rem + 2.3067vi, 3.8147rem);
+		--step-6: clamp(2.986rem, 2.366rem + 3.0998vi, 4.7684rem);
+		--step-7: clamp(3.5832rem, 2.7563rem + 4.1344vi, 5.9605rem);
+		--step-8: clamp(4.2998rem, 3.2039rem + 5.4796vi, 7.4506rem);
 
 		/*
 		 * Space: multiples of 16px up to multiples of 20px. One-up pairs such
 		 * as --space-s-m and the custom --space-s-l pair change faster.
-		 * @link https://utopia.fyi/space/calculator?c=320,16,1.2,1240,20,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
+		 * @link https://utopia.fyi/space/calculator?c=320,16,1.2,1240,20,1.25,8,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
 		 */
 		--space-3xs: clamp(0.25rem, 0.2283rem + 0.1087vi, 0.3125rem);
 		--space-2xs: clamp(0.5rem, 0.4565rem + 0.2174vi, 0.625rem);
@@ -157,6 +121,17 @@
 		--space-2xl-3xl: clamp(4rem, 2.7826rem + 6.087vi, 7.5rem);
 		--space-s-l: clamp(1rem, 0.4783rem + 2.6087vi, 2.5rem);
 
+		/*
+		 * Optical metrics. A line box is taller than the capitals in it. The
+		 * half-leading is the empty band above the cap height and below the
+		 * baseline, taking the capitals as centered in the line box, as in
+		 * most UI fonts. Add it to inline padding so text gets the same
+		 * visible space on every side: px = py + (1lh - 1cap) / 2. Subtract it
+		 * to trim a line box down to its capitals. The units resolve on the
+		 * element that uses the token, so it fits any font size and line height.
+		 */
+		--half-leading: calc((1lh - 1cap) / 2);
+
 		/* The measure axiom: no line of text runs longer than this. */
 		--measure: 60ch;
 
@@ -164,6 +139,10 @@
 		--border-thin: 1px;
 		--border-medium: 2px;
 		--border-thick: 4px;
+
+		/* Corner radii. The pill radius rounds any box into a capsule. */
+		--radius-s: 0.375em;
+		--radius-pill: 100vmax;
 
 		/* Motion */
 		--ease: cubic-bezier(0.4, 0, 0.2, 1);

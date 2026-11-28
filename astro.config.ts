@@ -42,8 +42,16 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.fontsource(),
-			name: "Silkscreen",
-			cssVariable: "--font-silkscreen",
+			name: "Inter",
+			cssVariable: "--font-inter",
+			weights: ["400 900"],
+			styles: ["normal"],
+		},
+		{
+			provider: fontProviders.fontsource(),
+			name: "Lilita One",
+			cssVariable: "--font-lilita-one",
+			styles: ["normal"],
 		},
 	],
 	experimental: {

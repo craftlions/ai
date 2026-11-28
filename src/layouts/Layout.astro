@@ -16,7 +16,8 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<meta name="color-scheme" content="light dark">
+		<meta name="color-scheme" content="dark">
+		<meta name="theme-color" content="#0a0a0a">
 		<title>{title}</title>
 		<meta name="description" content="">
 
@@ -33,7 +34,8 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 		<meta name="twitter:description" content={ogDescription ?? ""}>
 		<meta name="twitter:image" content={ogImage ?? ""}>
 
-		<Font cssVariable="--font-silkscreen" preload />
+		<Font cssVariable="--font-inter" preload />
+		<Font cssVariable="--font-lilita-one" preload />
 	</head>
 	<body>
 		<slot />
