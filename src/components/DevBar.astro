@@ -1,0 +1,418 @@
+---
+import type { EffectiveAdventDate } from "../lib/advent";
+import { ADVENT_YEAR, getNaturalUnlockedDay, TOTAL_DOORS } from "../lib/advent";
+
+interface Props {
+	effective: EffectiveAdventDate;
+}
+
+const { effective } = Astro.props;
+const naturalUnlocked = getNaturalUnlockedDay(effective.date);
+const visibleUnlocked = effective.unlockAll ? TOTAL_DOORS : naturalUnlocked;
+const days = Array.from({ length: TOTAL_DOORS }, (_, index) => index + 1);
+
+const readoutSummary = `${effective.iso} UTC · ${visibleUnlocked}/${TOTAL_DOORS} open`;
+const naturalNote =
+	effective.unlockAll && naturalUnlocked < TOTAL_DOORS
+		? ` (${naturalUnlocked} natural)`
+		: "";
+
+const presets = [
+	{ label: "Nov 28", date: `${ADVENT_YEAR}-11-28` },
+	{ label: "Dec 1", date: `${ADVENT_YEAR}-12-01` },
+	{ label: "Dec 12", date: `${ADVENT_YEAR}-12-12` },
+	{ label: "Dec 24", date: `${ADVENT_YEAR}-12-24` },
+	{ label: "Dec 25", date: `${ADVENT_YEAR}-12-25` },
+];
+---
+
+<aside
+	class="dev-dock"
+	id="advent-dev-bar"
+	data-date={effective.iso}
+	data-source={effective.source}
+	data-unlock-all={effective.unlockAll ? "true" : "false"}
+	aria-label="Advent developer controls"
+>
+	<div class="box stack dev-panel">
+		<div class="cluster dev-bar-head">
+			<div class="cluster dev-status">
+				<span class="dev-pill dev-pill-brand">Dev</span>
+				<span class="dev-pill" data-source-badge={effective.source}>
+					{effective.source}
+				</span>
+				<span class="dev-readout">
+					{readoutSummary}
+					{naturalNote && <span class="dev-muted">{naturalNote}</span>}
+				</span>
+			</div>
+
+			<button
+				type="button"
+				class="dev-btn"
+				id="dev-collapse"
+				aria-expanded="true"
+				aria-controls="dev-controls"
+				title="Toggle Dev Bar (Alt+D)"
+			>
+				Hide
+			</button>
+		</div>
+
+		<div class="stack dev-controls" id="dev-controls">
+			<div class="cluster dev-row">
+				<fieldset class="cluster dev-group">
+					<legend class="sr-only">Date controls</legend>
+					<button
+						type="button"
+						class="dev-btn"
+						data-step="-1"
+						title="Previous day"
+					>
+						&minus;1d
+					</button>
+					<label class="dev-date-wrap">
+						<span class="sr-only">Simulated UTC date</span>
+						<input
+							type="date"
+							class="dev-input"
+							id="dev-date-input"
+							value={effective.iso}
+						>
+					</label>
+					<button type="button" class="dev-btn" data-step="1" title="Next day">
+						+1d
+					</button>
+				</fieldset>
+
+				<fieldset class="cluster dev-group">
+					<legend class="sr-only">Date presets</legend>
+					{presets.map((preset) => (
+						<button
+							type="button"
+							class="dev-btn"
+							data-preset={preset.date}
+							data-active={effective.iso === preset.date ? "" : undefined}
+						>
+							{preset.label}
+						</button>
+					))}
+				</fieldset>
+			</div>
+
+			<fieldset class="cluster dev-group">
+				<legend class="sr-only">Overrides and navigation</legend>
+				<button
+					type="button"
+					class="dev-btn dev-btn-toggle"
+					id="dev-unlock-all"
+					aria-pressed={effective.unlockAll ? "true" : "false"}
+					data-active={effective.unlockAll ? "" : undefined}
+				>
+					{effective.unlockAll ? "Unlock all: ON" : "Unlock all: OFF"}
+				</button>
+
+				<label class="dev-select-wrap">
+					<span class="sr-only">Jump to page</span>
+					<select class="dev-input dev-select" id="dev-jump">
+						<option value="">Jump to&hellip;</option>
+						<option value="/">Calendar (/)</option>
+						{days.map((day) => (
+							<option value={`/day/${day}`}>
+								{`Day ${day}${day > visibleUnlocked ? " (locked)" : ""}`}
+							</option>
+						))}
+					</select>
+				</label>
+
+				<button
+					type="button"
+					class="dev-btn"
+					id="dev-reset"
+					disabled={effective.source !== "dev" && !effective.unlockAll}
+				>
+					Reset
+				</button>
+			</fieldset>
+		</div>
+	</div>
+</aside>
+
+<style>
+	/* Docked in the bottom-right corner so centered page actions stay unobstructed. */
+	.dev-dock {
+		position: fixed;
+		z-index: 1000;
+		inset-block-end: var(--space-s);
+		inset-inline-end: var(--space-s);
+		max-inline-size: calc(100vi - var(--space-m));
+	}
+
+	/* Strictly monochrome grey so the dev bar never competes with site semantics. */
+	.dev-panel {
+		--p: var(--space-xs);
+		--r: var(--space-2xs);
+		--box-padding: var(--p);
+		--box-border-width: var(--border-medium);
+		--stack-space: var(--space-xs);
+
+		inline-size: min(100%, 34rem);
+		border-color: color-mix(in oklch, var(--color-gray) 65%, transparent);
+		border-radius: var(--r);
+		background-color: color-mix(
+			in oklch,
+			var(--color-ink) 5%,
+			var(--color-paper)
+		);
+		box-shadow: 0 var(--border-thick) 0
+			color-mix(in oklch, var(--color-gray) 30%, var(--color-paper));
+		font-size: var(--step--2);
+	}
+
+	.dev-dock[data-collapsed] .dev-panel {
+		inline-size: auto;
+	}
+
+	.dev-bar-head {
+		--cluster-justify: space-between;
+		--cluster-align: center;
+		--cluster-space: var(--space-xs);
+	}
+
+	.dev-status {
+		--cluster-align: center;
+		--cluster-space: var(--space-3xs);
+	}
+
+	.dev-readout {
+		font-variant-numeric: tabular-nums;
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.dev-muted {
+		color: var(--color-fg-muted);
+	}
+
+	.dev-pill {
+		--py: 0.3em;
+		padding: var(--py) calc(var(--py) + var(--half-leading));
+		border-radius: var(--py);
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		line-height: 1;
+		text-transform: uppercase;
+		background-color: color-mix(
+			in oklch,
+			var(--color-gray) 28%,
+			var(--color-paper)
+		);
+		color: var(--color-silver);
+	}
+
+	.dev-pill-brand {
+		background-color: var(--color-silver);
+		color: var(--color-paper);
+	}
+
+	.dev-pill[data-source-badge="dev"] {
+		background-color: var(--color-ink);
+		color: var(--color-paper);
+	}
+
+	.dev-controls {
+		--stack-space: var(--space-2xs);
+	}
+
+	.dev-dock[data-collapsed] .dev-controls {
+		display: none;
+	}
+
+	.dev-row {
+		--cluster-space: var(--space-2xs);
+		--cluster-align: center;
+		--cluster-justify: space-between;
+	}
+
+	.dev-group {
+		--cluster-space: var(--space-3xs);
+		--cluster-align: center;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-inline-size: 0;
+	}
+
+	.dev-btn,
+	.dev-input {
+		--py: 0.4em;
+		padding: var(--py) calc(var(--py) + var(--half-leading));
+		border: var(--border-thin) solid
+			color-mix(in oklch, var(--color-gray) 55%, transparent);
+		border-radius: var(--py);
+		background-color: var(--color-paper);
+		color: var(--color-ink);
+		font-weight: 700;
+		line-height: 1.1;
+	}
+
+	.dev-btn {
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		cursor: pointer;
+		transition:
+			background-color var(--duration) var(--ease),
+			border-color var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-medium) solid var(--color-focus);
+			outline-offset: var(--border-medium);
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+		}
+
+		@media (hover: hover) {
+			&:not(:disabled):hover {
+				border-color: var(--color-silver);
+				background-color: color-mix(
+					in oklch,
+					var(--color-ink) 10%,
+					var(--color-paper)
+				);
+			}
+		}
+	}
+
+	.dev-btn[data-active] {
+		border-color: var(--color-ink);
+		background-color: var(--color-ink);
+		color: var(--color-paper);
+	}
+
+	.dev-input {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.dev-select {
+		cursor: pointer;
+	}
+</style>
+
+<script>
+	const ENDPOINT = "/__advent-dev/state";
+	const STORAGE_KEY = "advent-dev-bar-collapsed";
+	const dock = document.getElementById("advent-dev-bar");
+
+	if (dock) {
+		const dateInput = document.getElementById(
+			"dev-date-input",
+		) as HTMLInputElement | null;
+		const unlockButton = document.getElementById("dev-unlock-all");
+		const resetButton = document.getElementById("dev-reset");
+		const collapseButton = document.getElementById("dev-collapse");
+		const jumpSelect = document.getElementById(
+			"dev-jump",
+		) as HTMLSelectElement | null;
+
+		const currentDate = () => dock.getAttribute("data-date") ?? "2026-12-01";
+		const currentUnlockAll = () =>
+			dock.getAttribute("data-unlock-all") === "true";
+
+		async function updateDevState(patch: {
+			date?: string | null;
+			unlockAll?: boolean;
+		}) {
+			const res = await fetch(ENDPOINT, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(patch),
+			});
+			if (res.ok) {
+				window.location.reload();
+			}
+		}
+
+		function shiftIsoDate(iso: string, deltaDays: number): string {
+			const parts = iso.split("-").map(Number);
+			const y = parts[0] ?? 2026;
+			const m = parts[1] ?? 12;
+			const d = parts[2] ?? 1;
+			const next = new Date(Date.UTC(y, m - 1, d + deltaDays));
+			const ny = String(next.getUTCFullYear()).padStart(4, "0");
+			const nm = String(next.getUTCMonth() + 1).padStart(2, "0");
+			const nd = String(next.getUTCDate()).padStart(2, "0");
+			return `${ny}-${nm}-${nd}`;
+		}
+
+		function setCollapsed(collapsed: boolean) {
+			dock?.toggleAttribute("data-collapsed", collapsed);
+			if (collapseButton) {
+				collapseButton.setAttribute("aria-expanded", String(!collapsed));
+				collapseButton.textContent = collapsed ? "Show" : "Hide";
+			}
+			try {
+				sessionStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0");
+			} catch {
+				// Ignore storage failures in restricted contexts.
+			}
+		}
+
+		try {
+			if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+				setCollapsed(true);
+			}
+		} catch {
+			// Ignore storage failures.
+		}
+
+		collapseButton?.addEventListener("click", () => {
+			setCollapsed(!dock.hasAttribute("data-collapsed"));
+		});
+
+		window.addEventListener("keydown", (event) => {
+			if (event.altKey && event.key.toLowerCase() === "d") {
+				event.preventDefault();
+				setCollapsed(!dock.hasAttribute("data-collapsed"));
+			}
+		});
+
+		dateInput?.addEventListener("change", () => {
+			if (dateInput.value) {
+				void updateDevState({ date: dateInput.value });
+			}
+		});
+
+		for (const btn of dock.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+			btn.addEventListener("click", () => {
+				const delta = Number(btn.getAttribute("data-step") ?? "0");
+				void updateDevState({ date: shiftIsoDate(currentDate(), delta) });
+			});
+		}
+
+		for (const btn of dock.querySelectorAll<HTMLButtonElement>(
+			"[data-preset]",
+		)) {
+			btn.addEventListener("click", () => {
+				const preset = btn.getAttribute("data-preset");
+				if (preset) void updateDevState({ date: preset });
+			});
+		}
+
+		unlockButton?.addEventListener("click", () => {
+			void updateDevState({ unlockAll: !currentUnlockAll() });
+		});
+
+		resetButton?.addEventListener("click", () => {
+			void updateDevState({ date: null, unlockAll: false });
+		});
+
+		jumpSelect?.addEventListener("change", () => {
+			if (jumpSelect.value) {
+				window.location.href = jumpSelect.value;
+			}
+		});
+	}
+</script>

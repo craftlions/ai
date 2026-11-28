@@ -3,6 +3,7 @@ import { defineConfig, fontProviders, svgoOptimizer } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
+import { adventDevPlugin } from "./src/dev/advent-dev-plugin";
 
 // Browser support comes from the "browserslist" field in package.json.
 const targets = browserslistToTargets(browserslist());
@@ -64,6 +65,7 @@ export default defineConfig({
 		enabled: false,
 	},
 	vite: {
+		plugins: [adventDevPlugin()],
 		css: {
 			transformer: "lightningcss",
 			lightningcss: { targets },
