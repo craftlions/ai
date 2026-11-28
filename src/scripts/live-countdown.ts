@@ -1,0 +1,89 @@
+const SECOND_MS = 1_000;
+const MINUTE_MS = 60 * SECOND_MS;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+function pad2(n: number): string {
+	return String(n).padStart(2, "0");
+}
+
+/**
+ * Formats a remaining duration as `HH:MM:SS` when under 24 hours,
+ * or `Xd HH:MM:SS` when 1 or more days remain.
+ */
+export function formatClockRemaining(msRemaining: number): string {
+	const clamped = Math.max(0, Math.floor(msRemaining / SECOND_MS) * SECOND_MS);
+	const days = Math.floor(clamped / DAY_MS);
+	const hours = Math.floor((clamped % DAY_MS) / HOUR_MS);
+	const minutes = Math.floor((clamped % HOUR_MS) / MINUTE_MS);
+	const seconds = Math.floor((clamped % MINUTE_MS) / SECOND_MS);
+	const clock = `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+	return days > 0 ? `${days}d ${clock}` : clock;
+}
+
+/**
+ * Computes the effective "now" in UTC milliseconds.
+ * When `simulatedDateIso` is set (dev bar or ADVENT_DATE override), uses that
+ * calendar date combined with the real current UTC time-of-day so the HH:MM:SS
+ * clock still ticks live every second.
+ */
+function effectiveNowMs(simulatedDateIso: string | null): number {
+	const realNow = new Date();
+	if (!simulatedDateIso) return realNow.getTime();
+	const parts = simulatedDateIso.split("-").map(Number);
+	const year = parts[0];
+	const month = parts[1];
+	const day = parts[2];
+	if (!year || !month || !day) return realNow.getTime();
+	return Date.UTC(
+		year,
+		month - 1,
+		day,
+		realNow.getUTCHours(),
+		realNow.getUTCMinutes(),
+		realNow.getUTCSeconds(),
+		realNow.getUTCMilliseconds(),
+	);
+}
+
+/**
+ * Activates all `[data-countdown-target]` elements on the page.
+ * Each element carries:
+ * - `data-countdown-target`: ISO UTC timestamp (e.g. `2026-12-13T00:00:00Z`)
+ * - `data-countdown-base` (optional): simulated `YYYY-MM-DD` date when not using system date
+ * - `data-countdown-prefix` (optional): text prepended before the clock (e.g. `in `)
+ * - `data-countdown-done` (optional): fallback text when timer hits 00:00:00
+ */
+export function startLiveCountdowns(): void {
+	const nodes = Array.from(
+		document.querySelectorAll<HTMLElement>("[data-countdown-target]"),
+	);
+	if (nodes.length === 0) return;
+
+	function update() {
+		for (const node of nodes) {
+			const targetIso = node.getAttribute("data-countdown-target");
+			if (!targetIso) continue;
+			const targetMs = Date.parse(targetIso);
+			if (Number.isNaN(targetMs)) continue;
+
+			const simulatedDate = node.getAttribute("data-countdown-base");
+			const remaining = targetMs - effectiveNowMs(simulatedDate);
+			const prefix = node.getAttribute("data-countdown-prefix") ?? "";
+			const done = node.getAttribute("data-countdown-done") ?? "00:00:00";
+
+			node.textContent =
+				remaining <= 0 ? done : `${prefix}${formatClockRemaining(remaining)}`;
+		}
+	}
+
+	update();
+	const interval = setInterval(update, 1_000);
+	document.addEventListener(
+		"pagehide",
+		() => {
+			clearInterval(interval);
+		},
+		{ once: true },
+	);
+}
