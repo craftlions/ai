@@ -19,7 +19,6 @@ import {
 	getNextUnlockDay,
 	TOTAL_DOORS,
 } from "../lib/advent";
-import { countdown, daysUntilChristmas } from "../scripts/christmas-countdown";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
 
 const effective = getEffectiveAdventDate();
@@ -29,14 +28,6 @@ const nextUnlockDay = effective.unlockAll
 	? null
 	: getNextUnlockDay(effective.date);
 const simulatedDateIso = effective.source === "system" ? null : effective.iso;
-
-const { value: christmasValue, label: christmasLabel } = countdown(
-	daysUntilChristmas(
-		effective.date.year,
-		effective.date.month - 1,
-		effective.date.day,
-	),
-);
 
 const entries = await getCollection("doors");
 const byDay = new Map(entries.map((entry) => [entry.data.day, entry]));
@@ -131,11 +122,6 @@ const nextUnlockDaysRemaining = nextUnlockDay
 									<dd class="metric-value">{`${unlockedCount}/${TOTAL_DOORS}`}</dd>
 								</div>
 							)}
-
-							<div class="stack metric metric-muted">
-								<dt class="metric-label">{christmasLabel}</dt>
-								<dd class="metric-value">{christmasValue}</dd>
-							</div>
 						</dl>
 					</section>
 
@@ -249,10 +235,6 @@ const nextUnlockDaysRemaining = nextUnlockDay
 
 	.metric-clock {
 		color: var(--color-cream);
-	}
-
-	.metric-muted .metric-value {
-		color: var(--color-silver);
 	}
 
 	.metric-label {

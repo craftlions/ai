@@ -73,8 +73,8 @@ read early.
 - Door fields: day, title, summary, category, reading time, takeaway, and a
   Markdown body with titled code blocks (Expressive Code).
 - Six fixed categories: prompting, agents, tooling, models, patterns, finale.
-- Calendar status counters: a countdown to the next door, doors open out of
-  25, and days until Christmas.
+- Calendar status counters: a countdown to the next door and doors open out
+  of 25.
 - An opt-in Jingle Bells soundtrack. It is a public-domain melody synthesized
   with the Web Audio API, uses no audio files, and only plays after a press.
 - A 404 page.
