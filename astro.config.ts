@@ -12,6 +12,11 @@ export default defineConfig({
 	}),
 	compressHTML: false,
 	session: false,
+	// Astro sets NODE_ENV before loading the config: development for astro dev,
+	// production for build and preview. Dev keeps the default logger.
+	...(process.env.NODE_ENV === "production" && {
+		logger: { entrypoint: "./src/logger.mjs" },
+	}),
 	fonts: [
 		{
 			provider: fontProviders.fontsource(),
