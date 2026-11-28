@@ -74,6 +74,8 @@
 		--color-rule: var(--color-silver);
 		--color-focus: var(--color-purple);
 		--color-live: var(--color-red);
+		/* Text on the live red: paper (5.4:1), since ink reaches only 3.4:1. */
+		--color-on-live: var(--color-paper);
 
 		/*
 		 * Accent: a door category's pastel and the dark partner that reads on
