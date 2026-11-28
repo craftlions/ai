@@ -1,3 +1,7 @@
+---
+import LiveDot from "./LiveDot.astro";
+---
+
 <button
 	type="button"
 	class="with-icon sound-toggle"
@@ -18,8 +22,11 @@
 			</g>
 		</svg>
 	</span>
-	<span class="sound-label" id="sound-toggle-label">Jingle Bells</span>
-	<span class="live-dot" aria-hidden="true"></span>
+	<!-- The button centers the disc; the label and dot share a baseline. -->
+	<span class="with-icon">
+		<span id="sound-toggle-label">Jingle Bells</span>
+		<LiveDot class="sound-live" />
+	</span>
 </button>
 
 <style>
@@ -104,30 +111,11 @@
 		stroke-width: 3;
 	}
 
-	/* Red live dot signals "now": audio is actively playing. */
-	.live-dot {
-		inline-size: 0.85ex;
-		block-size: 0.85ex;
-		border-radius: 50%;
-		background-color: var(--color-live);
-	}
-
+	/* The live dot shows only while the audio plays. */
 	.sound-toggle:not([data-playing]) .glyph-pause,
 	.sound-toggle[data-playing] .glyph-play,
-	.sound-toggle:not([data-playing]) .live-dot {
+	.sound-toggle:not([data-playing]) .sound-live {
 		display: none;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.live-dot {
-			animation: header-pulse 1.2s var(--ease) infinite alternate;
-		}
-	}
-
-	@keyframes header-pulse {
-		to {
-			opacity: 0.35;
-		}
 	}
 </style>
 

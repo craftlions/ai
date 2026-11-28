@@ -22,9 +22,12 @@ const { tone = "accent" } = Astro.props;
 	 * radius. The inline padding adds the half-leading, so the capitals get
 	 * the same visible space on all four sides, and the radius is the block
 	 * padding. Every tone has the border, so every chip is the same height.
+	 * A live dot on a chip takes the chip's ink, since the chip itself may
+	 * be the live red.
 	 */
 	.chip {
 		--py: var(--chip-py);
+		--live-dot-color: currentColor;
 		--box-padding: var(--py) calc(var(--py) + var(--half-leading));
 		--box-border-width: var(--border-thin);
 

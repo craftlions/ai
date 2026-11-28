@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"span">;
+
+// Passing class and the rest on lets a parent's scoped styles reach the dot.
+const { class: className, ...rest } = Astro.props;
+---
+
+<span class:list={["live-dot", className]} aria-hidden="true" {...rest}></span>
+
+<style>
+	/*
+	 * Red is reserved for "now". Inside .with-icon the dot sits on the
+	 * baseline and is as tall as a lowercase letter, like an o. A parent can
+	 * recolor it through --live-dot-color, as a chip does when it is red
+	 * itself.
+	 */
+	.live-dot {
+		flex: none;
+		inline-size: 1ex;
+		block-size: 1ex;
+		border-radius: 50%;
+		background-color: var(--live-dot-color, var(--color-live));
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.live-dot {
+			animation: live-pulse 1.2s var(--ease) infinite alternate;
+		}
+	}
+
+	@keyframes live-pulse {
+		to {
+			opacity: 0.35;
+		}
+	}
+</style>

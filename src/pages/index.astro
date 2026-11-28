@@ -4,6 +4,7 @@ export const prerender = true;
 import type { DoorCardProps } from "../components/DoorCard.astro";
 import { getCollection } from "astro:content";
 import DoorCard from "../components/DoorCard.astro";
+import LiveDot from "../components/LiveDot.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SoundtrackToggle from "../components/SoundtrackToggle.astro";
 import Layout from "../layouts/Layout.astro";
@@ -149,7 +150,7 @@ const nextUnlockDaysRemaining = nextUnlockDay
 							</h2>
 							{isAdventLive ? (
 								<p class="with-icon board-status">
-									<span class="live-dot" aria-hidden="true"></span>
+									<LiveDot />
 									{`Day ${effective.date.day} live`}
 								</p>
 							) : unlockedCount === TOTAL_DOORS ? (
@@ -300,33 +301,11 @@ const nextUnlockDaysRemaining = nextUnlockDay
 	}
 
 	.board-status {
-		--icon-space: 0.45em;
-		align-items: center;
 		font-size: var(--step--1);
 		font-weight: 800;
 		letter-spacing: 0.03em;
 		text-transform: uppercase;
 		color: var(--color-ink);
-	}
-
-	/* Red live dot is reserved strictly for "now". */
-	.live-dot {
-		inline-size: 0.9ex;
-		block-size: 0.9ex;
-		border-radius: 50%;
-		background-color: var(--color-live);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.live-dot {
-			animation: calendar-pulse 1.2s var(--ease) infinite alternate;
-		}
-	}
-
-	@keyframes calendar-pulse {
-		to {
-			opacity: 0.35;
-		}
 	}
 
 	/*
