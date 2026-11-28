@@ -1,5 +1,6 @@
 ---
 import type { CategoryAccent, DoorCategory } from "../content.config";
+import Arrow from "./Arrow.astro";
 import Chip from "./Chip.astro";
 import LiveDot from "./LiveDot.astro";
 
@@ -85,7 +86,7 @@ const props = Astro.props;
 
 		<span class="door-foot">
 			<span class="door-cta" aria-hidden="true">
-				{props.status === "today" ? "Open lesson \u2192" : "Read \u2192"}
+				{props.status === "today" ? "Open lesson" : "Read"} <Arrow />
 			</span>
 		</span>
 	</a>

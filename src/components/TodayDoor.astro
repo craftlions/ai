@@ -4,6 +4,7 @@ import { DOOR_CATEGORIES } from "../content.config";
 import { TOTAL_DOORS } from "../lib/advent";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
 import { formatUtcDayAndTime } from "../scripts/local-time";
+import Arrow from "./Arrow.astro";
 import LiveDot from "./LiveDot.astro";
 
 /**
@@ -111,8 +112,8 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 						? `Start at Day ${props.day}`
 						: isFinale
 							? "Open the finale"
-							: "Open lesson"}
-					<span class="today-arrow">&rarr;</span>
+							: "Open lesson"}{" "}
+					<Arrow class="today-arrow" />
 				</span>
 			</>
 		)}
@@ -341,14 +342,14 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 * - the radius is half the height of one line: --py + 0.5lh;
 	 * - the inline padding adds the half-leading and --curve, the average
 	 *   width a round end takes over the height, r(1 - π/4).
+	 * The arrow follows a word space, like a glyph.
 	 */
 	.today-cta {
 		--py: 0.6em;
 		--pill: calc(var(--py) + 0.5lh);
 		--curve: calc(var(--pill) * (1 - pi / 4));
 
-		display: inline-flex;
-		gap: 0.5em;
+		display: inline-block;
 		padding: var(--py) calc(var(--py) + var(--half-leading) + var(--curve));
 		border-radius: var(--pill);
 		background-color: var(--color-live);

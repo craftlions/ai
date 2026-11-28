@@ -36,9 +36,11 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
   display headings. Everything else is Inter. Give a number that ticks, such
   as a clock, `tabular-nums`, so it holds still. Static numbers keep
   proportional figures.
-- Share what repeats. Chips (`Chip.astro`), pill links (`PillLink.astro`) and
-  the live dot (`LiveDot.astro`) are components, and the page, message,
-  chip and door sizes are tokens in `global.css`. A component that renders
+- The Inter subset has no arrows, so a typed ← or → falls back to a thin
+  system glyph. Use `Arrow.astro`, drawn in Inter's units.
+- Share what repeats. Chips (`Chip.astro`), pill links (`PillLink.astro`),
+  arrows (`Arrow.astro`) and the live dot (`LiveDot.astro`) are components,
+  and the page, message, chip and door sizes are tokens in `global.css`. A component that renders
   its root from a parent passes `class` and the rest of its props on, so the
   parent's scoped styles reach it.
 - Use the color tokens from `global.css`. A category's pastel and its dark

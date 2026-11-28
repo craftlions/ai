@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import Arrow from "../components/Arrow.astro";
 import PillLink from "../components/PillLink.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Layout from "../layouts/Layout.astro";
@@ -27,7 +28,7 @@ import Layout from "../layouts/Layout.astro";
 			</p>
 
 			<PillLink href="/" class="home-btn"
-				>&larr; Back to Advent Calendar</PillLink
+				><Arrow back /> Back to Advent Calendar</PillLink
 			>
 		</main>
 	</div>

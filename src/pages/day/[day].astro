@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import { getCollection, render } from "astro:content";
+import Arrow from "../../components/Arrow.astro";
 import Chip from "../../components/Chip.astro";
 import PillLink from "../../components/PillLink.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
@@ -156,7 +157,9 @@ const Content = rendered?.Content;
 							{`Read today's lesson — Day ${props.todayLink.day}`}
 						</PillLink>
 					)}
-					<PillLink href="/">&larr; All doors</PillLink>
+					<PillLink href="/">
+						<Arrow back /> All doors
+					</PillLink>
 				</div>
 			</main>
 		</div>
@@ -205,7 +208,8 @@ const Content = rendered?.Content;
 										data-accent={props.prev.accent}
 									>
 										<span class="pager-dir">
-											{`\u2190 Day ${props.prev.day} · ${props.prev.category}`}
+											<Arrow back />{" "}
+											{`Day ${props.prev.day} · ${props.prev.category}`}
 										</span>
 										<span class="pager-title">{props.prev.title}</span>
 									</a>
@@ -224,7 +228,8 @@ const Content = rendered?.Content;
 										data-accent={props.next.accent}
 									>
 										<span class="pager-dir">
-											{`Day ${props.next.day} · ${props.next.category} \u2192`}
+											{`Day ${props.next.day} · ${props.next.category}`}{" "}
+											<Arrow />
 										</span>
 										<span class="pager-title">{props.next.title}</span>
 									</a>

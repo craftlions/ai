@@ -1,5 +1,6 @@
 ---
 import Logo from "../assets/wordmark.svg";
+import Arrow from "./Arrow.astro";
 import PillLink from "./PillLink.astro";
 
 interface Props {
@@ -17,7 +18,11 @@ const { showBackLink = false } = Astro.props;
 	<div class="cluster actions">
 		<slot name="actions" />
 
-		{showBackLink && <PillLink href="/">&larr; All doors</PillLink>}
+		{showBackLink && (
+			<PillLink href="/">
+				<Arrow back /> All doors
+			</PillLink>
+		)}
 	</div>
 </header>
 
