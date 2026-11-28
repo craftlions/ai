@@ -5,7 +5,7 @@ export default defineConfig({
 	worker: {
 		name: "ai",
 		compatibilityDate: "2026-11-23",
-		compatibilityFlags: ["nodejs_compat", "disable_nodejs_process_v2"],
+		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
 		workersDev: true,
 		previewUrls: true,
