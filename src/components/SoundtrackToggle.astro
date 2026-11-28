@@ -7,7 +7,7 @@ import LiveDot from "./LiveDot.astro";
 	class="with-icon sound-toggle"
 	id="sound-toggle"
 	aria-pressed="false"
-	aria-label="Play Jingle Bells soundtrack"
+	aria-label="Play Jingle Bells"
 >
 	<span class="sound-disc" aria-hidden="true">
 		<!--
@@ -22,9 +22,13 @@ import LiveDot from "./LiveDot.astro";
 			</g>
 		</svg>
 	</span>
-	<!-- The button centers the disc; the label and dot share a baseline. -->
+	<!--
+		The button centers the disc; the label and dot share a baseline. The
+		name holds still and aria-pressed carries on and off, so a screen reader
+		never hears an action and a state that disagree.
+	-->
 	<span class="with-icon">
-		<span id="sound-toggle-label">Jingle Bells</span>
+		<span>Jingle Bells</span>
 		<LiveDot class="sound-live" />
 	</span>
 </button>
@@ -126,7 +130,6 @@ import LiveDot from "./LiveDot.astro";
 	import { createChristmasSound } from "../scripts/christmas-sound";
 
 	const toggle = document.getElementById("sound-toggle");
-	const label = document.getElementById("sound-toggle-label");
 
 	if (toggle) {
 		const sound = createChristmasSound();
@@ -137,15 +140,6 @@ import LiveDot from "./LiveDot.astro";
 
 			toggle.toggleAttribute("data-playing", sound.playing);
 			toggle.setAttribute("aria-pressed", String(sound.playing));
-			toggle.setAttribute(
-				"aria-label",
-				sound.playing
-					? "Stop Jingle Bells soundtrack"
-					: "Play Jingle Bells soundtrack",
-			);
-			if (label) {
-				label.textContent = sound.playing ? "Playing" : "Jingle Bells";
-			}
 		});
 	}
 </script>
