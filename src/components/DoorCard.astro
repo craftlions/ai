@@ -1,6 +1,5 @@
 ---
 import type { CategoryAccent, DoorCategory } from "../content.config";
-import Arrow from "./Arrow.astro";
 import Chip from "./Chip.astro";
 import LiveDot from "./LiveDot.astro";
 
@@ -89,16 +88,6 @@ const props = Astro.props;
 		</span>
 
 		<span class="door-title">{props.title}</span>
-
-		{/*
-			Doors open on the schedule; the reader reads. A door the reader has
-			read offers to be read again.
-		*/}
-		<span class="door-foot">
-			<span class="door-cta" aria-hidden="true">
-				Read<span class="door-again"> again</span> <Arrow />
-			</span>
-		</span>
 	</a>
 )}
 
@@ -108,8 +97,12 @@ const props = Astro.props;
 	 *   chips: a row one chip tall, with or without a chip, so every big
 	 *          number sits level across a grid row
 	 *   number: the door number in the display face
-	 *   title: the lesson title, as many lines as it needs
-	 *   foot: pushed to the bottom edge by an auto margin
+	 *   title: an open door's lesson title, as many lines as it needs
+	 *   foot: a sealed door's opening, pushed to the bottom edge by an auto
+	 *         margin
+	 *
+	 * The whole door is the link, and its raised face says it presses, so
+	 * no door carries a Read label. A read door shows it by its color.
 	 *
 	 * Derived parameters:
 	 * - --p: interior inset
@@ -386,29 +379,6 @@ const props = Astro.props;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.door-cta {
-		display: inline-block;
-		color: var(--color-silver);
-		transition:
-			translate var(--duration) var(--ease),
-			color var(--duration) var(--ease);
-	}
-
-	.door-today .door-cta {
-		color: var(--color-live-ink);
-	}
-
-	@media (hover: hover) {
-		.door-open:hover .door-cta,
-		.door-today:hover .door-cta {
-			translate: var(--border-thick) 0;
-		}
-
-		.door-open:not([data-read]):hover .door-cta {
-			color: var(--accent);
-		}
-	}
-
 	.door-countdown {
 		color: var(--color-silver);
 	}
@@ -427,11 +397,7 @@ const props = Astro.props;
 		--on-accent: var(--face);
 	}
 
-	.door-open[data-read] :is(.door-number, .door-cta) {
+	.door-open[data-read] .door-number {
 		color: var(--ink);
-	}
-
-	.door:not([data-read]) .door-again {
-		display: none;
 	}
 </style>
