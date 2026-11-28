@@ -22,6 +22,16 @@ export function formatClockRemaining(msRemaining: number): string {
 }
 
 /**
+ * The clock's server-rendered text, shown until the script takes over.
+ * `daysRemaining` counts calendar days to the target's date, so the time
+ * left is more than `daysRemaining - 1` whole days and at most
+ * `daysRemaining`; the whole-day part is `daysRemaining - 1`.
+ */
+export function formatClockPlaceholder(daysRemaining: number): string {
+	return daysRemaining > 1 ? `${daysRemaining - 1}d --:--:--` : "--:--:--";
+}
+
+/**
  * Computes the effective "now" in UTC milliseconds.
  * When `simulatedDateIso` is set (dev bar or ADVENT_DATE override), uses that
  * calendar date combined with the real current UTC time-of-day so the HH:MM:SS

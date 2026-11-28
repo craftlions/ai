@@ -20,6 +20,7 @@ import {
 	TOTAL_DOORS,
 } from "../lib/advent";
 import { countdown, daysUntilChristmas } from "../scripts/christmas-countdown";
+import { formatClockPlaceholder } from "../scripts/live-countdown";
 
 const effective = getEffectiveAdventDate();
 const naturalUnlocked = getNaturalUnlockedDay(effective.date);
@@ -119,9 +120,7 @@ const nextUnlockDaysRemaining = nextUnlockDay
 										data-countdown-base={simulatedDateIso ?? undefined}
 										data-countdown-done="00:00:00"
 									>
-										{nextUnlockDaysRemaining <= 1
-											? "--:--:--"
-											: `${nextUnlockDaysRemaining}d --:--:--`}
+										{formatClockPlaceholder(nextUnlockDaysRemaining)}
 									</dd>
 								</div>
 							)}
