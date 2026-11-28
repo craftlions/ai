@@ -39,12 +39,12 @@ import Layout from "../layouts/Layout.astro";
 	}
 
 	.shell {
-		--center-max: 72rem;
+		--center-max: var(--page-max);
 		inline-size: 100%;
 	}
 
 	.not-found {
-		--center-max: 36rem;
+		--center-max: var(--message-max);
 		--stack-space: var(--space-m);
 		inline-size: 100%;
 	}

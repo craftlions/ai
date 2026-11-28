@@ -143,6 +143,13 @@
 		/* The measure axiom: no line of text runs longer than this. */
 		--measure: 60ch;
 
+		/*
+		 * Column widths: the calendar page, and the narrow column of a short
+		 * message such as a sealed door or a 404.
+		 */
+		--page-max: 72rem;
+		--message-max: 36rem;
+
 		/* Border widths, kept in pixels for the pixel-art edges. */
 		--border-thin: 1px;
 		--border-medium: 2px;
