@@ -241,6 +241,7 @@ const Content = rendered?.Content;
 										<span class="pager-dir">
 											{`Next · Door ${props.nextLocked.day}`}
 										</span>
+										{/* Until the clock starts: the UTC moment, right everywhere. */}
 										<span
 											class="pager-title pager-countdown"
 											data-countdown-target={props.nextLocked.unlockIso}
@@ -248,9 +249,7 @@ const Content = rendered?.Content;
 											data-countdown-prefix="Opens in "
 											data-countdown-done="Opening now"
 										>
-											{props.nextLocked.daysRemaining === 1
-												? "Opens tomorrow"
-												: `Opens in ${props.nextLocked.daysRemaining} days`}
+											{`Opens Dec ${props.nextLocked.day}, 00:00 UTC`}
 										</span>
 									</a>
 								) : (
