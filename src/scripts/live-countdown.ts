@@ -90,6 +90,9 @@ function setFinished(group: HTMLElement, finished: boolean): void {
  * page says a door is opening instead of holding a clock at zero, which
  * also covers a page loaded after its moment from a stale build or cache.
  *
+ * A group that shows no clock names its moment itself, with
+ * `data-countdown-until` and, in development, `data-countdown-base`.
+ *
  * The clocks stop when the page is hidden for good or put in the
  * back/forward cache, and start again if it is shown from there.
  */
@@ -97,17 +100,26 @@ export function startLiveCountdowns(): void {
 	const nodes = Array.from(
 		document.querySelectorAll<HTMLElement>("[data-countdown-target]"),
 	);
-	if (nodes.length === 0) return;
+	const clocklessGroups = Array.from(
+		document.querySelectorAll<HTMLElement>(
+			"[data-countdown-group][data-countdown-until]",
+		),
+	);
+	if (nodes.length === 0 && clocklessGroups.length === 0) return;
+
+	function remainingMs(targetIso: string, simulatedDate: string | null) {
+		return Date.parse(targetIso) - effectiveNowMs(simulatedDate);
+	}
 
 	function update() {
 		for (const node of nodes) {
 			const targetIso = node.getAttribute("data-countdown-target");
 			if (!targetIso) continue;
-			const targetMs = Date.parse(targetIso);
-			if (Number.isNaN(targetMs)) continue;
-
-			const simulatedDate = node.getAttribute("data-countdown-base");
-			const remaining = targetMs - effectiveNowMs(simulatedDate);
+			const remaining = remainingMs(
+				targetIso,
+				node.getAttribute("data-countdown-base"),
+			);
+			if (Number.isNaN(remaining)) continue;
 			const prefix = node.getAttribute("data-countdown-prefix") ?? "";
 			const done = node.getAttribute("data-countdown-done") ?? "00:00:00";
 			const finished = remaining <= 0;
@@ -118,6 +130,14 @@ export function startLiveCountdowns(): void {
 
 			const group = node.closest<HTMLElement>("[data-countdown-group]");
 			if (group) setFinished(group, finished);
+		}
+
+		for (const group of clocklessGroups) {
+			const remaining = remainingMs(
+				group.getAttribute("data-countdown-until") ?? "",
+				group.getAttribute("data-countdown-base"),
+			);
+			if (!Number.isNaN(remaining)) setFinished(group, remaining <= 0);
 		}
 	}
 

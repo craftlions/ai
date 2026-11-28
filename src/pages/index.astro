@@ -25,7 +25,7 @@ import {
 	TOTAL_DOORS,
 } from "../lib/advent";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
-import { formatUtcDayAndTime } from "../scripts/local-time";
+import { formatUtcDayAndTime, formatUtcPhrase } from "../scripts/local-time";
 
 const effective = getEffectiveAdventDate();
 const naturalUnlocked = getNaturalUnlockedDay(effective.date);
@@ -246,6 +246,44 @@ const showNextDoor =
 							))}
 						</ol>
 					</section>
+
+					{/*
+						The page ends on when to come back, in the reader's own time,
+						not on the last row of sealed doors. Once the last door is
+						open there is nothing to come back for, and no sign-off.
+					*/}
+					{nextUnlockDay !== null && nextUnlockIso && (
+						<footer
+							class="stack sign-off"
+							data-countdown-group
+							data-countdown-until={nextUnlockIso}
+							data-countdown-base={simulatedDateIso ?? undefined}
+						>
+							<p class="sign-off-line" aria-live="polite">
+								<span data-countdown-pending>
+									See you{" "}
+									<time
+										class="sign-off-when"
+										datetime={nextUnlockIso}
+										data-local-time="phrase"
+										data-local-time-base={simulatedDateIso ?? undefined}
+									>
+										{formatUtcPhrase(nextUnlockIso)}
+									</time>{" "}
+									{`for door ${nextUnlockDay}`}
+								</span>
+								<span data-countdown-finished hidden>
+									{`Door ${nextUnlockDay} is opening`}
+								</span>
+							</p>
+							<p data-countdown-finished hidden>
+								<PillLink href={getDoorPath(nextUnlockDay)} tone="today">
+									{`Open door ${nextUnlockDay} `}
+									<Arrow />
+								</PillLink>
+							</p>
+						</footer>
+					)}
 				</main>
 			</div>
 		</div>
@@ -384,6 +422,31 @@ const showNextDoor =
 		font-size: var(--step--1);
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;
+	}
+
+	/*
+	 * The sign-off, a line in the display face at the size of the moment
+	 * in the stat above, which it answers. The moment itself takes the
+	 * same cream. Its line box is trimmed, so the page's padding below is
+	 * measured from the text.
+	 */
+	.sign-off {
+		--stack-space: var(--space-s);
+	}
+
+	.sign-off-line {
+		margin-block: calc(var(--half-leading) * -1);
+		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
+		font-size: var(--step-2);
+		line-height: var(--leading-display);
+		text-wrap: balance;
+	}
+
+	/* The moment never splits across lines, so it reads as one time. */
+	.sign-off-when {
+		color: var(--color-cream);
+		white-space: nowrap;
 	}
 
 	/* One unified printed calendar sheet holding all 25 doors. */
