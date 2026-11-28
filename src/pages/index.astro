@@ -1,376 +1,365 @@
 ---
-export const prerender = false;
+export const prerender = true;
 
-import Logo from "../assets/logoWithText.svg";
+import type { DoorCardProps } from "../components/DoorCard.astro";
+import { getCollection } from "astro:content";
+import DoorCard from "../components/DoorCard.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SoundtrackToggle from "../components/SoundtrackToggle.astro";
 import Layout from "../layouts/Layout.astro";
+import {
+	ADVENT_YEAR,
+	daysUntilDoor,
+	getCategoryAccent,
+	getDoorStatus,
+	getDoorUnlockIso,
+	getEffectiveAdventDate,
+	getNaturalUnlockedDay,
+	getNextUnlockDay,
+	TOTAL_DOORS,
+} from "../lib/advent";
 import { countdown, daysUntilChristmas } from "../scripts/christmas-countdown";
 
-// Counted in UTC on the server. The script below recounts in the visitor's
-// time zone.
-const now = new Date();
-const { value, label } = countdown(
-	daysUntilChristmas(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+const effective = getEffectiveAdventDate();
+const naturalUnlocked = getNaturalUnlockedDay(effective.date);
+const unlockedCount = effective.unlockAll ? TOTAL_DOORS : naturalUnlocked;
+const nextUnlockDay = effective.unlockAll
+	? null
+	: getNextUnlockDay(effective.date);
+const simulatedDateIso = effective.source === "system" ? null : effective.iso;
+
+const { value: christmasValue, label: christmasLabel } = countdown(
+	daysUntilChristmas(
+		effective.date.year,
+		effective.date.month - 1,
+		effective.date.day,
+	),
 );
+
+const entries = await getCollection("doors");
+const byDay = new Map(entries.map((entry) => [entry.data.day, entry]));
+
+// Locked doors never receive title, summary, or category metadata so future
+// lessons cannot leak into built HTML.
+const doors: DoorCardProps[] = Array.from(
+	{ length: TOTAL_DOORS },
+	(_, index) => {
+		const day = index + 1;
+		const status = getDoorStatus(day, effective);
+		if (status === "locked") {
+			return {
+				status: "locked",
+				day,
+				daysRemaining: daysUntilDoor(day, effective.date),
+				isUpNext: day === nextUnlockDay,
+				unlockIso: getDoorUnlockIso(day),
+				simulatedDateIso,
+			};
+		}
+
+		const entry = byDay.get(day);
+		if (!entry) {
+			throw new Error(`Missing content entry for Advent door ${day}`);
+		}
+
+		return {
+			status,
+			day,
+			title: entry.data.title,
+			category: entry.data.category,
+			accent: getCategoryAccent(entry.data.category),
+			isPreview: effective.unlockAll && day > naturalUnlocked,
+		};
+	},
+);
+
+const isAdventLive =
+	effective.date.year === ADVENT_YEAR &&
+	effective.date.month === 12 &&
+	effective.date.day >= 1 &&
+	effective.date.day <= TOTAL_DOORS;
+
+const nextUnlockIso = nextUnlockDay ? getDoorUnlockIso(nextUnlockDay) : null;
+const nextUnlockDaysRemaining = nextUnlockDay
+	? daysUntilDoor(nextUnlockDay, effective.date)
+	: 0;
 ---
 
-<Layout title="Splash">
-	<div class="cover splash">
-		<h1 class="masthead">
-			<Logo class="logo" role="img" aria-label="craftlions ai" />
-		</h1>
+<Layout
+	title={`Advent of AI ${ADVENT_YEAR} — craftlions ai`}
+	description="25 daily doors of practical AI engineering craft, unlocking at 00:00 UTC every December."
+>
+	<div class="cover page">
+		<div class="center shell">
+			<div class="stack page-flow">
+				<SiteHeader>
+					<SoundtrackToggle slot="actions" />
+				</SiteHeader>
 
-		<main class="center stack centered panel">
-			<p class="stack stat">
-				<span class="stat-value" id="countdown-value">{value}</span>
-				<span class="stat-label" id="countdown-label">{label}</span>
-			</p>
+				<main class="stack main-flow">
+					<section class="cluster hero" aria-labelledby="hero-heading">
+						<div class="stack hero-title-block">
+							<h1 class="hero-title" id="hero-heading">
+								Advent of AI <span class="hero-year">{ADVENT_YEAR}</span>
+							</h1>
+							<p class="schedule">
+								25 practical AI engineering lessons. A new door unlocks daily at
+								00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
+							</p>
+						</div>
 
-			<section
-				class="stack soundtrack"
-				id="soundtrack"
-				aria-labelledby="soundtrack-title"
-			>
-				<div class="cluster rule">
-					<h2 class="rule-title" id="soundtrack-title">Soundtrack</h2>
-					<p class="rule-note">
-						<span class="when-off">opt-in</span>
-						<span class="with-icon when-on">
-							<span class="live-dot" aria-hidden="true"></span>
-							live
-						</span>
-					</p>
-				</div>
+						<dl class="cluster metrics" aria-label="Calendar status">
+							{nextUnlockDay !== null && nextUnlockIso && (
+								<div class="stack metric">
+									<dt class="metric-label">{`Next door (${nextUnlockDay}) in`}</dt>
+									<dd
+										class="metric-value metric-clock"
+										data-countdown-target={nextUnlockIso}
+										data-countdown-base={simulatedDateIso ?? undefined}
+										data-countdown-done="00:00:00"
+									>
+										{nextUnlockDaysRemaining <= 1
+											? "--:--:--"
+											: `${nextUnlockDaysRemaining}d --:--:--`}
+									</dd>
+								</div>
+							)}
 
-				<button type="button" class="with-icon play" id="sound-toggle">
-					<span class="play-disc">
-						<!--
-							Both glyphs fit the circle of half the disc's radius (12 of
-							24). The play triangle is equilateral, so its centroid, the
-							point the eye takes as its middle, is the disc's center. Its
-							3-unit stroke rounds the corners: the path is the triangle
-							shrunk by twice the half stroke, so the stroke grows it back
-							to full size. The pause bars span that circle's inscribed
-							rectangle, 12 × 12√3, split into bar, gap, bar.
-						-->
-						<svg class="play-glyph" viewBox="0 0 48 48" aria-hidden="true">
-							<path class="play-glyph-play" d="M33 24 19.5 31.7942V16.2058Z" />
-							<g class="play-glyph-pause">
-								<rect x="18" y="13.6077" width="4" height="20.7846" rx="1.5" />
-								<rect x="26" y="13.6077" width="4" height="20.7846" rx="1.5" />
-							</g>
-						</svg>
-					</span>
-					<span id="sound-toggle-label">Play Christmas sounds</span>
-				</button>
+							{unlockedCount > 0 && (
+								<div class="stack metric">
+									<dt class="metric-label">Open</dt>
+									<dd class="metric-value">{`${unlockedCount}/${TOTAL_DOORS}`}</dd>
+								</div>
+							)}
 
-				<p class="cluster credits">
-					<span class="box tag tag-orange">Jingle Bells</span>
-					<span>synthesized with</span>
-					<span class="box tag tag-purple">Web Audio</span>
-				</p>
-			</section>
-		</main>
+							<div class="stack metric metric-muted">
+								<dt class="metric-label">{christmasLabel}</dt>
+								<dd class="metric-value">{christmasValue}</dd>
+							</div>
+						</dl>
+					</section>
+
+					<section
+						class="box stack calendar-board"
+						aria-labelledby="calendar-heading"
+					>
+						<div class="cluster board-head">
+							<h2 class="board-title" id="calendar-heading">
+								December {ADVENT_YEAR}
+							</h2>
+							{isAdventLive ? (
+								<p class="with-icon board-status">
+									<span class="live-dot" aria-hidden="true"></span>
+									{`Day ${effective.date.day} live`}
+								</p>
+							) : unlockedCount === TOTAL_DOORS ? (
+								<p class="board-status">All 25 doors open</p>
+							) : null}
+						</div>
+
+						<div class="container">
+							<ol class="grid doors-grid">
+								{doors.map((door) => (
+									<li class="door-slot">
+										<DoorCard {...door} />
+									</li>
+								))}
+							</ol>
+						</div>
+					</section>
+				</main>
+
+				<footer class="cluster site-footer">
+					<p>{`craftlions ai · Advent of AI ${ADVENT_YEAR}`}</p>
+				</footer>
+			</div>
+		</div>
 	</div>
 </Layout>
 
 <style>
-	.splash {
+	.page {
 		--cover-space: var(--space-s-l);
 	}
 
-	.logo {
-		inline-size: calc(var(--space-3xl) * 1.5);
-		block-size: auto;
-	}
-
-	.panel {
-		--center-max: 40ch;
-		--stack-space: var(--space-xl);
-
+	.shell {
+		--center-max: 72rem;
 		inline-size: 100%;
 	}
 
-	/*
-	 * A big number over an uppercase label. Each line box is trimmed by its
-	 * half-leading, so the stack space is the visible gap from the digits'
-	 * baseline to the top of the label's capitals.
-	 */
-	.stat {
+	.page-flow {
+		--stack-space: var(--space-l);
+	}
+
+	.main-flow {
+		--stack-space: var(--space-l);
+	}
+
+	.hero {
+		--cluster-justify: space-between;
+		--cluster-align: flex-end;
+		--cluster-space: var(--space-m-l);
+	}
+
+	.hero-title-block {
 		--stack-space: var(--space-2xs);
 	}
 
-	.stat-value {
+	.hero-title {
 		font-family: var(--font-display);
-		font-size: var(--step-8);
+		font-size: var(--step-5);
+		line-height: 1;
+		letter-spacing: -0.01em;
+	}
+
+	.hero-year {
+		color: var(--color-silver);
+		font-size: var(--step-3);
+	}
+
+	.schedule {
+		color: var(--color-silver);
+		font-size: var(--step--1);
+	}
+
+	/* Compact secondary dashboard stats so today's door dominates the viewport. */
+	.metrics {
+		--cluster-space: var(--space-m-l);
+		--cluster-align: flex-end;
+		margin: 0;
+	}
+
+	.metric {
+		--stack-space: var(--space-3xs);
+		flex-direction: column-reverse;
+	}
+
+	.metric-value {
+		font-family: var(--font-display);
+		font-size: var(--step-3);
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
+		color: var(--color-ink);
 		margin-block-end: calc(var(--half-leading) * -1);
 	}
 
-	.stat-label {
-		font-size: var(--step-1);
+	.metric-clock {
+		color: var(--color-cream);
+	}
+
+	.metric-muted .metric-value {
+		color: var(--color-silver);
+	}
+
+	.metric-label {
+		font-size: var(--step--2);
 		font-weight: 800;
-		letter-spacing: -0.01em;
+		letter-spacing: 0.03em;
 		line-height: 1.1;
 		text-transform: uppercase;
-		margin-block-start: calc(var(--half-leading) * -1);
+		color: var(--color-fg-muted);
 	}
 
-	.soundtrack {
+	/* One unified printed calendar sheet holding all 25 doors. */
+	.calendar-board {
+		--box-padding: var(--space-m);
+		--box-border-width: var(--border-medium);
 		--stack-space: var(--space-m);
+
+		border-color: color-mix(in oklch, var(--color-silver) 22%, transparent);
+		border-radius: var(--space-s);
+		background-color: color-mix(
+			in oklch,
+			var(--color-ink) 2%,
+			var(--color-paper)
+		);
 	}
 
-	/*
-	 * Section heading on a row of dots. Uppercase has no descenders, so the
-	 * padding puts the dots --space-xs below the baseline. Round repeat fits
-	 * a whole number of dots, centered, so no dot is cut at either end.
-	 */
-	.rule {
+	.board-head {
 		--cluster-justify: space-between;
 		--cluster-align: baseline;
-		--cluster-space: var(--space-2xs);
-		--dot: calc(var(--border-medium) * 1.5);
+		--cluster-space: var(--space-xs);
+		--dot: calc(var(--border-medium) * 1.25);
 
 		padding-block-end: calc(var(--space-xs) - var(--half-leading) + var(--dot));
 		background:
-			radial-gradient(circle closest-side, var(--color-rule) 100%, transparent)
+			radial-gradient(
+				circle closest-side,
+				color-mix(in oklch, var(--color-silver) 45%, transparent) 100%,
+				transparent
+			)
 			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
 	}
 
-	.rule-title {
-		font-size: var(--step-0);
-		font-weight: 800;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
-	}
-
-	.rule-note {
-		color: var(--color-fg-muted);
+	.board-title {
 		font-size: var(--step--1);
-		font-weight: 500;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-silver);
 	}
 
-	/* As tall as a lowercase letter and sitting on the baseline, like an o. */
+	.board-status {
+		--icon-space: 0.45em;
+		align-items: center;
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--color-ink);
+	}
+
+	/* Red live dot is reserved strictly for "now". */
 	.live-dot {
-		inline-size: 1ex;
-		block-size: 1ex;
+		inline-size: 0.9ex;
+		block-size: 0.9ex;
 		border-radius: 50%;
 		background-color: var(--color-live);
 	}
 
-	.soundtrack:not([data-playing]) .when-on,
-	.soundtrack[data-playing] .when-off {
-		display: none;
-	}
-
-	/*
-	 * The play banner: a tilted off-white capsule on an indigo side and a
-	 * checkered strip, both pseudo-element layers under the disc and label.
-	 *
-	 * Parameters: --py, the space around the disc, and --u, the unit of the
-	 * extrusion. Everything else is derived:
-	 *
-	 * - The disc is two label lines tall and has --py on its three outer
-	 *   sides, so it is concentric with the capsule's round start.
-	 * - The capsule radius is half its height: --py + --disc / 2.
-	 * - The label's end padding is its optical inset, --py plus the
-	 *   half-leading, plus --curve. Over the capsule's height a round end
-	 *   takes r(1 - π/4) of width on average, so --curve gives that back
-	 *   and the end looks as wide as a straight edge with --px would.
-	 * - --lift moves the face while the base stays put: the side grows by
-	 *   what the face rises, and the strip follows.
-	 */
-	.play {
-		--py: 0.375em;
-		--u: var(--border-thick);
-		--tilt: -3deg;
-		--lift: 0px;
-
-		--disc: 2lh;
-		--pill: calc(var(--py) + var(--disc) / 2);
-		--px: calc(var(--py) + var(--half-leading));
-		--curve: calc(var(--pill) * (1 - pi / 4));
-		--side: calc(var(--u) * 2);
-		--strip: calc(var(--u) * 3);
-		--icon-space: var(--py);
-
-		position: relative;
-		align-self: start;
-		align-items: center;
-		margin-block-end: calc(var(--side) + var(--strip));
-		padding: var(--py) calc(var(--px) + var(--curve)) var(--py) var(--py);
-		border: 0;
-		border-radius: var(--pill);
-		background: none;
-		color: var(--color-paper);
-		font-size: var(--step-1);
-		font-weight: 900;
-		letter-spacing: -0.03em;
-		line-height: 1;
-		text-align: start;
-		text-transform: uppercase;
-		rotate: var(--tilt);
-		translate: 0 calc(var(--lift) * -1);
-		cursor: pointer;
-		transition: translate var(--duration) var(--ease);
-
-		&::before,
-		&::after {
-			content: "";
-			position: absolute;
-			z-index: -1;
-			inset: 0;
-			border-radius: inherit;
-			transition-duration: var(--duration);
-			transition-timing-function: var(--ease);
-		}
-
-		/* The strip: a copy of the face, moved down by side and strip. */
-		&::before {
-			translate: 0 calc(var(--side) + var(--strip) + var(--lift));
-			background:
-				repeating-conic-gradient(
-					var(--color-ink) 0 25%,
-					var(--color-paper) 0 50%
-				)
-				center bottom / calc(var(--u) * 2) calc(var(--u) * 2);
-			transition-property: translate;
-		}
-
-		&::after {
-			background-color: var(--color-ink);
-			box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo);
-			transition-property: box-shadow;
-		}
-
-		/* An outline follows the radius, so it stays concentric. */
-		&:focus-visible {
-			outline: var(--border-thick) solid var(--color-focus);
-			outline-offset: var(--border-thick);
-		}
-
-		@media (hover: hover) {
-			&:hover {
-				--lift: var(--border-medium);
-			}
-		}
-
-		&:active {
-			--lift: calc(var(--border-thick) * -1);
-		}
-
-		/* Forced colors drop the painted capsule, so draw a plain border. */
-		@media (forced-colors: active) {
-			border: var(--border-medium) solid ButtonText;
-		}
-	}
-
-	/* The inset shadow shades the disc without changing its round outline. */
-	.play-disc {
-		flex: none;
-		inline-size: var(--disc);
-		block-size: var(--disc);
-		border-radius: 50%;
-		background-color: var(--color-indigo);
-		box-shadow: inset 0 calc(var(--u) * -1) 0 var(--color-indigo-deep);
-	}
-
-	.play-glyph {
-		inline-size: 100%;
-		block-size: 100%;
-		fill: var(--color-ink);
-	}
-
-	.play-glyph-play {
-		stroke: var(--color-ink);
-		stroke-linejoin: round;
-		stroke-width: 3;
-	}
-
-	.soundtrack:not([data-playing]) .play-glyph-pause,
-	.soundtrack[data-playing] .play-glyph-play {
-		display: none;
-	}
-
-	/* Tags and plain words in one line, like a live feed item. */
-	.credits {
-		--cluster-space: var(--space-2xs);
-		--cluster-align: center;
-
-		font-size: var(--step--1);
-		font-weight: 800;
-		text-transform: uppercase;
-	}
-
-	/*
-	 * The inline padding adds the half-leading, so the capitals get the
-	 * same visible space on all four sides. The radius equals the block
-	 * padding.
-	 */
-	.tag {
-		--py: 0.375em;
-		--box-padding: var(--py) calc(var(--py) + var(--half-leading));
-
-		border-radius: var(--py);
-		line-height: 1;
-	}
-
-	.tag-orange {
-		border-color: var(--color-orange);
-		background-color: var(--color-orange);
-		color: var(--color-paper);
-	}
-
-	.tag-purple {
-		border-color: var(--color-purple);
-		background-color: var(--color-purple);
-		color: var(--color-plum);
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
 		.live-dot {
-			animation: pulse 1.2s var(--ease) infinite alternate;
+			animation: calendar-pulse 1.2s var(--ease) infinite alternate;
 		}
 	}
 
-	@keyframes pulse {
+	@keyframes calendar-pulse {
 		to {
-			opacity: 0.3;
+			opacity: 0.35;
 		}
+	}
+
+	/*
+	 * 25-door printed grid: at 72rem wide, --grid-min of 11.25rem forms a
+	 * clean 5×5 calendar sheet and collapses intrinsically without breakpoints.
+	 */
+	.doors-grid {
+		--grid-min: 11.25rem;
+		--grid-space: var(--space-s);
+
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.door-slot {
+		display: flex;
+		max-inline-size: none;
+	}
+
+	.site-footer {
+		--cluster-justify: space-between;
+		--cluster-align: baseline;
+		--cluster-space: var(--space-s);
+
+		color: var(--color-fg-muted);
+		font-size: var(--step--1);
+		font-weight: 500;
 	}
 </style>
 
 <script>
-	import {
-		countdown,
-		daysUntilChristmas,
-	} from "../scripts/christmas-countdown";
-	import { createChristmasSound } from "../scripts/christmas-sound";
+	import { startLiveCountdowns } from "../scripts/live-countdown";
 
-	// Recount in the visitor's time zone.
-	const now = new Date();
-	const { value, label } = countdown(
-		daysUntilChristmas(now.getFullYear(), now.getMonth(), now.getDate()),
-	);
-	const valueElement = document.getElementById("countdown-value");
-	const labelElement = document.getElementById("countdown-label");
-	if (valueElement) valueElement.textContent = value;
-	if (labelElement) labelElement.textContent = label;
-
-	// Sound is opt-in: nothing plays until the visitor presses the button.
-	const soundtrack = document.getElementById("soundtrack");
-	const toggle = document.getElementById("sound-toggle");
-	const toggleLabel = document.getElementById("sound-toggle-label");
-	const sound = createChristmasSound();
-
-	toggle?.addEventListener("click", () => {
-		if (sound.playing) sound.stop();
-		else sound.start();
-		soundtrack?.toggleAttribute("data-playing", sound.playing);
-		if (toggleLabel) {
-			toggleLabel.textContent = sound.playing
-				? "Stop Christmas sounds"
-				: "Play Christmas sounds";
-		}
-	});
+	startLiveCountdowns();
 </script>

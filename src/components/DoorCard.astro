@@ -1,0 +1,421 @@
+---
+import type { CategoryAccent, DoorCategory } from "../content.config";
+
+export type DoorCardProps =
+	| {
+			status: "locked";
+			day: number;
+			daysRemaining: number;
+			isUpNext: boolean;
+			unlockIso: string;
+			simulatedDateIso: string | null;
+	  }
+	| {
+			status: "past" | "today";
+			day: number;
+			title: string;
+			category: DoorCategory;
+			accent: CategoryAccent;
+			isPreview?: boolean;
+	  };
+
+type Props = DoorCardProps;
+
+const props = Astro.props;
+---
+
+{props.status === "locked" ? (
+	<a
+		href={`/day/${props.day}`}
+		class:list={["door", "door-locked", { "door-up-next": props.isUpNext }]}
+		aria-label={
+			props.isUpNext
+				? `Door ${props.day}, up next — unlocks December ${props.day} at 00:00 UTC`
+				: `Door ${props.day}, sealed — unlocks December ${props.day} at 00:00 UTC`
+		}
+	>
+		<span class="cluster door-chips">
+			{props.isUpNext && <span class="chip chip-next">Up next</span>}
+		</span>
+
+		<span class="door-number" aria-hidden="true">
+			{props.day}
+		</span>
+
+		<span class="door-title-slot" aria-hidden="true"></span>
+
+		<span class="door-foot">
+			{props.isUpNext ? (
+				<span
+					class="door-countdown"
+					data-countdown-target={props.unlockIso}
+					data-countdown-base={props.simulatedDateIso ?? undefined}
+					data-countdown-prefix="in "
+					data-countdown-done="unlocking..."
+				>
+					{props.daysRemaining === 1
+						? "tomorrow"
+						: `in ${props.daysRemaining}d`}
+				</span>
+			) : (
+				<span class="door-countdown">
+					{props.daysRemaining === 1
+						? "tomorrow"
+						: `in ${props.daysRemaining}d`}
+				</span>
+			)}
+		</span>
+	</a>
+) : (
+	<a
+		href={`/day/${props.day}`}
+		class:list={["door", props.status === "today" ? "door-today" : "door-open"]}
+		data-accent={props.accent}
+		aria-label={`Door ${props.day}: ${props.title}`}
+	>
+		<span class="cluster door-chips">
+			{props.status === "today" ? (
+				<span class="chip chip-today">
+					<span class="live-dot" aria-hidden="true" />
+					Today
+				</span>
+			) : (
+				<span class="chip chip-category">{props.category}</span>
+			)}
+			{props.isPreview && <span class="chip chip-preview">Dev</span>}
+		</span>
+
+		<span class="door-number" aria-hidden="true">
+			{props.day}
+		</span>
+
+		<span class="door-title">{props.title}</span>
+
+		<span class="door-foot">
+			<span class="door-cta" aria-hidden="true">
+				{props.status === "today" ? "Open lesson \u2192" : "Read \u2192"}
+			</span>
+		</span>
+	</a>
+)}
+
+<style>
+	/*
+	 * Uniform 4-row grid across every door card:
+	 *   Row 1: fixed-height chips slot (keeps every big number level across a row)
+	 *   Row 2: readable Lilita One door number
+	 *   Row 3: flexible title slot (1fr) giving lesson titles generous room
+	 *   Row 4: footer pinned to the bottom edge
+	 *
+	 * Derived parameters:
+	 * - --p: interior inset
+	 * - --r: corner radius
+	 * - --u: thick-border extrusion unit
+	 * - --side: 3D extrusion depth derived from --u
+	 */
+	.door {
+		--p: var(--space-s);
+		--r: var(--space-2xs);
+		--u: var(--border-thick);
+		--side: calc(var(--u) * 1.5);
+		--lift: 0px;
+		--chip-row: 1.75em;
+
+		--door-accent: var(--color-purple);
+		--door-on-accent: var(--color-plum);
+
+		display: grid;
+		grid-template-rows: var(--chip-row) auto 1fr auto;
+		row-gap: var(--space-xs);
+		align-items: start;
+		inline-size: 100%;
+		min-block-size: calc(var(--space-3xl) * 2.1);
+		padding: var(--p);
+		border: var(--border-medium) solid transparent;
+		border-radius: var(--r);
+		color: var(--color-ink);
+		text-align: start;
+		text-decoration: none;
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease),
+			border-color var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (forced-colors: active) {
+			border: var(--border-medium) solid CanvasText;
+		}
+	}
+
+	/* Category-derived palette pairs (no red, no indigo). */
+	.door[data-accent="orange"] {
+		--door-accent: var(--color-orange);
+		--door-on-accent: var(--color-paper);
+	}
+
+	.door[data-accent="purple"] {
+		--door-accent: var(--color-purple);
+		--door-on-accent: var(--color-plum);
+	}
+
+	.door[data-accent="coral"] {
+		--door-accent: var(--color-coral);
+		--door-on-accent: var(--color-paper);
+	}
+
+	.door[data-accent="lavender"] {
+		--door-accent: var(--color-lavender);
+		--door-on-accent: var(--color-plum);
+	}
+
+	.door[data-accent="mint"] {
+		--door-accent: var(--color-mint);
+		--door-on-accent: var(--color-forest);
+	}
+
+	.door[data-accent="cream"] {
+		--door-accent: var(--color-cream);
+		--door-on-accent: var(--color-paper);
+	}
+
+	/*
+	 * Sealed door: hatched dark paper with a perforated silver edge.
+	 * Silver only (never red). Readable door number and countdown.
+	 */
+	.door-locked {
+		border-style: dashed;
+		border-color: color-mix(in oklch, var(--color-silver) 38%, transparent);
+		background-color: color-mix(
+			in oklch,
+			var(--color-ink) 2.5%,
+			var(--color-paper)
+		);
+		background-image: repeating-linear-gradient(
+			-45deg,
+			transparent 0 calc(var(--u) * 2),
+			color-mix(in oklch, var(--color-silver) 6%, transparent)
+				calc(var(--u) * 2) calc(var(--u) * 3)
+		);
+		color: var(--color-silver);
+
+		@media (hover: hover) {
+			&:hover {
+				border-color: color-mix(in oklch, var(--color-silver) 75%, transparent);
+			}
+		}
+	}
+
+	/* Tomorrow's / next door: crisper silver perforation so "Up next" stands out. */
+	.door-up-next {
+		border-color: color-mix(in oklch, var(--color-silver) 78%, transparent);
+		background-color: color-mix(
+			in oklch,
+			var(--color-silver) 6%,
+			var(--color-paper)
+		);
+		color: var(--color-ink);
+	}
+
+	/*
+	 * Open past door: quiet dark card with a restrained category pastel accent
+	 * (chip + subtle bottom extrusion), giving lesson titles maximum clarity.
+	 */
+	.door-open {
+		margin-block-end: var(--side);
+		border-color: color-mix(
+			in oklch,
+			var(--door-accent) 45%,
+			var(--color-paper)
+		);
+		background-color: color-mix(
+			in oklch,
+			var(--color-ink) 3.5%,
+			var(--color-paper)
+		);
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0
+			color-mix(in oklch, var(--door-accent) 55%, var(--color-paper));
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: var(--border-thick);
+				border-color: var(--door-accent);
+				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--door-accent);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--border-medium) * -1);
+		}
+	}
+
+	/*
+	 * Today's door: unmistakable primary action — warm cream face with red
+	 * "now" extrusion and live badge.
+	 */
+	.door-today {
+		margin-block-end: var(--side);
+		border-color: var(--color-cream);
+		background-color: var(--color-cream);
+		color: var(--color-paper);
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-red);
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: var(--border-thick);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--border-medium) * -1);
+		}
+	}
+
+	.door-chips {
+		--cluster-space: var(--space-3xs);
+		--cluster-align: center;
+
+		min-block-size: var(--chip-row);
+	}
+
+	/* Optical padding so uppercase capitals have equal breathing room on all sides. */
+	.chip {
+		--py: 0.34em;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+		padding: var(--py) calc(var(--py) + var(--half-leading));
+		border-radius: var(--py);
+		font-size: var(--step--2);
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.chip-category {
+		background-color: var(--door-accent);
+		color: var(--door-on-accent);
+	}
+
+	.chip-today {
+		background-color: var(--color-red);
+		color: var(--color-ink);
+	}
+
+	.chip-next {
+		border: var(--border-thin) solid
+			color-mix(in oklch, var(--color-silver) 65%, transparent);
+		background-color: color-mix(
+			in oklch,
+			var(--color-silver) 14%,
+			var(--color-paper)
+		);
+		color: var(--color-ink);
+	}
+
+	.chip-preview {
+		background-color: var(--color-gray);
+		color: var(--color-paper);
+	}
+
+	.live-dot {
+		inline-size: 0.85ex;
+		block-size: 0.85ex;
+		border-radius: 50%;
+		background-color: var(--color-ink);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.live-dot {
+			animation: door-pulse 1.2s var(--ease) infinite alternate;
+		}
+	}
+
+	@keyframes door-pulse {
+		to {
+			opacity: 0.35;
+		}
+	}
+
+	/* Big door number trimmed by its half-leading for consistent row alignment. */
+	.door-number {
+		font-family: var(--font-display);
+		font-size: var(--step-5);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		margin-block: calc(var(--half-leading) * -1);
+	}
+
+	.door-open .door-number {
+		color: var(--color-ink);
+	}
+
+	.door-today .door-number {
+		color: var(--color-paper);
+	}
+
+	.door-locked .door-number {
+		color: var(--color-silver);
+	}
+
+	.door-up-next .door-number {
+		color: var(--color-ink);
+	}
+
+	.door-title {
+		font-size: var(--step-0);
+		font-weight: 700;
+		line-height: 1.28;
+		letter-spacing: -0.01em;
+	}
+
+	.door-today .door-title {
+		font-weight: 800;
+	}
+
+	.door-foot {
+		align-self: end;
+		font-size: var(--step--2);
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.door-cta {
+		display: inline-block;
+		color: var(--color-silver);
+		transition:
+			translate var(--duration) var(--ease),
+			color var(--duration) var(--ease);
+	}
+
+	.door-today .door-cta {
+		color: var(--color-red);
+	}
+
+	@media (hover: hover) {
+		.door-open:hover .door-cta {
+			color: var(--door-accent);
+			translate: var(--border-thick) 0;
+		}
+
+		.door-today:hover .door-cta {
+			translate: var(--border-thick) 0;
+		}
+	}
+
+	.door-countdown {
+		color: var(--color-silver);
+	}
+
+	.door-up-next .door-countdown {
+		color: var(--color-ink);
+	}
+</style>
