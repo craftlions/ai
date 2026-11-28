@@ -50,9 +50,10 @@
 				"noTailwindLegacyUtilities": "warn",
 				"useTailwindSortedClasses": "warn"
 			}
+		},
+		"domains": {
+			"astro": "recommended"
+			// "project": "recommended"
 		}
-		// "domains": {
-		// 	"project": "recommended"
-		// }
 	}
 }
