@@ -1,0 +1,96 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+	href: string;
+	/** control: indigo, for navigation. today: cream on red, for today's lesson. */
+	tone?: "control" | "today";
+}
+
+// Passing class and the rest on lets a parent's scoped styles place the pill.
+const { href, tone = "control", class: className, ...rest } = Astro.props;
+---
+
+<!-- biome-ignore lint/a11y/useAnchorContent: the slot holds the link text -->
+<a
+	href={href}
+	class:list={["box", "pill", className]}
+	data-tone={tone}
+	{...rest}
+>
+	<slot />
+</a>
+
+<style>
+	/*
+	 * A pressable pill. Parameters: --py and --side, the depth of the
+	 * extrusion under the face. Everything else is derived:
+	 *
+	 * - The radius is half the height of one line: --py + 0.5lh.
+	 * - The inline padding is the optical inset, --py plus the
+	 *   half-leading, plus --curve. Over the pill's height a round end
+	 *   takes r(1 - π/4) of width on average, so --curve gives that back
+	 *   and each end looks as wide as a straight edge would.
+	 * - Hover lifts the face by half the side and pressing sinks it by
+	 *   half. The base stays put, so the side grows or shrinks to match.
+	 */
+	.pill {
+		--py: 0.6em;
+		--side: var(--border-thick);
+		--lift: 0px;
+
+		--pill: calc(var(--py) + 0.5lh);
+		--curve: calc(var(--pill) * (1 - pi / 4));
+		--box-padding: var(--py)
+			calc(var(--py) + var(--half-leading) + var(--curve));
+		--box-border-width: 0px;
+
+		margin-block-end: var(--side);
+		border-radius: var(--pill);
+		background-color: var(--pill-face);
+		color: var(--pill-ink);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		text-decoration: none;
+		text-transform: uppercase;
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--pill-side);
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: calc(var(--side) / 2);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--side) / -2);
+		}
+
+		/* Forced colors drop the painted face, so draw a plain border. */
+		@media (forced-colors: active) {
+			border: var(--border-medium) solid LinkText;
+		}
+	}
+
+	.pill[data-tone="control"] {
+		--pill-face: var(--color-indigo);
+		--pill-ink: var(--color-ink);
+		--pill-side: var(--color-indigo-deep);
+	}
+
+	.pill[data-tone="today"] {
+		--pill-face: var(--color-cream);
+		--pill-ink: var(--color-paper);
+		--pill-side: var(--color-red);
+	}
+</style>

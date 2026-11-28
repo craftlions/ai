@@ -1,5 +1,6 @@
 ---
 import Logo from "../assets/logoWithText.svg";
+import PillLink from "./PillLink.astro";
 
 interface Props {
 	showBackLink?: boolean;
@@ -16,11 +17,7 @@ const { showBackLink = false } = Astro.props;
 	<div class="cluster actions">
 		<slot name="actions" />
 
-		{showBackLink && (
-			<a href="/" class="box back-link">
-				&larr; All doors
-			</a>
-		)}
+		{showBackLink && <PillLink href="/">&larr; All doors</PillLink>}
 	</div>
 </header>
 
@@ -51,51 +48,5 @@ const { showBackLink = false } = Astro.props;
 	.actions {
 		--cluster-space: var(--space-xs);
 		--cluster-align: center;
-	}
-
-	/* Pressable navigation control in indigo with crisp white text. */
-	.back-link {
-		--py: 0.45em;
-		--side: var(--border-medium);
-		--lift: 0px;
-		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 1.5);
-		--box-border-width: 0px;
-
-		display: inline-flex;
-		align-items: center;
-		margin-block-end: var(--side);
-		border-radius: calc(var(--py) + 0.5lh);
-		background-color: var(--color-indigo);
-		color: var(--color-ink);
-		font-size: var(--step--1);
-		font-weight: 800;
-		letter-spacing: 0.01em;
-		line-height: 1;
-		text-decoration: none;
-		text-transform: uppercase;
-		translate: 0 calc(var(--lift) * -1);
-		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
-		transition:
-			translate var(--duration) var(--ease),
-			box-shadow var(--duration) var(--ease);
-
-		&:focus-visible {
-			outline: var(--border-thick) solid var(--color-focus);
-			outline-offset: var(--border-thick);
-		}
-
-		@media (hover: hover) {
-			&:hover {
-				--lift: var(--border-medium);
-			}
-		}
-
-		&:active {
-			--lift: calc(var(--border-thin) * -1);
-		}
-
-		@media (forced-colors: active) {
-			border: var(--border-medium) solid LinkText;
-		}
 	}
 </style>

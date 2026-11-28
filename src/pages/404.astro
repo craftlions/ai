@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import PillLink from "../components/PillLink.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Layout from "../layouts/Layout.astro";
 ---
@@ -25,7 +26,9 @@ import Layout from "../layouts/Layout.astro";
 				of AI to see what's open today.
 			</p>
 
-			<a href="/" class="box home-btn">&larr; Back to Advent Calendar</a>
+			<PillLink href="/" class="home-btn"
+				>&larr; Back to Advent Calendar</PillLink
+			>
 		</main>
 	</div>
 </Layout>
@@ -70,44 +73,7 @@ import Layout from "../layouts/Layout.astro";
 		color: var(--color-silver);
 	}
 
-	/* Pressable primary button in indigo with crisp white ink. */
 	.home-btn {
-		--py: 0.65em;
-		--u: var(--border-thick);
-		--side: calc(var(--u) * 1.5);
-		--lift: 0px;
-		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 2);
-		--box-border-width: 0px;
-
 		align-self: start;
-		margin-block-end: var(--side);
-		border-radius: calc(var(--py) + 0.5lh);
-		background-color: var(--color-indigo);
-		color: var(--color-ink);
-		font-weight: 900;
-		letter-spacing: -0.01em;
-		line-height: 1;
-		text-decoration: none;
-		text-transform: uppercase;
-		translate: 0 calc(var(--lift) * -1);
-		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
-		transition:
-			translate var(--duration) var(--ease),
-			box-shadow var(--duration) var(--ease);
-
-		&:focus-visible {
-			outline: var(--border-thick) solid var(--color-focus);
-			outline-offset: var(--border-thick);
-		}
-
-		@media (hover: hover) {
-			&:hover {
-				--lift: var(--border-medium);
-			}
-		}
-
-		&:active {
-			--lift: calc(var(--border-medium) * -1);
-		}
 	}
 </style>

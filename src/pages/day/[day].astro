@@ -3,6 +3,7 @@ export const prerender = true;
 
 import { getCollection, render } from "astro:content";
 import Chip from "../../components/Chip.astro";
+import PillLink from "../../components/PillLink.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import Layout from "../../layouts/Layout.astro";
 import {
@@ -151,13 +152,11 @@ const Content = rendered?.Content;
 
 				<div class="cluster sealed-actions">
 					{props.todayLink && (
-						<a href={`/day/${props.todayLink.day}`} class="box cta-today">
+						<PillLink href={`/day/${props.todayLink.day}`} tone="today">
 							{`Read today's lesson — Day ${props.todayLink.day}`}
-						</a>
+						</PillLink>
 					)}
-					<a href="/" class="box cta-calendar">
-						&larr; All doors
-					</a>
+					<PillLink href="/">&larr; All doors</PillLink>
 				</div>
 			</main>
 		</div>
@@ -214,9 +213,9 @@ const Content = rendered?.Content;
 									<div class="pager-spacer" aria-hidden="true" />
 								)}
 
-								<a href="/" class="box pager-all">
+								<PillLink href="/" class="pager-all">
 									All doors
-								</a>
+								</PillLink>
 
 								{props.next ? (
 									<a
@@ -558,47 +557,11 @@ const Content = rendered?.Content;
 		color: var(--color-silver);
 	}
 
-	/* Pressable "All doors" button centered in the same navigation row. */
+	/* The "All doors" pill sits centered between the two cards. */
 	.pager-all {
-		--py: 0.6em;
-		--side: var(--border-thick);
-		--lift: 0px;
-		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 2);
-		--box-border-width: 0px;
-
 		align-self: center;
 		justify-self: center;
-		margin-block-end: var(--side);
-		border-radius: calc(var(--py) + 0.5lh);
-		background-color: var(--color-indigo);
-		color: var(--color-ink);
-		font-size: var(--step--1);
-		font-weight: 800;
-		letter-spacing: 0.02em;
-		line-height: 1;
-		text-decoration: none;
-		text-transform: uppercase;
 		white-space: nowrap;
-		translate: 0 calc(var(--lift) * -1);
-		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
-		transition:
-			translate var(--duration) var(--ease),
-			box-shadow var(--duration) var(--ease);
-
-		&:focus-visible {
-			outline: var(--border-thick) solid var(--color-focus);
-			outline-offset: var(--border-thick);
-		}
-
-		@media (hover: hover) {
-			&:hover {
-				--lift: var(--border-medium);
-			}
-		}
-
-		&:active {
-			--lift: calc(var(--border-medium) * -1);
-		}
 	}
 
 	/* Sealed future door view (replaces 404 on valid future door URLs). */
@@ -663,55 +626,6 @@ const Content = rendered?.Content;
 		--cluster-space: var(--space-s);
 		--cluster-align: center;
 		margin-block-start: var(--space-xs);
-	}
-
-	.cta-today {
-		background-color: var(--color-cream);
-		color: var(--color-paper);
-		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-red);
-	}
-
-	.cta-calendar {
-		background-color: var(--color-indigo);
-		color: var(--color-ink);
-		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
-	}
-
-	.cta-today,
-	.cta-calendar {
-		--py: 0.65em;
-		--side: var(--border-thick);
-		--lift: 0px;
-		--box-padding: var(--py) calc(var(--py) + var(--half-leading) * 2);
-		--box-border-width: 0px;
-
-		margin-block-end: var(--side);
-		border-radius: calc(var(--py) + 0.5lh);
-		font-size: var(--step--1);
-		font-weight: 800;
-		letter-spacing: 0.01em;
-		line-height: 1;
-		text-decoration: none;
-		text-transform: uppercase;
-		translate: 0 calc(var(--lift) * -1);
-		transition:
-			translate var(--duration) var(--ease),
-			box-shadow var(--duration) var(--ease);
-
-		&:focus-visible {
-			outline: var(--border-thick) solid var(--color-focus);
-			outline-offset: var(--border-thick);
-		}
-
-		@media (hover: hover) {
-			&:hover {
-				--lift: var(--border-medium);
-			}
-		}
-
-		&:active {
-			--lift: calc(var(--border-medium) * -1);
-		}
 	}
 </style>
 
