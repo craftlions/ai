@@ -44,6 +44,12 @@
 		 * Palette: near-black paper, off-white ink and pastel highlights, after
 		 * the bfcm.shopify.com live dashboard. Each pastel has a dark partner
 		 * for text on top of it.
+		 *
+		 * These values are set by contrast, since small uppercase labels sit
+		 * on them and need 4.5:1:
+		 * - indigo is as light as it can be with ink on it (4.75:1).
+		 *   indigo-deep, the side of a pressed indigo face, stays the same
+		 *   11.3% lightness under it.
 		 */
 		--color-paper: oklch(14.5% 0 none);
 		--color-ink: oklch(97.6% 0.003 106.4);
@@ -53,8 +59,8 @@
 		--color-lavender: oklch(88% 0.053 300.9);
 		--color-plum: oklch(21.3% 0.104 317.5);
 		--color-cream: oklch(93.7% 0.048 96.8);
-		--color-indigo: oklch(57.7% 0.177 273.6);
-		--color-indigo-deep: oklch(46.4% 0.174 272.9);
+		--color-indigo: oklch(55% 0.177 273.6);
+		--color-indigo-deep: oklch(43.7% 0.174 272.9);
 		--color-mint: oklch(90.9% 0.028 157.3);
 		--color-forest: oklch(33.1% 0.047 159.8);
 		--color-orange: oklch(65.7% 0.179 40.4);
