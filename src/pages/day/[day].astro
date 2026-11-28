@@ -346,9 +346,15 @@ const Content = rendered?.Content;
 	/*
 	 * Article body: white headings & white links with category-colored accents
 	 * for strong AA/AAA contrast, dark code panels, and framed Takeaway callout.
+	 *
+	 * A lesson's lines run close to 80 characters, the long end of a
+	 * comfortable measure, in light text on dark paper. A little more
+	 * leading than the page's 1.5 keeps the eye on its line on the way back.
 	 */
 	.prose {
 		--stack-space: var(--space-m);
+
+		line-height: 1.6;
 
 		& :global(h2) {
 			padding-inline-start: var(--space-xs);
