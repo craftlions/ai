@@ -2,7 +2,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.
 import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
 
 local biome = (Builtins.biome) {
-  glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.mjs", "**/*.ts")
+  glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.md", "**/*.mjs", "**/*.svg", "**/*.ts", "**/*.yaml")
 }
 
 hooks {
