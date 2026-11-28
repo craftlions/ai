@@ -30,9 +30,6 @@ export default defineConfig({
 		},
 		domains: ["craftlions.ai"],
 		env: {
-			SESSION: bindings.kv({
-				id: "4c9a2c8f9e294842b79f48936ae72244",
-			}),
 			IMAGES: bindings.images({}),
 			CF_VERSION_METADATA: bindings.versionMetadata(),
 			ASSETS: bindings.assets(),

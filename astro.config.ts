@@ -11,6 +11,7 @@ export default defineConfig({
 		imageService: "cloudflare-binding",
 	}),
 	compressHTML: false,
+	session: false,
 	fonts: [
 		{
 			provider: fontProviders.fontsource(),
