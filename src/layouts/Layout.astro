@@ -16,6 +16,7 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="color-scheme" content="light dark">
 		<title>{title}</title>
 		<meta name="description" content="">
 
@@ -34,7 +35,7 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 
 		<Font cssVariable="--font-silkscreen" preload />
 	</head>
-	<body class="bg-neutral-50 dark:bg-neutral-950">
+	<body>
 		<slot />
 		<!-- Cloudflare Web Analytics -->
 		<script

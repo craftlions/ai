@@ -1,5 +1,4 @@
 import cloudflare from "@astrojs/cloudflare";
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders, svgoOptimizer } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import browserslist from "browserslist";
@@ -60,6 +59,5 @@ export default defineConfig({
 			lightningcss: { targets },
 		},
 		build: { cssTarget },
-		plugins: [tailwindcss()],
 	},
 });

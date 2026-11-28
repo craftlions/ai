@@ -7,18 +7,11 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Splash">
-	<div
-		class="relative flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-950"
-	>
-		<div
-			class="absolute top-4 z-10 rounded-lg border border-neutral-200/50 bg-neutral-900/10 px-4 py-2 backdrop-blur-sm dark:border-neutral-700/50 dark:bg-white/10"
-		>
-			<p
-				class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"
-			>
+	<div class="splash">
+		<div class="sound-hint">
+			<p>
 				<svg
 					aria-hidden="true"
-					class="h-3.5 w-3.5"
 					fill="none"
 					stroke="currentColor"
 					stroke-width="2"
@@ -33,28 +26,107 @@ import Layout from "../layouts/Layout.astro";
 				Sound enabled
 			</p>
 		</div>
-		<div class="z-10 flex flex-col items-center gap-3">
-			<Logo
-				transition:name="logo"
-				class="h-72 w-72 text-current dark:text-white"
-			/>
-			<a
-				id="enter-group"
-				href="/bench"
-				class="group flex cursor-pointer flex-col items-center gap-1 transition-transform duration-75 select-none hover:scale-90 active:scale-75"
-			>
-				<Pointer
-					class="h-8 w-8 text-neutral-600 transition-colors group-hover:text-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-200"
-				/>
-				<span
-					class="font-silkscreen text-xs tracking-wider text-neutral-600 transition-colors group-hover:text-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-200"
-				>
-					ENTER
-				</span>
+		<div class="hero">
+			<Logo transition:name="logo" class="logo" />
+			<a id="enter-group" href="/bench" class="enter">
+				<Pointer class="pointer" />
+				<span class="enter-label">ENTER</span>
 			</a>
 		</div>
 	</div>
 </Layout>
+
+<style>
+	.splash {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-block-size: 100dvh;
+	}
+
+	.sound-hint {
+		position: absolute;
+		inset-block-start: 1rem;
+		z-index: 10;
+		padding: 0.5rem 1rem;
+		border: 1px solid
+			light-dark(
+				color-mix(in oklab, var(--color-neutral-200) 50%, transparent),
+				color-mix(in oklab, var(--color-neutral-700) 50%, transparent)
+			);
+		border-radius: 0.5rem;
+		background-color: light-dark(
+			color-mix(in oklab, var(--color-neutral-900) 10%, transparent),
+			color-mix(in oklab, white 10%, transparent)
+		);
+		backdrop-filter: blur(8px);
+
+		& p {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			font-size: var(--text-xs);
+			line-height: var(--leading-xs);
+			color: var(--color-fg-subtle);
+		}
+
+		& svg {
+			inline-size: 0.875rem;
+			block-size: 0.875rem;
+		}
+	}
+
+	.hero {
+		z-index: 10;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.logo {
+		inline-size: 18rem;
+		block-size: 18rem;
+	}
+
+	/* The pointer and label inherit color, so the hover color is set once here. */
+	.enter {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		color: var(--color-fg-muted);
+		text-decoration: none;
+		user-select: none;
+		transition:
+			scale 75ms var(--ease),
+			color var(--duration) var(--ease);
+
+		@media (hover: hover) {
+			&:hover {
+				scale: 0.9;
+				color: var(--color-fg-hover);
+			}
+		}
+
+		&:active {
+			scale: 0.75;
+		}
+	}
+
+	.pointer {
+		inline-size: 2rem;
+		block-size: 2rem;
+	}
+
+	.enter-label {
+		font-family: var(--font-silkscreen);
+		font-size: var(--text-xs);
+		line-height: var(--leading-xs);
+		letter-spacing: 0.05em;
+	}
+</style>
 
 <script>
 	const enterGroup = document.getElementById("enter-group");
