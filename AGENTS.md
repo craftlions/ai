@@ -35,3 +35,26 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
   display font (`--font-display`) over uppercase Inter labels.
 - Wrap hover effects in `@media (hover: hover)` and decorative animation in
   `@media (prefers-reduced-motion: no-preference)`.
+
+## Derived values
+
+Design the rule, not the instance. A component declares a few parameters and
+derives every other size from them in `calc()`, with a comment that says why.
+No magic numbers. The splash's play banner in `src/pages/index.astro` is the
+worked example.
+
+- Optical padding: line boxes carry empty half-leading above the capitals and
+  below the baseline. Give text the same visible space on every side with
+  `px = py + var(--half-leading)`, and trim a line box to its capitals with a
+  negative `var(--half-leading)` margin.
+- Pills: the radius is half the height. For one line of text that is
+  `py + 0.5lh`.
+- Concentric nesting: an inner corner radius is the outer radius minus the
+  padding between them, `max(0, r - p)`. An icon at a pill's round end gets
+  `py` on its three outer sides, so it shares the end's center.
+- Round ends: over the full height a round end takes `r * (1 - pi / 4)` of
+  width on average. Add that to the padding on that side so it looks as wide
+  as a straight edge would.
+- Glyphs center on their centroid, not their bounding box, such as a play
+  triangle in a circle.
+- Size relative to the text: `lh`, `cap` and `ex` units, `em` padding.
