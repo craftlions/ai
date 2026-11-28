@@ -33,7 +33,12 @@ const doors = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/doors" }),
 	schema: z.object({
 		day: z.number().int().min(1).max(25),
-		title: z.string().min(1),
+		// A spaced em dash stays with the word before it, so a wrapped title
+		// never starts a line with the dash.
+		title: z
+			.string()
+			.min(1)
+			.transform((title) => title.replaceAll(" — ", "\u00a0— ")),
 		summary: z.string().min(1),
 		category: z.enum(DOOR_CATEGORIES),
 		readingTime: z.string().default("3 min read"),
