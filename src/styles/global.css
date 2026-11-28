@@ -275,6 +275,18 @@
 		max-inline-size: var(--measure);
 	}
 
+	/*
+	 * Line breaks: a heading balances its lines, and running text avoids a
+	 * lone word on its last line. Browsers without them keep the default.
+	 */
+	:where(h1, h2, h3, h4, h5, h6) {
+		text-wrap: balance;
+	}
+
+	:where(p, li, dd, blockquote, figcaption) {
+		text-wrap: pretty;
+	}
+
 	/* Visually hidden text kept accessible to screen readers. */
 	.sr-only {
 		position: absolute;
