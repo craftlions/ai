@@ -2,6 +2,7 @@
 import type { DoorCategory } from "../content.config";
 import { TOTAL_DOORS } from "../lib/advent";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
+import { formatUtcDayAndTime } from "../scripts/local-time";
 import LiveDot from "./LiveDot.astro";
 
 /**
@@ -72,14 +73,21 @@ const dateNumber = props.state === "all-open" ? props.openCount : props.day;
 				<h2 class="today-title" id="today-title">
 					{`Door ${props.day} opens in`}
 				</h2>
-				<p
-					class="today-clock"
-					data-countdown-target={props.unlockIso}
-					data-countdown-base={props.simulatedDateIso ?? undefined}
-					data-countdown-done="00:00:00"
-				>
-					{formatClockPlaceholder(props.daysRemaining)}
-				</p>
+				<div class="stack today-when">
+					<p
+						class="today-clock"
+						data-countdown-target={props.unlockIso}
+						data-countdown-base={props.simulatedDateIso ?? undefined}
+						data-countdown-done="00:00:00"
+					>
+						{formatClockPlaceholder(props.daysRemaining)}
+					</p>
+					<p class="today-local">
+						<time datetime={props.unlockIso} data-local-time>
+							{formatUtcDayAndTime(props.unlockIso)}
+						</time>
+					</p>
+				</div>
 			</>
 		) : (
 			<>
@@ -222,13 +230,18 @@ const dateNumber = props.state === "all-open" ? props.openCount : props.day;
 		line-height: 1;
 	}
 
-	.today-caption {
-		margin-block-end: calc(var(--half-leading) * -1);
+	/* The tile's caption and the clock's local time share one label type. */
+	.today-caption,
+	.today-local {
 		font-size: var(--step--1);
 		font-weight: 800;
 		letter-spacing: 0.03em;
 		line-height: 1.2;
 		text-transform: uppercase;
+	}
+
+	.today-caption {
+		margin-block-end: calc(var(--half-leading) * -1);
 	}
 
 	/* The title on top and the action at the bottom of the face. */
@@ -275,12 +288,27 @@ const dateNumber = props.state === "all-open" ? props.openCount : props.day;
 		}
 	}
 
+	/*
+	 * The clock over the moment it runs out, in the reader's time zone, like
+	 * a stat over its label: the clock's line box is trimmed below and the
+	 * label's above, so the stack space is the visible gap from the digits'
+	 * baseline to the label's capitals. It is a step under the gap between
+	 * the title and the clock, so the label stays with its clock.
+	 */
+	.today-when {
+		--stack-space: var(--space-xs);
+	}
+
 	.today-clock {
 		margin-block-end: calc(var(--half-leading) * -1);
 		font-family: var(--font-display);
 		font-size: var(--step-5);
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
+	}
+
+	.today-local {
+		margin-block-start: calc(var(--half-leading) * -1);
 	}
 
 	/*
@@ -323,3 +351,9 @@ const dateNumber = props.state === "all-open" ? props.openCount : props.day;
 		}
 	}
 </style>
+
+<script>
+	import { showLocalTimes } from "../scripts/local-time";
+
+	showLocalTimes();
+</script>
