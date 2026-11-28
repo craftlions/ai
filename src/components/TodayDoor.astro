@@ -487,8 +487,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 
 	/* The arrow moves with whatever presses: the whole face, or the pill. */
 	@media (hover: hover) {
-		.today-door:has(.today-link):hover .today-arrow,
-		.today-open:hover .today-arrow {
+		:is(.today-door:has(.today-link), .today-open):hover .today-arrow {
 			translate: var(--border-thick) 0;
 		}
 	}
