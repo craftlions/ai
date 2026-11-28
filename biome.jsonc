@@ -12,6 +12,9 @@
 	"formatter": {
 		"enabled": true
 	},
+	"tailwind": {
+		"stylesheet": "./src/styles/global.css"
+	},
 	"css": {
 		"parser": {
 			"tailwindDirectives": true
@@ -44,6 +47,7 @@
 		"rules": {
 			"preset": "recommended",
 			"nursery": {
+				"noTailwindLegacyUtilities": "warn",
 				"useTailwindSortedClasses": "warn"
 			}
 		}
