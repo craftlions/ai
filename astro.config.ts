@@ -10,7 +10,6 @@ export default defineConfig({
 	adapter: cloudflare({
 		imageService: "cloudflare-binding",
 	}),
-	compressHTML: false,
 	session: false,
 	// Astro sets NODE_ENV before loading the config: development for astro dev,
 	// production for build and preview. Dev keeps the default logger.
@@ -48,10 +47,6 @@ export default defineConfig({
 					]),
 				),
 			},
-		},
-		build: {
-			minify: false,
-			cssMinify: false,
 		},
 		plugins: [tailwindcss()],
 	},
