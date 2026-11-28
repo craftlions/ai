@@ -165,16 +165,16 @@ const Content = rendered?.Content;
 					lesson, free to read with no sign-up.
 				</p>
 
-				<div class="cluster sealed-actions">
-					{props.todayLink && (
-						<PillLink href={`/day/${props.todayLink.day}`} tone="today">
-							{`Read Day ${props.todayLink.day}, today's lesson`}
-						</PillLink>
-					)}
-					<PillLink href="/">
-						<Arrow back /> All doors
+				{/* The way back to all doors is in the header. */}
+				{props.todayLink && (
+					<PillLink
+						href={`/day/${props.todayLink.day}`}
+						tone="today"
+						class="sealed-action"
+					>
+						{`Read Day ${props.todayLink.day}, today's lesson`}
 					</PillLink>
-				</div>
+				)}
 			</main>
 		</div>
 	</Layout>
@@ -685,9 +685,9 @@ const Content = rendered?.Content;
 		color: var(--color-cream);
 	}
 
-	.sealed-actions {
-		--cluster-space: var(--space-s);
-		--cluster-align: center;
+	/* The one action keeps its own width and a step more space above it. */
+	.sealed-action {
+		align-self: start;
 		margin-block-start: var(--space-xs);
 	}
 </style>
