@@ -1,0 +1,25 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
+
+local biome = (Builtins.biome) {
+  glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.mjs", "**/*.ts")
+}
+
+hooks {
+  ["pre-commit"] {
+    steps {
+      ["biome"] = biome
+    }
+  }
+  ["check"] {
+    steps {
+      ["biome"] = biome
+    }
+  }
+  ["fix"] {
+    fix = true
+    steps {
+      ["biome"] = biome
+    }
+  }
+}

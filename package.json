@@ -5,7 +5,6 @@
 	"scripts": {
 		"astro": "astro",
 		"biome": "biome",
-		"prepare": "lefthook install",
 		"dev": "astro dev",
 		"types": "wrangler types --include-runtime --include-env",
 		"check": "wrangler types --include-runtime --include-env && astro check",
@@ -24,7 +23,6 @@
 		"astro-expressive-code": "0.41.6",
 		"browserslist": "4.28.1",
 		"d3": "7.9.0",
-		"lefthook": "2.0.15",
 		"lightningcss": "1.31.1",
 		"tailwindcss": "4.1.18",
 		"wrangler": "4.60.0"

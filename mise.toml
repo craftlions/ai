@@ -1,9 +1,13 @@
 [tools]
 node = "latest"
 aube = "latest"
+hk = "latest"
+
+[env]
+_.path = ["node_modules/.bin"]
 
 [hooks]
-postinstall = "aube install"
+postinstall = ["aube install", "hk install --mise"]
 
 [settings]
 experimental = true
