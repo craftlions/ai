@@ -25,6 +25,7 @@ logs/
 mise.local.toml
 .mise.local.toml
 .claude/settings.local.json
+.impeccable/config.local.json
 
 # editors: share only the workspace settings, recommendations and launch config
 .vscode/*
