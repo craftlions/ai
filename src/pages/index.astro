@@ -158,15 +158,13 @@ const nextUnlockDaysRemaining = nextUnlockDay
 							) : null}
 						</div>
 
-						<div class="container">
-							<ol class="grid doors-grid">
-								{doors.map((door) => (
-									<li class="door-slot">
-										<DoorCard {...door} />
-									</li>
-								))}
-							</ol>
-						</div>
+						<ol class="grid doors-grid">
+							{doors.map((door) => (
+								<li class="door-slot">
+									<DoorCard {...door} />
+								</li>
+							))}
+						</ol>
 					</section>
 				</main>
 
@@ -273,6 +271,12 @@ const nextUnlockDaysRemaining = nextUnlockDay
 		--box-padding: var(--space-m);
 		--box-border-width: var(--border-medium);
 		--stack-space: var(--space-m);
+		/* The widest the door grid inside gets: the page less padding and border. */
+		--board-inner: calc(
+			var(--page-max) -
+			2 *
+			(var(--box-padding) + var(--box-border-width))
+		);
 
 		border-color: color-mix(in oklch, var(--color-silver) 22%, transparent);
 		border-radius: var(--space-s);
@@ -323,20 +327,34 @@ const nextUnlockDaysRemaining = nextUnlockDay
 	}
 
 	/*
-	 * 25-door printed grid: at 72rem wide, --grid-min of 11.25rem forms a
-	 * clean 5×5 calendar sheet and collapses intrinsically without breakpoints.
+	 * The 25 doors fill a 5 × 5 sheet at full width. --grid-min puts
+	 * --board-inner halfway between fitting five and six columns,
+	 * (width + gap) / (min + gap) = 5.5, so rounding can never tip the
+	 * count. Narrower, the grid drops to 4, 3, 2 and 1 columns on its own.
 	 */
 	.doors-grid {
-		--grid-min: 11.25rem;
 		--grid-space: var(--space-s);
+		--grid-min: calc(
+			(var(--board-inner) + var(--grid-space)) /
+			5.5 -
+			var(--grid-space)
+		);
 
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
+	/*
+	 * A door is a 4:5 panel at the five-column width and keeps that height
+	 * when the grid has fewer columns. The slot is a flex row, so the door
+	 * stretches to fill it.
+	 */
 	.door-slot {
+		--door-inline-size: calc((var(--board-inner) - 4 * var(--grid-space)) / 5);
+
 		display: flex;
+		min-block-size: calc(var(--door-inline-size) * 5 / 4);
 		max-inline-size: none;
 	}
 
