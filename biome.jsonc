@@ -7,7 +7,18 @@
 		"defaultBranch": "main"
 	},
 	"files": {
-		"includes": ["**", "!aube-lock.yaml", "!src/content/doors"]
+		// Installed agent skills, their agents and lock file come from upstream
+		// as they are; formatting them would break the lock file's hashes.
+		"includes": [
+			"**",
+			"!aube-lock.yaml",
+			"!src/content/doors",
+			"!.agents",
+			"!.claude/agents",
+			"!.claude/skills",
+			"!.impeccable",
+			"!skills-lock.json"
+		]
 	},
 	"formatter": {
 		"enabled": true
