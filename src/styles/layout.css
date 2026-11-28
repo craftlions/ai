@@ -116,6 +116,27 @@
 	gap: var(--icon-space);
 }
 
+/*
+ * Switcher: children side by side while the container is at least
+ * --switcher-threshold wide, and all stacked below it. Each child's basis
+ * is far below zero above the threshold and far above the container's width
+ * below it, so the switch needs no query. A child with its own flex value
+ * opts out and keeps its width.
+ */
+.switcher {
+	--switcher-threshold: var(--measure);
+	--switcher-space: var(--space-m);
+
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--switcher-space);
+
+	& > * {
+		flex-grow: 1;
+		flex-basis: calc((var(--switcher-threshold) - 100%) * 999);
+	}
+}
+
 /* Container: a query container for @container rules on its descendants. */
 .container {
 	container-type: inline-size;
