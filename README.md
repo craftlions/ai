@@ -32,9 +32,9 @@ To learn more about the folder structure of an Astro project, refer to [our guid
 
 All commands are run from the root of the project, from a terminal:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `aube install`             | Installs dependencies                            |
+| Command                | Action                                           |
+| :--------------------- | :----------------------------------------------- |
+| `aube install`         | Installs dependencies                            |
 | `aube dev`             | Starts local dev server at `localhost:4321`      |
 | `aube build`           | Build your production site to `./dist/`          |
 | `aube preview`         | Preview your build locally, before deploying     |
