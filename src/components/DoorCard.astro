@@ -44,18 +44,19 @@ const props = Astro.props;
 		</span>
 
 		{/*
-			The live clock for the next door is on the page once, above. Day words
-			like "tomorrow" are counted in UTC and are wrong for much of the
-			Americas and Asia-Pacific, so the last day names the hour instead. Days
-			are spelled out because a capital "3D" reads as three-dimensional.
+			A sealed door's number is its date, so only the next door says when.
+			The live clock for it is on the page once, above. Day words like
+			"tomorrow" are counted in UTC and are wrong for much of the Americas
+			and Asia-Pacific, so the last day names the hour instead. Days are
+			spelled out because a capital "3D" reads as three-dimensional.
 		*/}
-		<span class="door-foot">
-			<span class="door-countdown">
+		{props.isUpNext && (
+			<span class="door-foot">
 				{props.daysRemaining === 1
 					? "00:00 UTC"
 					: `in ${props.daysRemaining} days`}
 			</span>
-		</span>
+		)}
 	</a>
 ) : (
 	<a
@@ -98,8 +99,8 @@ const props = Astro.props;
 	 *          number sits level across a grid row
 	 *   number: the door number in the display face
 	 *   title: an open door's lesson title, as many lines as it needs
-	 *   foot: a sealed door's opening, pushed to the bottom edge by an auto
-	 *         margin
+	 *   foot: the next sealed door's opening, pushed to the bottom edge by
+	 *         an auto margin
 	 *
 	 * The whole door is the link, and its raised face says it presses, so
 	 * no door carries a Read label. A read door shows it by its color.
@@ -376,15 +377,6 @@ const props = Astro.props;
 		font-weight: 800;
 		letter-spacing: var(--label-tracking);
 		text-transform: uppercase;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.door-countdown {
-		color: var(--color-silver);
-	}
-
-	.door-up-next .door-countdown {
-		color: var(--color-ink);
 	}
 
 	/*
