@@ -55,7 +55,12 @@ const metaDescription =
 		<Font cssVariable="--font-rubik" preload />
 	</head>
 	<body data-dev-bar={import.meta.env.DEV ? "" : undefined}>
-		<div class="snowfield" aria-hidden="true"></div>
+		<div class="snowfield" aria-hidden="true">
+			<div class="snow"></div>
+			<div class="snow"></div>
+			<div class="snow"></div>
+			<div class="snow"></div>
+		</div>
 		<slot />
 		{effective && <DevBar effective={effective} />}
 		<!-- Cloudflare Web Analytics -->
@@ -78,47 +83,68 @@ const metaDescription =
 	 * its tile, which scatters them. A flake is a dot one or one and a half
 	 * --flake wide with a soft edge one --flake more, sized like the site's
 	 * fine pixel borders.
+	 *
+	 * Each layer is its own element, so it falls by moving instead of by
+	 * shifting its background. The compositor slides the painted layer, and
+	 * the page never repaints for the snow. A layer reaches one tile above
+	 * the viewport, so it still covers the viewport once it has fallen a
+	 * tile.
+	 *
+	 * Per layer: --tiles, its tile in units; --at, the flake's spot in the
+	 * tile; --tint, its color; --core, its solid width in --flake.
 	 */
 	.snowfield {
 		--snow-unit: var(--space-xl);
 		--flake: var(--border-thin);
-		--tile-a: calc(var(--snow-unit) * 6);
-		--tile-b: calc(var(--snow-unit) * 8);
-		--tile-c: calc(var(--snow-unit) * 5);
-		--tile-d: calc(var(--snow-unit) * 7);
 
 		position: fixed;
 		inset: 0;
 		z-index: -2;
 		pointer-events: none;
-		background-image:
+		/* Clips the layers' overhang and keeps the field out of page layout. */
+		contain: strict;
+	}
+
+	.snow {
+		--tile: calc(var(--snow-unit) * var(--tiles));
+
+		position: absolute;
+		inset: calc(var(--tile) * -1) 0 0;
+		background:
 			radial-gradient(
-				circle at 15% 22%,
-				color-mix(in oklch, var(--color-lavender) 18%, transparent) var(--flake),
-				transparent calc(var(--flake) * 2)
-			),
-			radial-gradient(
-				circle at 72% 14%,
-				color-mix(in oklch, var(--color-cream) 16%, transparent)
-					calc(var(--flake) * 1.5),
-				transparent calc(var(--flake) * 2.5)
-			),
-			radial-gradient(
-				circle at 44% 68%,
-				color-mix(in oklch, var(--color-ink) 14%, transparent) var(--flake),
-				transparent calc(var(--flake) * 2)
-			),
-			radial-gradient(
-				circle at 86% 78%,
-				color-mix(in oklch, var(--color-mint) 14%, transparent)
-					calc(var(--flake) * 1.5),
-				transparent calc(var(--flake) * 2.5)
-			);
-		background-size:
-			var(--tile-a) var(--tile-a),
-			var(--tile-b) var(--tile-b),
-			var(--tile-c) var(--tile-c),
-			var(--tile-d) var(--tile-d);
+				circle at var(--at),
+				var(--tint) calc(var(--flake) * var(--core)),
+				transparent calc(var(--flake) * (var(--core) + 1))
+			)
+			0 0 / var(--tile) var(--tile);
+	}
+
+	.snow:nth-child(1) {
+		--tiles: 6;
+		--at: 15% 22%;
+		--tint: color-mix(in oklch, var(--color-lavender) 18%, transparent);
+		--core: 1;
+	}
+
+	.snow:nth-child(2) {
+		--tiles: 8;
+		--at: 72% 14%;
+		--tint: color-mix(in oklch, var(--color-cream) 16%, transparent);
+		--core: 1.5;
+	}
+
+	.snow:nth-child(3) {
+		--tiles: 5;
+		--at: 44% 68%;
+		--tint: color-mix(in oklch, var(--color-ink) 14%, transparent);
+		--core: 1;
+	}
+
+	.snow:nth-child(4) {
+		--tiles: 7;
+		--at: 86% 78%;
+		--tint: color-mix(in oklch, var(--color-mint) 14%, transparent);
+		--core: 1.5;
 	}
 
 	/*
@@ -135,7 +161,7 @@ const metaDescription =
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.snowfield {
+		.snow {
 			animation: snowfall 48s linear infinite;
 		}
 	}
@@ -143,11 +169,7 @@ const metaDescription =
 	/* Each layer falls by exactly one tile, so the loop is seamless. */
 	@keyframes snowfall {
 		to {
-			background-position:
-				0 var(--tile-a),
-				0 var(--tile-b),
-				0 var(--tile-c),
-				0 var(--tile-d);
+			translate: 0 var(--tile);
 		}
 	}
 </style>
