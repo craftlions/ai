@@ -105,10 +105,48 @@
 			-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
 			"Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
 			"Segoe UI Symbol", "Noto Color Emoji";
-		--text-xs: 0.75rem;
-		--leading-xs: calc(1 / 0.75);
-		--text-sm: 0.875rem;
-		--leading-sm: calc(1.25 / 0.875);
+
+		/*
+		 * Fluid type and space scales from Utopia. Each value grows linearly
+		 * with the viewport between 320px and 1240px and holds still outside
+		 * that range. The rem parts keep the user's font size setting in play.
+		 * Regenerate the block from the links instead of editing values by hand.
+		 *
+		 * Type: 16px at a 1.2 ratio up to 20px at a 1.25 ratio.
+		 * @link https://utopia.fyi/type/calculator?c=320,16,1.2,1240,20,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
+		 */
+		--step--2: clamp(0.6944rem, 0.6577rem + 0.1836vi, 0.8rem);
+		--step--1: clamp(0.8333rem, 0.7754rem + 0.2899vi, 1rem);
+		--step-0: clamp(1rem, 0.913rem + 0.4348vi, 1.25rem);
+		--step-1: clamp(1.2rem, 1.0739rem + 0.6304vi, 1.5625rem);
+		--step-2: clamp(1.44rem, 1.2615rem + 0.8924vi, 1.9531rem);
+		--step-3: clamp(1.728rem, 1.4799rem + 1.2407vi, 2.4414rem);
+		--step-4: clamp(2.0736rem, 1.7334rem + 1.7011vi, 3.0518rem);
+		--step-5: clamp(2.4883rem, 2.027rem + 2.3067vi, 3.8147rem);
+
+		/*
+		 * Space: multiples of 16px up to multiples of 20px. One-up pairs such
+		 * as --space-s-m and the custom --space-s-l pair change faster.
+		 * @link https://utopia.fyi/space/calculator?c=320,16,1.2,1240,20,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
+		 */
+		--space-3xs: clamp(0.25rem, 0.2283rem + 0.1087vi, 0.3125rem);
+		--space-2xs: clamp(0.5rem, 0.4565rem + 0.2174vi, 0.625rem);
+		--space-xs: clamp(0.75rem, 0.6848rem + 0.3261vi, 0.9375rem);
+		--space-s: clamp(1rem, 0.913rem + 0.4348vi, 1.25rem);
+		--space-m: clamp(1.5rem, 1.3696rem + 0.6522vi, 1.875rem);
+		--space-l: clamp(2rem, 1.8261rem + 0.8696vi, 2.5rem);
+		--space-xl: clamp(3rem, 2.7391rem + 1.3043vi, 3.75rem);
+		--space-2xl: clamp(4rem, 3.6522rem + 1.7391vi, 5rem);
+		--space-3xl: clamp(6rem, 5.4783rem + 2.6087vi, 7.5rem);
+		--space-3xs-2xs: clamp(0.25rem, 0.1196rem + 0.6522vi, 0.625rem);
+		--space-2xs-xs: clamp(0.5rem, 0.3478rem + 0.7609vi, 0.9375rem);
+		--space-xs-s: clamp(0.75rem, 0.5761rem + 0.8696vi, 1.25rem);
+		--space-s-m: clamp(1rem, 0.6957rem + 1.5217vi, 1.875rem);
+		--space-m-l: clamp(1.5rem, 1.1522rem + 1.7391vi, 2.5rem);
+		--space-l-xl: clamp(2rem, 1.3913rem + 3.0435vi, 3.75rem);
+		--space-xl-2xl: clamp(3rem, 2.3043rem + 3.4783vi, 5rem);
+		--space-2xl-3xl: clamp(4rem, 2.7826rem + 6.087vi, 7.5rem);
+		--space-s-l: clamp(1rem, 0.4783rem + 2.6087vi, 2.5rem);
 
 		/* Motion */
 		--ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -128,6 +166,7 @@
 	body {
 		background-color: var(--color-bg);
 		color: var(--color-fg);
+		font-size: var(--step-0);
 	}
 }
 
