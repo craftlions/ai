@@ -265,8 +265,9 @@ const Content = rendered?.Content;
 		--cover-space: var(--space-s-l);
 	}
 
+	/* The lesson column is one measure wide, so the prose fills it exactly. */
 	.shell {
-		--center-max: 46rem;
+		--center-max: var(--measure);
 		inline-size: 100%;
 	}
 
