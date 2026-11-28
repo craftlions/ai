@@ -131,7 +131,7 @@ const Content = rendered?.Content;
 				<SiteHeader showBackLink />
 			</div>
 
-			<main class="center stack centered sealed-view">
+			<main class="center stack centered sealed-view" data-countdown-group>
 				<div class="frame sealed-tile" aria-hidden="true">
 					<span>{props.day}</span>
 				</div>
@@ -141,11 +141,22 @@ const Content = rendered?.Content;
 					the moment in the reader's time zone. "Tomorrow" counted in UTC
 					is wrong for much of the Americas and Asia-Pacific.
 				*/}
-				<h1 class="sealed-heading">{`Door ${props.day} opens in`}</h1>
+				{/*
+					At zero the page says the door is opening and offers to open it:
+					this page was built before the door opened, and opening the
+					door again loads the build that has the lesson.
+				*/}
+				<h1 class="sealed-heading" aria-live="polite">
+					<span data-countdown-pending>{`Door ${props.day} opens in`}</span>
+					<span data-countdown-finished hidden>
+						{`Door ${props.day} is opening`}
+					</span>
+				</h1>
 
 				<div class="stack sealed-when">
 					<p
 						class="sealed-clock"
+						data-countdown-pending
 						data-countdown-target={props.unlockIso}
 						data-countdown-base={props.simulatedDateIso ?? undefined}
 						data-countdown-done="00:00:00"
@@ -166,12 +177,22 @@ const Content = rendered?.Content;
 					lesson, free to read with no sign-up.
 				</p>
 
-				{/* The way back to all doors is in the header. */}
+				<p class="sealed-action" data-countdown-finished hidden>
+					<PillLink href={getDoorPath(props.day)} tone="today">
+						{`Open door ${props.day}`} <Arrow />
+					</PillLink>
+				</p>
+
+				{/*
+					The way back to all doors is in the header. Once this door is
+					opening, the door that was today at build time no longer is.
+				*/}
 				{props.todayLink && (
 					<PillLink
 						href={getDoorPath(props.todayLink.day)}
 						tone="today"
 						class="sealed-action"
+						data-countdown-pending
 					>
 						{`Read Day ${props.todayLink.day}, today's lesson`}
 					</PillLink>

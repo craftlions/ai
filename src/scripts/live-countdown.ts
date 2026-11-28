@@ -57,12 +57,41 @@ export function effectiveNowMs(simulatedDateIso: string | null): number {
 }
 
 /**
+ * Shows a countdown group's finished parts in place of its pending ones,
+ * or the other way round. The server renders the pending parts, so the
+ * page reads as a countdown until a clock here says otherwise.
+ */
+function setFinished(group: HTMLElement, finished: boolean): void {
+	if (group.hasAttribute("data-finished") === finished) return;
+	group.toggleAttribute("data-finished", finished);
+	for (const part of group.querySelectorAll<HTMLElement>(
+		"[data-countdown-pending]",
+	)) {
+		part.hidden = finished;
+	}
+	for (const part of group.querySelectorAll<HTMLElement>(
+		"[data-countdown-finished]",
+	)) {
+		part.hidden = !finished;
+	}
+}
+
+/**
  * Activates all `[data-countdown-target]` elements on the page.
  * Each element carries:
  * - `data-countdown-target`: ISO UTC timestamp (e.g. `2026-12-13T00:00:00Z`)
  * - `data-countdown-base` (optional): simulated `YYYY-MM-DD` date when not using system date
  * - `data-countdown-prefix` (optional): text prepended before the clock (e.g. `in `)
  * - `data-countdown-done` (optional): fallback text when timer hits 00:00:00
+ *
+ * A clock inside a `[data-countdown-group]` also finishes its group: at
+ * zero, the group's `[data-countdown-pending]` parts hide and its
+ * `[data-countdown-finished]` parts, rendered `hidden`, show. That is how a
+ * page says a door is opening instead of holding a clock at zero, which
+ * also covers a page loaded after its moment from a stale build or cache.
+ *
+ * The clocks stop when the page is hidden for good or put in the
+ * back/forward cache, and start again if it is shown from there.
  */
 export function startLiveCountdowns(): void {
 	const nodes = Array.from(
@@ -81,19 +110,32 @@ export function startLiveCountdowns(): void {
 			const remaining = targetMs - effectiveNowMs(simulatedDate);
 			const prefix = node.getAttribute("data-countdown-prefix") ?? "";
 			const done = node.getAttribute("data-countdown-done") ?? "00:00:00";
+			const finished = remaining <= 0;
 
-			node.textContent =
-				remaining <= 0 ? done : `${prefix}${formatClockRemaining(remaining)}`;
+			node.textContent = finished
+				? done
+				: `${prefix}${formatClockRemaining(remaining)}`;
+
+			const group = node.closest<HTMLElement>("[data-countdown-group]");
+			if (group) setFinished(group, finished);
 		}
 	}
 
-	update();
-	const interval = setInterval(update, 1_000);
-	document.addEventListener(
-		"pagehide",
-		() => {
-			clearInterval(interval);
-		},
-		{ once: true },
-	);
+	let interval: ReturnType<typeof setInterval> | undefined;
+
+	function start() {
+		update();
+		clearInterval(interval);
+		interval = setInterval(update, 1_000);
+	}
+
+	start();
+	window.addEventListener("pagehide", () => clearInterval(interval));
+	window.addEventListener("pageshow", (event) => {
+		if (event.persisted) start();
+	});
+	// A background tab's timers slow down, so catch up the moment it shows.
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "visible") update();
+	});
 }

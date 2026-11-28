@@ -23,6 +23,15 @@
 		display: block;
 	}
 
+	/*
+	 * Hidden means hidden, even on an element a layout primitive displays
+	 * as flex or grid. An important declaration in this first layer still
+	 * wins over every normal one after it.
+	 */
+	[hidden]:not([hidden="until-found"]) {
+		display: none !important;
+	}
+
 	:where(img, video) {
 		max-inline-size: 100%;
 		block-size: auto;

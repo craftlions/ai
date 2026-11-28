@@ -58,6 +58,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	class="box switcher today-door"
 	data-state={isFinale ? "finale" : props.state}
 	data-door={props.state === "today" ? props.day : undefined}
+	data-countdown-group={props.state === "countdown" ? "" : undefined}
 	aria-labelledby="today-title"
 >
 	<div class="stack today-tile">
@@ -81,10 +82,18 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	<div class="stack today-main">
 		{props.state === "countdown" ? (
 			<>
-				<h2 class="today-title" id="today-title">
-					{`Door ${props.day} opens in`}
+				{/*
+					At zero the clock gives way to the door, as on the calendar's
+					stat above. This page was built before door 1 opened, so the
+					link is the way to the build that has it.
+				*/}
+				<h2 class="today-title" id="today-title" aria-live="polite">
+					<span data-countdown-pending>{`Door ${props.day} opens in`}</span>
+					<span data-countdown-finished hidden>
+						{`Door ${props.day} is opening`}
+					</span>
 				</h2>
-				<div class="stack today-when">
+				<div class="stack today-when" data-countdown-pending>
 					<p
 						class="today-clock"
 						data-countdown-target={props.unlockIso}
@@ -101,6 +110,11 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 				</div>
 				<p class="today-note">
 					{`Behind each door is a short lesson on ${topics}.`}
+				</p>
+				<p data-countdown-finished hidden>
+					<a class="today-open" href={getDoorPath(props.day)}>
+						{`Open door ${props.day}`} <Arrow class="today-arrow" />
+					</a>
 				</p>
 			</>
 		) : (
@@ -280,9 +294,10 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 * pill's label, not with its bottom edge. The pill's capitals stand
 	 * --cta-py and the pill's own half-leading (line height 1) above that
 	 * edge. Both are set at --step--1, so the caption's baseline rises by
-	 * that much, and its own trim no longer applies.
+	 * that much, and its own trim no longer applies. Before December 1 the
+	 * face ends in that pill only once door 1's clock has finished it.
 	 */
-	.today-door:has(.today-cta) .today-caption {
+	.today-door:is(:has(.today-cta), [data-finished]) .today-caption {
 		margin-block-end: calc(
 			var(--cta-py) +
 			(1em - 1cap) /
@@ -425,8 +440,12 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 * - the inline padding adds the half-leading and --curve, the average
 	 *   width a round end takes over the height, r(1 - π/4).
 	 * The arrow follows a word space, like a glyph.
+	 *
+	 * Before December 1 the face is no link, and once door 1's clock runs
+	 * out the same pill is a real one, .today-open, with its own focus ring.
 	 */
-	.today-cta {
+	.today-cta,
+	.today-open {
 		--py: var(--cta-py);
 		--pill: calc(var(--py) + 0.5lh);
 		--curve: calc(var(--pill) * (1 - pi / 4));
@@ -447,6 +466,15 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		}
 	}
 
+	.today-open {
+		text-decoration: none;
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+	}
+
 	.today-door:not([data-read]) .today-cta-again,
 	.today-door[data-read] .today-cta-first {
 		display: none;
@@ -456,8 +484,10 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		transition: translate var(--duration) var(--ease);
 	}
 
+	/* The arrow moves with whatever presses: the whole face, or the pill. */
 	@media (hover: hover) {
-		.today-door:hover .today-arrow {
+		.today-door:has(.today-link):hover .today-arrow,
+		.today-open:hover .today-arrow {
 			translate: var(--border-thick) 0;
 		}
 	}

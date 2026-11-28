@@ -4,6 +4,7 @@ export const prerender = true;
 import type { DoorCardProps } from "../components/DoorCard.astro";
 import type { TodayDoorProps } from "../components/TodayDoor.astro";
 import { getCollection } from "astro:content";
+import Arrow from "../components/Arrow.astro";
 import DoorCard from "../components/DoorCard.astro";
 import PillLink from "../components/PillLink.astro";
 import ReadDoors from "../components/ReadDoors.astro";
@@ -15,6 +16,7 @@ import {
 	ADVENT_YEAR,
 	daysUntilDoor,
 	getCategoryAccent,
+	getDoorPath,
 	getDoorStatus,
 	getDoorUnlockIso,
 	getEffectiveAdventDate,
@@ -182,10 +184,22 @@ const showNextDoor =
 								own time, with the clock under it. Without JavaScript the
 								moment stays in UTC and the clock shows its whole days.
 							*/}
+							{/*
+								At zero the clock gives way to the door: "Door 13 is opening"
+								and a link to it. The page itself was built before the door
+								opened, so the link is the way to the build that has it.
+							*/}
 							{showNextDoor && (
-								<dl class="stack next-door">
-									<dt class="next-door-label">{`Door ${nextUnlockDay} opens`}</dt>
-									<dd class="next-door-when">
+								<dl class="stack next-door" data-countdown-group>
+									<dt class="next-door-label" aria-live="polite">
+										<span
+											data-countdown-pending
+										>{`Door ${nextUnlockDay} opens`}</span>
+										<span data-countdown-finished hidden>
+											{`Door ${nextUnlockDay} is opening`}
+										</span>
+									</dt>
+									<dd class="next-door-when" data-countdown-pending>
 										<time
 											datetime={nextUnlockIso}
 											data-local-time="relative"
@@ -196,12 +210,18 @@ const showNextDoor =
 									</dd>
 									<dd
 										class="next-door-clock"
+										data-countdown-pending
 										data-countdown-target={nextUnlockIso}
 										data-countdown-base={simulatedDateIso ?? undefined}
 										data-countdown-prefix="in "
 										data-countdown-done="in 00:00:00"
 									>
 										{`in ${formatClockPlaceholder(nextUnlockDaysRemaining)}`}
+									</dd>
+									<dd class="next-door-open" data-countdown-finished hidden>
+										<PillLink href={getDoorPath(nextUnlockDay)} tone="today">
+											{`Open door ${nextUnlockDay}`} <Arrow />
+										</PillLink>
 									</dd>
 								</dl>
 							)}
@@ -342,6 +362,15 @@ const showNextDoor =
 		font-size: var(--step-2);
 		line-height: var(--leading-display);
 		color: var(--color-cream);
+	}
+
+	/*
+	 * The link to the door that is opening takes the moment's place. A
+	 * pill is a raised face, not a line of text, so it stands a step
+	 * further from the label than the moment's text does.
+	 */
+	.next-door-open {
+		margin-block-start: var(--space-xs);
 	}
 
 	/*
