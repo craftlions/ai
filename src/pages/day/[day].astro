@@ -303,10 +303,9 @@ const Content = rendered?.Content;
 		--cluster-align: center;
 	}
 
+	/* Optical padding around one line of text; the radius is the padding. */
 	.day-tile {
 		--py: 0.35em;
-		display: inline-flex;
-		align-items: center;
 		padding: var(--py) calc(var(--py) + var(--half-leading));
 		border-radius: var(--py);
 		background-color: var(--accent);
