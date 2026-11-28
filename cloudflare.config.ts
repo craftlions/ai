@@ -16,6 +16,9 @@ export default defineConfig({
 			cpuMs: 60000, // default is 30000 (30 seconds)
 		},
 		observability: {
+			issues: {
+				enabled: true,
+			},
 			logs: {
 				enabled: true,
 				invocationLogs: true,
