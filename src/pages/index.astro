@@ -238,7 +238,7 @@ const showNextDoor =
 							December {ADVENT_YEAR}
 						</h2>
 
-						<ol class="grid doors-grid">
+						<ol class="cluster doors-grid">
 							{doors.map((door) => (
 								<li class="door-slot">
 									<DoorCard {...door} />
@@ -439,20 +439,27 @@ const showNextDoor =
 	}
 
 	/*
-	 * The 25 doors fill a 5 × 5 sheet at full width. --grid-min puts
-	 * --board-inner halfway between fitting five and six columns,
+	 * The 25 doors fill a 5 × 5 sheet at full width. --door-min puts
+	 * --board-inner halfway between fitting five and six doors a row,
 	 * (width + gap) / (min + gap) = 5.5, so rounding can never tip the
-	 * count. Narrower, the grid drops to 4, 3 and 2 columns on its own.
-	 * It stops at two, half the sheet less the gap: one door a row would
+	 * count. Narrower, the rows drop to 4, 3 and 2 doors on their own.
+	 * They stop at two, half the sheet less the gap: one door a row would
 	 * turn a phone's calendar into a list 25 panels long.
+	 *
+	 * It is a Cluster, not a Grid: every door grows from --door-min to
+	 * share its row, which in a full row is the same as equal columns.
+	 * In 4, 3 or 2 a row, 25 leaves door 25 alone in the last row, and
+	 * there it grows to the sheet's full width, so the calendar ends on
+	 * the finale instead of on a gap. In 5 a row it ends on a full row.
 	 */
 	.doors-grid {
-		--grid-space: var(--space-s);
-		--grid-min: min(
-			(var(--board-inner) + var(--grid-space)) /
+		--cluster-space: var(--space-s);
+		--cluster-align: stretch;
+		--door-min: min(
+			(var(--board-inner) + var(--cluster-space)) /
 			5.5 -
-			var(--grid-space),
-			(100% - var(--grid-space)) /
+			var(--cluster-space),
+			(100% - var(--cluster-space)) /
 			2
 		);
 
@@ -472,8 +479,12 @@ const showNextDoor =
 	 * the slot's width as 100cqi because the slot is its query container.
 	 */
 	.door-slot {
-		--door-inline-size: calc((var(--board-inner) - 4 * var(--grid-space)) / 5);
+		--door-inline-size: calc(
+			(var(--board-inner) - 4 * var(--cluster-space)) /
+			5
+		);
 
+		flex: 1 1 var(--door-min);
 		container-type: inline-size;
 		display: flex;
 		max-inline-size: none;
