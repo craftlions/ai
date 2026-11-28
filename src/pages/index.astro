@@ -279,7 +279,12 @@ const nextUnlockDaysRemaining = nextUnlockDay
 		);
 
 		border-color: color-mix(in oklch, var(--color-silver) 22%, transparent);
-		border-radius: var(--space-s);
+		/* Concentric with the doors in its bottom corners. */
+		border-radius: calc(
+			var(--door-radius) +
+			var(--box-padding) +
+			var(--box-border-width)
+		);
 		background-color: color-mix(
 			in oklch,
 			var(--color-ink) 2%,

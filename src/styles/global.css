@@ -169,6 +169,19 @@
 			(var(--chip-py) + var(--border-thin))
 		);
 
+		/*
+		 * Doors. A chip sits in a door's corner, so the door's radius is the
+		 * chip's plus the door's padding and border between them: the two
+		 * corners share a center. A box around doors adds its own the same way.
+		 */
+		--door-padding: var(--space-s);
+		--door-border: var(--border-medium);
+		--door-radius: calc(
+			var(--chip-py) +
+			var(--door-padding) +
+			var(--door-border)
+		);
+
 		/* Corner radii. The pill radius rounds any box into a capsule. */
 		--radius-s: 0.375em;
 		--radius-pill: 100vmax;

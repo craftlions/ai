@@ -112,15 +112,16 @@ const props = Astro.props;
 	 *
 	 * Derived parameters:
 	 * - --p: interior inset
-	 * - --r: corner radius
+	 * - --r: corner radius, concentric with the chip in the corner (see
+	 *   --door-radius in global.css)
 	 * - --u: thick-border extrusion unit
 	 * - --side: 3D extrusion depth derived from --u
 	 * - --lift: hover lifts the face by half the side and pressing sinks it
 	 *   by half, while the base stays put
 	 */
 	.door {
-		--p: var(--space-s);
-		--r: var(--space-2xs);
+		--p: var(--door-padding);
+		--r: var(--door-radius);
 		--u: var(--border-thick);
 		--side: calc(var(--u) * 1.5);
 		--lift: 0px;
@@ -132,7 +133,7 @@ const props = Astro.props;
 		align-items: start;
 		inline-size: 100%;
 		padding: var(--p);
-		border: var(--border-medium) solid transparent;
+		border: var(--door-border) solid transparent;
 		border-radius: var(--r);
 		color: var(--color-ink);
 		text-align: start;
@@ -148,7 +149,7 @@ const props = Astro.props;
 		}
 
 		@media (forced-colors: active) {
-			border: var(--border-medium) solid CanvasText;
+			border: var(--door-border) solid CanvasText;
 		}
 	}
 
