@@ -71,8 +71,22 @@ const metaDescription =
 </html>
 
 <style>
-	/* Subtle festive snowfield behind the dark dashboard canvas. */
+	/*
+	 * Subtle festive snowfield behind the dark dashboard canvas. Four layers
+	 * of flakes tile at 6, 8, 5 and 7 units, so the field as a whole repeats
+	 * only every 840 units. Each layer puts its flake at a different spot in
+	 * its tile, which scatters them. A flake is a dot one or one and a half
+	 * --flake wide with a soft edge one --flake more, sized like the site's
+	 * fine pixel borders.
+	 */
 	.snowfield {
+		--snow-unit: var(--space-xl);
+		--flake: var(--border-thin);
+		--tile-a: calc(var(--snow-unit) * 6);
+		--tile-b: calc(var(--snow-unit) * 8);
+		--tile-c: calc(var(--snow-unit) * 5);
+		--tile-d: calc(var(--snow-unit) * 7);
+
 		position: fixed;
 		inset: 0;
 		z-index: -2;
@@ -80,34 +94,31 @@ const metaDescription =
 		background-image:
 			radial-gradient(
 				circle at 15% 22%,
-				color-mix(in oklch, var(--color-lavender) 18%, transparent) 1px,
-				transparent 2px
+				color-mix(in oklch, var(--color-lavender) 18%, transparent) var(--flake),
+				transparent calc(var(--flake) * 2)
 			),
 			radial-gradient(
 				circle at 72% 14%,
-				color-mix(in oklch, var(--color-cream) 16%, transparent) 1.5px,
-				transparent 2.5px
+				color-mix(in oklch, var(--color-cream) 16%, transparent)
+					calc(var(--flake) * 1.5),
+				transparent calc(var(--flake) * 2.5)
 			),
 			radial-gradient(
 				circle at 44% 68%,
-				color-mix(in oklch, var(--color-ink) 14%, transparent) 1px,
-				transparent 2px
+				color-mix(in oklch, var(--color-ink) 14%, transparent) var(--flake),
+				transparent calc(var(--flake) * 2)
 			),
 			radial-gradient(
 				circle at 86% 78%,
-				color-mix(in oklch, var(--color-mint) 14%, transparent) 1.5px,
-				transparent 2.5px
+				color-mix(in oklch, var(--color-mint) 14%, transparent)
+					calc(var(--flake) * 1.5),
+				transparent calc(var(--flake) * 2.5)
 			);
 		background-size:
-			18rem 18rem,
-			24rem 24rem,
-			15rem 15rem,
-			21rem 21rem;
-		background-position:
-			0 0,
-			4rem 6rem,
-			9rem 2rem,
-			2rem 11rem;
+			var(--tile-a) var(--tile-a),
+			var(--tile-b) var(--tile-b),
+			var(--tile-c) var(--tile-c),
+			var(--tile-d) var(--tile-d);
 	}
 
 	/*
@@ -129,13 +140,14 @@ const metaDescription =
 		}
 	}
 
+	/* Each layer falls by exactly one tile, so the loop is seamless. */
 	@keyframes snowfall {
 		to {
 			background-position:
-				0 18rem,
-				4rem 30rem,
-				9rem 17rem,
-				2rem 32rem;
+				0 var(--tile-a),
+				0 var(--tile-b),
+				0 var(--tile-c),
+				0 var(--tile-d);
 		}
 	}
 </style>
