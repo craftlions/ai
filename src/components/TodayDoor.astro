@@ -228,15 +228,15 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 * The largest type on the page: three steps over the archive's door
 	 * numbers (step 5), the same step as the 404's big number. Its capitals
 	 * stand about as tall as two lines of the title beside it. At least 2ch
-	 * wide with tabular figures, so Day 1 and Day 25 hold the same column.
-	 * The line box is trimmed to the capitals.
+	 * wide, two zeros, which no door number outgrows, so Day 1 and Day 25
+	 * hold the same column. The line box is trimmed to the capitals.
 	 */
 	.today-date-number {
 		min-inline-size: 2ch;
 		margin-block: calc(var(--half-leading) * -1);
 		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
 		font-size: var(--step-8);
-		font-variant-numeric: tabular-nums;
 		line-height: 1;
 	}
 
@@ -266,8 +266,8 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	.today-title {
 		margin-block-start: calc(var(--half-leading) * -1);
 		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
 		font-size: var(--step-4);
-		font-weight: 400;
 		line-height: 1.05;
 		letter-spacing: -0.01em;
 		text-wrap: balance;
@@ -312,6 +312,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	.today-clock {
 		margin-block-end: calc(var(--half-leading) * -1);
 		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
 		font-size: var(--step-5);
 		font-variant-numeric: tabular-nums;
 		line-height: 1;

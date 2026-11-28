@@ -50,8 +50,9 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.fontsource(),
-			name: "Lilita One",
-			cssVariable: "--font-lilita-one",
+			name: "Rubik",
+			cssVariable: "--font-rubik",
+			weights: [800],
 			styles: ["normal"],
 		},
 	],

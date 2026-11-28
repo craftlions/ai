@@ -91,11 +91,15 @@
 		--on-accent: var(--color-plum);
 
 		/*
-		 * Typography. Astro's <Font> defines --font-inter and --font-lilita-one,
-		 * fallbacks included. Lilita One sets the big numbers, Inter the rest.
+		 * Typography. Astro's <Font> defines --font-inter and --font-rubik,
+		 * fallbacks included. Rubik sets the big numbers and the display
+		 * headings, Inter the rest. Only Rubik's ExtraBold is loaded: its
+		 * softened corners match the rounded, pressable faces of the doors
+		 * and pills, and it has tabular figures for the clocks.
 		 */
 		--font-sans: var(--font-inter);
-		--font-display: var(--font-lilita-one);
+		--font-display: var(--font-rubik);
+		--font-display-weight: 800;
 
 		/*
 		 * Fluid type and space scales from Utopia. Each value grows linearly

@@ -96,7 +96,7 @@ const props = Astro.props;
 	 * Every door is a Stack of the same parts:
 	 *   chips: a row one chip tall, with or without a chip, so every big
 	 *          number sits level across a grid row
-	 *   number: the readable Lilita One door number
+	 *   number: the door number in the display face
 	 *   title: the lesson title, as many lines as it needs
 	 *   foot: pushed to the bottom edge by an auto margin
 	 *
@@ -239,8 +239,8 @@ const props = Astro.props;
 	/* Big door number trimmed by its half-leading for consistent row alignment. */
 	.door-number {
 		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
 		font-size: var(--step-5);
-		font-variant-numeric: tabular-nums;
 		line-height: 1;
 		margin-block: calc(var(--half-leading) * -1);
 	}
