@@ -38,6 +38,7 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 		<slot />
 		<!-- Cloudflare Web Analytics -->
 		<script
+			is:inline
 			defer
 			src="https://static.cloudflareinsights.com/beacon.min.js"
 			data-cf-beacon='{"token": "e6372750c59045c89c657c18456da09f"}'
