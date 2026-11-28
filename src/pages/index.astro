@@ -145,9 +145,19 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 								<h1 class="hero-title" id="hero-heading">
 									Advent of AI <span class="hero-year">{ADVENT_YEAR}</span>
 								</h1>
+								{/* Once the last door is open, no new door is coming. */}
 								<p class="schedule">
-									25 practical AI engineering lessons. A new door opens every
-									day at 00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
+									{nextUnlockDay === null ? (
+										<>
+											25 practical AI engineering lessons, one door for each day
+											of Dec&nbsp;1&ndash;25.
+										</>
+									) : (
+										<>
+											25 practical AI engineering lessons. A new door opens
+											every day at 00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
+										</>
+									)}
 								</p>
 							</div>
 
