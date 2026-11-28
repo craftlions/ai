@@ -142,13 +142,13 @@ const tickCount = Math.min(
 	Math.max(5, Math.ceil(maxValue / preferredStep)),
 );
 
-let xScale = scaleTime().domain([sevenDaysAgo, today]).range([0, 100]);
-let yScale = scaleLinear()
+const xScale = scaleTime().domain([sevenDaysAgo, today]).range([0, 100]);
+const yScale = scaleLinear()
 	.domain([0, Math.ceil(maxValue * 1.1)])
 	.nice(tickCount)
 	.range([100, 0]);
 
-let line = d3_line<{ date: Date; value: number }>()
+const line = d3_line<{ date: Date; value: number }>()
 	.x((d) => xScale(d.date))
 	.y((d) => yScale(d.value))
 	.curve(curveBumpX);
