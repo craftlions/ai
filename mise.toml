@@ -1,9 +1,9 @@
 [tools]
 node = "latest"
-pnpm = "latest"
+aube = "latest"
 
 [hooks]
-postinstall = "pnpm install"
+postinstall = "aube install"
 
 [settings]
 experimental = true
