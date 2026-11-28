@@ -135,6 +135,8 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 *   step deeper than an archive door's 1.5.
 	 * - --r: the calendar board's radius (its padding and border around a
 	 *   door's radius), so the two page-wide panels share one corner.
+	 * - --cta-py: the action pill's block padding, PillLink's 0.6em. The
+	 *   caption reads it too, to line up with the pill's label.
 	 *
 	 * The tile with the number and the main column sit side by side while
 	 * the face is a measure wide, and stack below that (Switcher). The tile
@@ -146,6 +148,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		--side: calc(var(--border-thick) * 2);
 		--r: calc(var(--door-radius) + var(--space-m) + var(--border-medium));
 		--lift: 0px;
+		--cta-py: 0.6em;
 		--box-padding: var(--p);
 		--box-border-width: var(--border-medium);
 		--switcher-space: var(--space-m-l);
@@ -260,6 +263,22 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		margin-block-end: calc(var(--half-leading) * -1);
 	}
 
+	/*
+	 * A face that ends in the action pill lines the caption up with the
+	 * pill's label, not with its bottom edge. The pill's capitals stand
+	 * --cta-py and the pill's own half-leading (line height 1) above that
+	 * edge. Both are set at --step--1, so the caption's baseline rises by
+	 * that much, and its own trim no longer applies.
+	 */
+	.today-door:has(.today-cta) .today-caption {
+		margin-block-end: calc(
+			var(--cta-py) +
+			(1em - 1cap) /
+			2 -
+			var(--half-leading)
+		);
+	}
+
 	/* The title on top and the action at the bottom of the face. */
 	.today-main {
 		--stack-space: var(--space-s-m);
@@ -350,7 +369,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	 * The arrow follows a word space, like a glyph.
 	 */
 	.today-cta {
-		--py: 0.6em;
+		--py: var(--cta-py);
 		--pill: calc(var(--py) + 0.5lh);
 		--curve: calc(var(--pill) * (1 - pi / 4));
 
