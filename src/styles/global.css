@@ -70,6 +70,14 @@
 		--color-live: var(--color-red);
 
 		/*
+		 * Accent: a door category's pastel and the dark partner that reads on
+		 * top of it. [data-accent] below picks the pair for an element and
+		 * everything inside it.
+		 */
+		--accent: var(--color-purple);
+		--on-accent: var(--color-plum);
+
+		/*
 		 * Typography. Astro's <Font> defines --font-inter and --font-lilita-one,
 		 * fallbacks included. Lilita One sets the big numbers, Inter the rest.
 		 */
@@ -147,6 +155,36 @@
 		/* Motion */
 		--ease: cubic-bezier(0.4, 0, 0.2, 1);
 		--duration: 150ms;
+	}
+
+	[data-accent="orange"] {
+		--accent: var(--color-orange);
+		--on-accent: var(--color-paper);
+	}
+
+	[data-accent="purple"] {
+		--accent: var(--color-purple);
+		--on-accent: var(--color-plum);
+	}
+
+	[data-accent="coral"] {
+		--accent: var(--color-coral);
+		--on-accent: var(--color-paper);
+	}
+
+	[data-accent="lavender"] {
+		--accent: var(--color-lavender);
+		--on-accent: var(--color-plum);
+	}
+
+	[data-accent="mint"] {
+		--accent: var(--color-mint);
+		--on-accent: var(--color-forest);
+	}
+
+	[data-accent="cream"] {
+		--accent: var(--color-cream);
+		--on-accent: var(--color-paper);
 	}
 }
 

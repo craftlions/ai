@@ -267,39 +267,6 @@ const Content = rendered?.Content;
 <style>
 	.page {
 		--cover-space: var(--space-s-l);
-		--door-accent: var(--color-purple);
-		--door-on-accent: var(--color-plum);
-	}
-
-	/* Category-derived accent tokens (shared by page root and pager cards). */
-	[data-accent="orange"] {
-		--door-accent: var(--color-orange);
-		--door-on-accent: var(--color-paper);
-	}
-
-	[data-accent="purple"] {
-		--door-accent: var(--color-purple);
-		--door-on-accent: var(--color-plum);
-	}
-
-	[data-accent="coral"] {
-		--door-accent: var(--color-coral);
-		--door-on-accent: var(--color-paper);
-	}
-
-	[data-accent="lavender"] {
-		--door-accent: var(--color-lavender);
-		--door-on-accent: var(--color-plum);
-	}
-
-	[data-accent="mint"] {
-		--door-accent: var(--color-mint);
-		--door-on-accent: var(--color-forest);
-	}
-
-	[data-accent="cream"] {
-		--door-accent: var(--color-cream);
-		--door-on-accent: var(--color-paper);
 	}
 
 	.shell {
@@ -341,8 +308,8 @@ const Content = rendered?.Content;
 		align-items: center;
 		padding: var(--py) calc(var(--py) + var(--half-leading));
 		border-radius: var(--py);
-		background-color: var(--door-accent);
-		color: var(--door-on-accent);
+		background-color: var(--accent);
+		color: var(--on-accent);
 		font-family: var(--font-display);
 		font-size: var(--step-0);
 		font-variant-numeric: tabular-nums;
@@ -363,7 +330,7 @@ const Content = rendered?.Content;
 	}
 
 	.chip-category {
-		border: var(--border-thin) solid var(--door-accent);
+		border: var(--border-thin) solid var(--accent);
 		color: var(--color-ink);
 	}
 
@@ -401,7 +368,7 @@ const Content = rendered?.Content;
 
 		& :global(h2) {
 			padding-inline-start: var(--space-xs);
-			border-inline-start: var(--border-thick) solid var(--door-accent);
+			border-inline-start: var(--border-thick) solid var(--accent);
 			color: var(--color-ink);
 			font-size: var(--step-2);
 			font-weight: 800;
@@ -441,7 +408,7 @@ const Content = rendered?.Content;
 		& :global(a) {
 			color: var(--color-ink);
 			text-decoration: underline;
-			text-decoration-color: var(--door-accent);
+			text-decoration-color: var(--accent);
 			text-decoration-thickness: var(--border-medium);
 			text-underline-offset: 0.2em;
 
@@ -466,7 +433,7 @@ const Content = rendered?.Content;
 
 		& :global(blockquote) {
 			padding-inline-start: var(--space-m);
-			border-inline-start: var(--border-thick) solid var(--door-accent);
+			border-inline-start: var(--border-thick) solid var(--accent);
 			color: var(--color-silver);
 		}
 
@@ -481,23 +448,15 @@ const Content = rendered?.Content;
 		--box-border-width: var(--border-medium);
 		--stack-space: var(--space-2xs);
 
-		border-color: color-mix(
-			in oklch,
-			var(--door-accent) 45%,
-			var(--color-paper)
-		);
+		border-color: color-mix(in oklch, var(--accent) 45%, var(--color-paper));
 		border-inline-start-width: calc(var(--border-thick) * 1.5);
-		border-inline-start-color: var(--door-accent);
+		border-inline-start-color: var(--accent);
 		border-radius: var(--space-2xs);
-		background-color: color-mix(
-			in oklch,
-			var(--door-accent) 9%,
-			var(--color-paper)
-		);
+		background-color: color-mix(in oklch, var(--accent) 9%, var(--color-paper));
 	}
 
 	.callout-label {
-		color: var(--door-accent);
+		color: var(--accent);
 		font-size: var(--step--2);
 		font-weight: 800;
 		letter-spacing: 0.06em;
@@ -545,11 +504,7 @@ const Content = rendered?.Content;
 		--stack-space: var(--space-3xs);
 
 		margin-block-end: var(--side);
-		border-color: color-mix(
-			in oklch,
-			var(--door-accent) 55%,
-			var(--color-paper)
-		);
+		border-color: color-mix(in oklch, var(--accent) 55%, var(--color-paper));
 		border-radius: var(--space-2xs);
 		background-color: color-mix(
 			in oklch,
@@ -560,7 +515,7 @@ const Content = rendered?.Content;
 		text-decoration: none;
 		translate: 0 calc(var(--lift) * -1);
 		box-shadow: 0 calc(var(--side) + var(--lift)) 0
-			color-mix(in oklch, var(--door-accent) 60%, var(--color-paper));
+			color-mix(in oklch, var(--accent) 60%, var(--color-paper));
 		transition:
 			translate var(--duration) var(--ease),
 			box-shadow var(--duration) var(--ease),
@@ -574,8 +529,8 @@ const Content = rendered?.Content;
 		@media (hover: hover) {
 			&:not(.pager-card-locked):hover {
 				--lift: var(--border-medium);
-				border-color: var(--door-accent);
-				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--door-accent);
+				border-color: var(--accent);
+				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--accent);
 			}
 		}
 	}
@@ -610,7 +565,7 @@ const Content = rendered?.Content;
 		font-weight: 800;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--door-accent);
+		color: var(--accent);
 	}
 
 	.pager-card-locked .pager-dir {

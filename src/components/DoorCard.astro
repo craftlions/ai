@@ -121,9 +121,6 @@ const props = Astro.props;
 		--lift: 0px;
 		--chip-row: 1.75em;
 
-		--door-accent: var(--color-purple);
-		--door-on-accent: var(--color-plum);
-
 		display: grid;
 		grid-template-rows: var(--chip-row) auto 1fr auto;
 		row-gap: var(--space-xs);
@@ -149,37 +146,6 @@ const props = Astro.props;
 		@media (forced-colors: active) {
 			border: var(--border-medium) solid CanvasText;
 		}
-	}
-
-	/* Category-derived palette pairs (no red, no indigo). */
-	.door[data-accent="orange"] {
-		--door-accent: var(--color-orange);
-		--door-on-accent: var(--color-paper);
-	}
-
-	.door[data-accent="purple"] {
-		--door-accent: var(--color-purple);
-		--door-on-accent: var(--color-plum);
-	}
-
-	.door[data-accent="coral"] {
-		--door-accent: var(--color-coral);
-		--door-on-accent: var(--color-paper);
-	}
-
-	.door[data-accent="lavender"] {
-		--door-accent: var(--color-lavender);
-		--door-on-accent: var(--color-plum);
-	}
-
-	.door[data-accent="mint"] {
-		--door-accent: var(--color-mint);
-		--door-on-accent: var(--color-forest);
-	}
-
-	.door[data-accent="cream"] {
-		--door-accent: var(--color-cream);
-		--door-on-accent: var(--color-paper);
 	}
 
 	/*
@@ -226,11 +192,7 @@ const props = Astro.props;
 	 */
 	.door-open {
 		margin-block-end: var(--side);
-		border-color: color-mix(
-			in oklch,
-			var(--door-accent) 45%,
-			var(--color-paper)
-		);
+		border-color: color-mix(in oklch, var(--accent) 45%, var(--color-paper));
 		background-color: color-mix(
 			in oklch,
 			var(--color-ink) 3.5%,
@@ -238,13 +200,13 @@ const props = Astro.props;
 		);
 		translate: 0 calc(var(--lift) * -1);
 		box-shadow: 0 calc(var(--side) + var(--lift)) 0
-			color-mix(in oklch, var(--door-accent) 55%, var(--color-paper));
+			color-mix(in oklch, var(--accent) 55%, var(--color-paper));
 
 		@media (hover: hover) {
 			&:hover {
 				--lift: var(--border-thick);
-				border-color: var(--door-accent);
-				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--door-accent);
+				border-color: var(--accent);
+				box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--accent);
 			}
 		}
 
@@ -299,8 +261,8 @@ const props = Astro.props;
 	}
 
 	.chip-category {
-		background-color: var(--door-accent);
-		color: var(--door-on-accent);
+		background-color: var(--accent);
+		color: var(--on-accent);
 	}
 
 	.chip-today {
@@ -402,7 +364,7 @@ const props = Astro.props;
 
 	@media (hover: hover) {
 		.door-open:hover .door-cta {
-			color: var(--door-accent);
+			color: var(--accent);
 			translate: var(--border-thick) 0;
 		}
 
