@@ -7,11 +7,12 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Splash">
-	<div class="splash">
-		<div class="sound-hint">
-			<p>
+	<div class="cover splash">
+		<div class="center intrinsic">
+			<p class="box with-icon sound-hint">
 				<svg
 					aria-hidden="true"
+					class="icon"
 					fill="none"
 					stroke="currentColor"
 					stroke-width="2"
@@ -26,9 +27,9 @@ import Layout from "../layouts/Layout.astro";
 				Sound enabled
 			</p>
 		</div>
-		<div class="hero">
+		<div class="center intrinsic stack centered hero">
 			<Logo transition:name="logo" class="logo" />
-			<a id="enter-group" href="/bench" class="enter">
+			<a id="enter-group" href="/bench" class="center intrinsic stack enter">
 				<Pointer class="pointer" />
 				<span class="enter-label">ENTER</span>
 			</a>
@@ -37,64 +38,48 @@ import Layout from "../layouts/Layout.astro";
 </Layout>
 
 <style>
+	/* Cover keeps the hint at the top and the hero in the space below it. */
 	.splash {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-block-size: 100dvh;
+		--cover-space: var(--space-s);
 	}
 
 	.sound-hint {
-		position: absolute;
-		inset-block-start: 1rem;
-		z-index: 10;
-		padding: 0.5rem 1rem;
-		border: 1px solid
-			light-dark(
-				color-mix(in oklab, var(--color-neutral-200) 50%, transparent),
-				color-mix(in oklab, var(--color-neutral-700) 50%, transparent)
-			);
+		--box-padding: var(--space-2xs) var(--space-s);
+
+		border-color: light-dark(
+			color-mix(in oklab, var(--color-neutral-200) 50%, transparent),
+			color-mix(in oklab, var(--color-neutral-700) 50%, transparent)
+		);
 		border-radius: 0.5rem;
 		background-color: light-dark(
 			color-mix(in oklab, var(--color-neutral-900) 10%, transparent),
 			color-mix(in oklab, white 10%, transparent)
 		);
-		backdrop-filter: blur(8px);
+		color: var(--color-fg-subtle);
+		font-size: var(--step--2);
 
-		& p {
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-			font-size: var(--step--2);
-			color: var(--color-fg-subtle);
-		}
-
-		& svg {
-			inline-size: 0.875rem;
-			block-size: 0.875rem;
+		/* The speaker reads better a bit taller than the default cap height. */
+		& .icon {
+			align-self: center;
+			inline-size: 1.2em;
+			block-size: 1.2em;
 		}
 	}
 
 	.hero {
-		z-index: 10;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
+		--stack-space: var(--space-xs);
 	}
 
+	/* Utopia clamp: 240px wide at a 320px viewport, 288px from 1240px. */
 	.logo {
-		inline-size: 18rem;
-		block-size: 18rem;
+		inline-size: clamp(15rem, 13.9565rem + 5.2174vi, 18rem);
+		block-size: auto;
 	}
 
 	/* The pointer and label inherit color, so the hover color is set once here. */
 	.enter {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.25rem;
+		--stack-space: var(--space-3xs);
+
 		color: var(--color-fg-muted);
 		text-decoration: none;
 		user-select: none;
@@ -115,8 +100,8 @@ import Layout from "../layouts/Layout.astro";
 	}
 
 	.pointer {
-		inline-size: 2rem;
-		block-size: 2rem;
+		inline-size: var(--space-l);
+		block-size: var(--space-l);
 	}
 
 	.enter-label {
