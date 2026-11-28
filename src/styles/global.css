@@ -282,6 +282,15 @@
 		text-wrap: pretty;
 	}
 
+	/*
+	 * Selected text takes the accent pair of where it sits: a lesson's
+	 * category color, or the site's purple elsewhere.
+	 */
+	::selection {
+		background-color: var(--accent);
+		color: var(--on-accent);
+	}
+
 	/* Visually hidden text kept accessible to screen readers. */
 	.sr-only {
 		position: absolute;
