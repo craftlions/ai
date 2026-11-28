@@ -197,9 +197,8 @@ const Content = rendered?.Content;
 								<span class="day-tile">{`Day ${props.entry.data.day}`}</span>
 								<Chip tone="outline">{props.entry.data.category}</Chip>
 								{props.isPreview && <Chip tone="muted">Dev preview</Chip>}
-								<span class="meta-text">
-									{`December ${props.entry.data.day}, ${ADVENT_YEAR} · ${props.entry.data.readingTime}`}
-								</span>
+								{/* Day 5 is December 5, so the reading time is all the meta adds. */}
+								<span class="meta-text">{props.entry.data.readingTime}</span>
 							</div>
 
 							<h1 class="door-heading">{props.entry.data.title}</h1>
