@@ -1,0 +1,160 @@
+<button
+	type="button"
+	class="with-icon sound-toggle"
+	id="sound-toggle"
+	aria-pressed="false"
+	aria-label="Play Jingle Bells soundtrack"
+>
+	<span class="sound-disc" aria-hidden="true">
+		<!--
+			Play triangle centered on its centroid inside a circle of half the
+			disc's radius; pause bars span its inscribed rectangle.
+		-->
+		<svg class="sound-glyph" viewBox="0 0 48 48" aria-hidden="true">
+			<path class="glyph-play" d="M33 24 19.5 31.7942V16.2058Z" />
+			<g class="glyph-pause">
+				<rect x="18" y="13.6077" width="4" height="20.7846" rx="1.5" />
+				<rect x="26" y="13.6077" width="4" height="20.7846" rx="1.5" />
+			</g>
+		</svg>
+	</span>
+	<span class="sound-label" id="sound-toggle-label">Jingle Bells</span>
+	<span class="live-dot" aria-hidden="true"></span>
+</button>
+
+<style>
+	/*
+	 * Compact header soundtrack toggle. Indigo is reserved exclusively for
+	 * pressable controls; red live dot appears only while audio is live.
+	 *
+	 * Derived geometry:
+	 * - --py: padding around the disc
+	 * - --disc: 1.5lh so the play disc stays compact in the header
+	 * - --pill: half total height (--py + --disc / 2)
+	 * - --curve: r(1 - pi/4) added on the end so the round cap has equal
+	 *   optical inset to a straight edge
+	 */
+	.sound-toggle {
+		--py: 0.3em;
+		--u: var(--border-medium);
+		--disc: 1.5lh;
+		--pill: calc(var(--py) + var(--disc) / 2);
+		--px: calc(var(--py) + var(--half-leading));
+		--curve: calc(var(--pill) * (1 - pi / 4));
+		--side: calc(var(--u) * 1.5);
+		--lift: 0px;
+		--icon-space: 0.45em;
+
+		align-items: center;
+		margin-block-end: var(--side);
+		padding: var(--py) calc(var(--px) + var(--curve)) var(--py) var(--py);
+		border: 0;
+		border-radius: var(--pill);
+		background-color: var(--color-indigo);
+		color: var(--color-ink);
+		font-size: var(--step--1);
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		text-transform: uppercase;
+		cursor: pointer;
+		translate: 0 calc(var(--lift) * -1);
+		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--color-indigo-deep);
+		transition:
+			translate var(--duration) var(--ease),
+			box-shadow var(--duration) var(--ease);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--color-focus);
+			outline-offset: var(--border-thick);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				--lift: var(--border-medium);
+			}
+		}
+
+		&:active {
+			--lift: calc(var(--border-medium) * -1);
+		}
+
+		@media (forced-colors: active) {
+			border: var(--border-medium) solid ButtonText;
+		}
+	}
+
+	.sound-disc {
+		flex: none;
+		inline-size: var(--disc);
+		block-size: var(--disc);
+		border-radius: 50%;
+		background-color: var(--color-indigo-deep);
+	}
+
+	.sound-glyph {
+		inline-size: 100%;
+		block-size: 100%;
+		fill: var(--color-ink);
+	}
+
+	.glyph-play {
+		stroke: var(--color-ink);
+		stroke-linejoin: round;
+		stroke-width: 3;
+	}
+
+	/* Red live dot signals "now": audio is actively playing. */
+	.live-dot {
+		inline-size: 0.85ex;
+		block-size: 0.85ex;
+		border-radius: 50%;
+		background-color: var(--color-live);
+	}
+
+	.sound-toggle:not([data-playing]) .glyph-pause,
+	.sound-toggle[data-playing] .glyph-play,
+	.sound-toggle:not([data-playing]) .live-dot {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.live-dot {
+			animation: header-pulse 1.2s var(--ease) infinite alternate;
+		}
+	}
+
+	@keyframes header-pulse {
+		to {
+			opacity: 0.35;
+		}
+	}
+</style>
+
+<script>
+	import { createChristmasSound } from "../scripts/christmas-sound";
+
+	const toggle = document.getElementById("sound-toggle");
+	const label = document.getElementById("sound-toggle-label");
+
+	if (toggle) {
+		const sound = createChristmasSound();
+
+		toggle.addEventListener("click", () => {
+			if (sound.playing) sound.stop();
+			else sound.start();
+
+			toggle.toggleAttribute("data-playing", sound.playing);
+			toggle.setAttribute("aria-pressed", String(sound.playing));
+			toggle.setAttribute(
+				"aria-label",
+				sound.playing
+					? "Stop Jingle Bells soundtrack"
+					: "Play Jingle Bells soundtrack",
+			);
+			if (label) {
+				label.textContent = sound.playing ? "Playing" : "Jingle Bells";
+			}
+		});
+	}
+</script>

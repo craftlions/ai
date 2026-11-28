@@ -120,3 +120,19 @@
 .container {
 	container-type: inline-size;
 }
+
+/*
+ * Grid: auto-fitting columns at least --grid-min wide, never overflowing on
+ * narrow viewports. Purely intrinsic, no viewport media queries.
+ */
+.grid {
+	--grid-min: 14rem;
+	--grid-space: var(--space-m);
+
+	display: grid;
+	grid-template-columns: repeat(
+			auto-fit,
+			minmax(min(var(--grid-min), 100%), 1fr)
+		);
+	gap: var(--grid-space);
+}

@@ -2,14 +2,22 @@
 import "../styles/global.css";
 
 import { Font } from "astro:assets";
+import DevBar from "../components/DevBar.astro";
+import { getEffectiveAdventDate } from "../lib/advent";
 
 interface Props {
 	title: string;
+	description?: string;
 	ogTitle?: string;
 	ogDescription?: string;
 	ogImage?: string;
 }
-const { title, ogTitle, ogDescription, ogImage } = Astro.props;
+
+const { title, description, ogTitle, ogDescription, ogImage } = Astro.props;
+const effective = import.meta.env.DEV ? getEffectiveAdventDate() : undefined;
+const metaDescription =
+	description ??
+	"Advent of AI — 25 days of practical AI engineering craft from craftlions ai.";
 ---
 
 <html lang="en">
@@ -18,27 +26,38 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="color-scheme" content="dark">
 		<meta name="theme-color" content="#0a0a0a">
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 		<title>{title}</title>
-		<meta name="description" content="">
+		<meta name="description" content={metaDescription}>
 
-		<meta property="og:url" content="https://craftlions.ai/">
+		<meta property="og:url" content={Astro.url.href}>
 		<meta property="og:type" content="website">
-		<meta property="og:title" content={ogTitle ?? "craftlions ai"}>
-		<meta property="og:description" content={ogDescription ?? ""}>
-		<meta property="og:image" content={ogImage ?? ""}>
+		<meta property="og:title" content={ogTitle ?? title}>
+		<meta property="og:description" content={ogDescription ?? metaDescription}>
+		<meta
+			property="og:image"
+			content={ogImage ??
+				"https://craftlions.ai/craftlions_ai_bench_dark_og.png"}
+		>
 
 		<meta name="twitter:card" content="summary_large_image">
 		<meta property="twitter:domain" content="craftlions.ai">
-		<meta property="twitter:url" content="https://craftlions.ai/">
-		<meta name="twitter:title" content={ogTitle ?? "craftlions ai"}>
-		<meta name="twitter:description" content={ogDescription ?? ""}>
-		<meta name="twitter:image" content={ogImage ?? ""}>
+		<meta property="twitter:url" content={Astro.url.href}>
+		<meta name="twitter:title" content={ogTitle ?? title}>
+		<meta name="twitter:description" content={ogDescription ?? metaDescription}>
+		<meta
+			name="twitter:image"
+			content={ogImage ??
+				"https://craftlions.ai/craftlions_ai_bench_dark_og.png"}
+		>
 
 		<Font cssVariable="--font-inter" preload />
 		<Font cssVariable="--font-lilita-one" preload />
 	</head>
-	<body>
+	<body data-dev-bar={import.meta.env.DEV ? "" : undefined}>
+		<div class="snowfield" aria-hidden="true"></div>
 		<slot />
+		{effective && <DevBar effective={effective} />}
 		<!-- Cloudflare Web Analytics -->
 		<script
 			is:inline
@@ -50,3 +69,73 @@ const { title, ogTitle, ogDescription, ogImage } = Astro.props;
 		<!-- End Cloudflare Web Analytics -->
 	</body>
 </html>
+
+<style>
+	/* Subtle festive snowfield behind the dark dashboard canvas. */
+	.snowfield {
+		position: fixed;
+		inset: 0;
+		z-index: -2;
+		pointer-events: none;
+		background-image:
+			radial-gradient(
+				circle at 15% 22%,
+				color-mix(in oklch, var(--color-lavender) 18%, transparent) 1px,
+				transparent 2px
+			),
+			radial-gradient(
+				circle at 72% 14%,
+				color-mix(in oklch, var(--color-cream) 16%, transparent) 1.5px,
+				transparent 2.5px
+			),
+			radial-gradient(
+				circle at 44% 68%,
+				color-mix(in oklch, var(--color-ink) 14%, transparent) 1px,
+				transparent 2px
+			),
+			radial-gradient(
+				circle at 86% 78%,
+				color-mix(in oklch, var(--color-mint) 14%, transparent) 1.5px,
+				transparent 2.5px
+			);
+		background-size:
+			18rem 18rem,
+			24rem 24rem,
+			15rem 15rem,
+			21rem 21rem;
+		background-position:
+			0 0,
+			4rem 6rem,
+			9rem 2rem,
+			2rem 11rem;
+	}
+
+	/*
+	 * Reserve space at the bottom when the corner dev dock is mounted so
+	 * full-height pages (such as 404) never have their actions obscured.
+	 */
+	body[data-dev-bar] {
+		--dev-bar-reserve: calc(var(--space-3xl) * 1.4);
+		padding-block-end: var(--dev-bar-reserve);
+	}
+
+	body[data-dev-bar] :global(.cover) {
+		--cover-min-block-size: calc(100dvh - var(--dev-bar-reserve));
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.snowfield {
+			animation: snowfall 48s linear infinite;
+		}
+	}
+
+	@keyframes snowfall {
+		to {
+			background-position:
+				0 18rem,
+				4rem 30rem,
+				9rem 17rem,
+				2rem 32rem;
+		}
+	}
+</style>
