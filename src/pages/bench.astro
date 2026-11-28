@@ -165,23 +165,23 @@ const lines = datasets
 	ogDescription="Visualize AI Benchmarks in 8-bit retro style. See how different Models perform in different tests and over time. Spoiler: This is just a visualization, and if you don't know why you want to look at it, you probably don't need it."
 	ogImage="https://craftlions.ai/craftlions_ai_bench_dark_og.png"
 >
-	<div class="page">
-		<div class="header">
+	<div class="center stack page">
+		<div class="center intrinsic header">
 			<a href="/" class="home">
 				<Logo transition:name="logo" class="home-logo" />
 			</a>
 		</div>
-		<section class="intro">
+		<section class="stack intro">
 			<!-- Benchmark Tabs -->
-			<div class="tabs">
+			<div class="cluster tabs">
 				<button type="button" class="tab">[ Validation Speed ]</button>
 				<button type="button" class="tab" disabled>[ Coming Soon ]</button>
 			</div>
 			<!-- Benchmark Description Card -->
-			<div class="window">
+			<div class="box window">
 				<!-- Window Title Bar -->
-				<div class="window-bar">
-					<div class="window-controls">
+				<div class="box cluster window-bar">
+					<div class="cluster window-controls">
 						<span class="window-control close"></span>
 						<span class="window-control minimize"></span>
 						<span class="window-control maximize"></span>
@@ -189,7 +189,7 @@ const lines = datasets
 					<span class="window-title">benchmark.info</span>
 				</div>
 				<!-- Window Content -->
-				<div class="window-content">
+				<div class="box stack window-content">
 					<p>
 						This benchmark measures how quickly different AI models can validate
 						extracted data. The model receives an image containing technical
@@ -202,20 +202,21 @@ const lines = datasets
 					<span class="cursor">█</span>
 				</div>
 				<!-- Window Footer -->
-				<div class="window-footer">
-					<div class="averages">
+				<div class="box window-footer">
+					<div class="cluster averages">
 						{averages
 							.filter((model) => model.avg != null)
 							.map((model) => (
 								<div
 									class:list={[
+										"with-icon",
 										"average",
 										{ "over-limit": (model.avg as number) > 2000 },
 									]}
 									style={{ "--model-color": model.color }}
 								>
-									<span class="swatch"></span>
-									<span class="average-label">
+									<span class="icon swatch"></span>
+									<span>
 										{model.name}:{" "}
 										<span class="average-value">{model.avg}ms</span>
 									</span>
@@ -225,154 +226,146 @@ const lines = datasets
 				</div>
 			</div>
 		</section>
-		<section class="chart-section">
-			<!-- Chart Container -->
-			<div class="chart-container">
-				<!-- Chart Area -->
-				<div class="plot">
-					<!-- XAxis -->
-					<svg aria-hidden="true" class="x-axis">
-						{xAxisDays.map((day, i) => (
-							<g class="axis">
-								<text
-									x={`${xScale(day)}%`}
-									y="100%"
-									text-anchor="middle"
-									fill="currentColor"
-									class="x-tick"
-									data-level={tickLevel(i)}
-								>
-									{day.toLocaleDateString("de-DE", {
-										month: "numeric",
-										day: "numeric",
-									})}
-								</text>
+		<section class="stack chart-section">
+			<!-- Chart Area -->
+			<div class="container plot">
+				<!-- XAxis -->
+				<svg aria-hidden="true" class="x-axis">
+					{xAxisDays.map((day, i) => (
+						<g class="axis">
+							<text
+								x={`${xScale(day)}%`}
+								y="100%"
+								text-anchor="middle"
+								fill="currentColor"
+								class="x-tick"
+								data-level={tickLevel(i)}
+							>
+								{day.toLocaleDateString("de-DE", {
+									month: "numeric",
+									day: "numeric",
+								})}
+							</text>
+						</g>
+					))}
+				</svg>
+				<!-- /XAxis -->
+				<!-- YAxis -->
+				<svg aria-hidden="true" class="y-axis">
+					<g class="axis">
+						{yScale.ticks(tickCount).map((value) => (
+							<text
+								y={`${yScale(value)}%`}
+								alignment-baseline="middle"
+								text-anchor="end"
+								class="y-tick"
+								fill="currentColor"
+							>
+								{Math.round(value)}
+							</text>
+						))}
+					</g>
+				</svg>
+				<!-- /YAxis -->
+				<!-- ChartArea -->
+				<div class="chart-area">
+					<!-- Data -->
+					<svg
+						role="img"
+						aria-label="Validation time per model over the last 7 days"
+						viewBox="0 0 100 100"
+						class="data"
+						preserveAspectRatio="none"
+					>
+						<!-- GridLines -->
+						<!-- Optimal Zone (0-500ms) -->
+						<line
+							x1="0"
+							y1={yScale(500)}
+							x2="100"
+							y2={yScale(500)}
+							class="threshold optimal"
+							stroke-width="2"
+							stroke-dasharray="8 4"
+							vector-effect="non-scaling-stroke"
+						/>
+						<!-- Limit Line -->
+						<line
+							x1="0"
+							y1={yScale(2000)}
+							x2="100"
+							y2={yScale(2000)}
+							class="threshold limit"
+							stroke-width="2"
+							stroke-dasharray="8 4"
+							vector-effect="non-scaling-stroke"
+						/>
+						<!-- /GridLines -->
+						{lines.map((model, i) => (
+							<g
+								data-model={i}
+								class="chart-line"
+								style={{
+									"--model-color": model.color,
+									"--point-color": model.pointColor,
+								}}
+							>
+								<!-- Line -->
+								<path
+									d={model.path}
+									fill="none"
+									class="line"
+									stroke-width="4"
+									stroke-opacity="0.9"
+									vector-effect="non-scaling-stroke"
+								/>
+								<!-- Points -->
+								{model.data.map((d) => (
+									<path
+										d={`M ${xScale(d.date)} ${yScale(d.value)} l 0.0001 0`}
+										vector-effect="non-scaling-stroke"
+										stroke-width="12"
+										stroke-linecap="square"
+										fill="none"
+										class="point"
+									/>
+								))}
 							</g>
 						))}
 					</svg>
-					<!-- /XAxis -->
-					<!-- YAxis -->
-					<svg aria-hidden="true" class="y-axis">
-						<g class="axis">
-							{yScale.ticks(tickCount).map((value) => (
-								<text
-									y={`${yScale(value)}%`}
-									alignment-baseline="middle"
-									text-anchor="end"
-									class="y-tick"
-									fill="currentColor"
-								>
-									{Math.round(value)}
-								</text>
-							))}
-						</g>
-					</svg>
-					<!-- /YAxis -->
-					<!-- ChartArea -->
-					<div class="chart-area">
-						<!-- Data -->
-						<svg
-							role="img"
-							aria-label="Validation time per model over the last 7 days"
-							viewBox="0 0 100 100"
-							class="data"
-							preserveAspectRatio="none"
-						>
-							<!-- GridLines -->
-							<!-- Optimal Zone (0-500ms) -->
-							<line
-								x1="0"
-								y1={yScale(500)}
-								x2="100"
-								y2={yScale(500)}
-								class="threshold optimal"
-								stroke-width="2"
-								stroke-dasharray="8 4"
-								vector-effect="non-scaling-stroke"
-							/>
-							<!-- Limit Line -->
-							<line
-								x1="0"
-								y1={yScale(2000)}
-								x2="100"
-								y2={yScale(2000)}
-								class="threshold limit"
-								stroke-width="2"
-								stroke-dasharray="8 4"
-								vector-effect="non-scaling-stroke"
-							/>
-							<!-- /GridLines -->
-							{lines.map((model, i) => (
-								<g
-									data-model={i}
-									class="chart-line"
-									style={{
-										"--model-color": model.color,
-										"--point-color": model.pointColor,
-									}}
-								>
-									<!-- Line -->
-									<path
-										d={model.path}
-										fill="none"
-										class="line"
-										stroke-width="4"
-										stroke-opacity="0.9"
-										vector-effect="non-scaling-stroke"
-									/>
-									<!-- Points -->
-									{model.data.map((d) => (
-										<path
-											d={`M ${xScale(d.date)} ${yScale(d.value)} l 0.0001 0`}
-											vector-effect="non-scaling-stroke"
-											stroke-width="12"
-											stroke-linecap="square"
-											fill="none"
-											class="point"
-										/>
-									))}
-								</g>
-							))}
-						</svg>
-					</div>
-					<!-- /ChartArea -->
 				</div>
-				<!-- Legend -->
-				<div class="chart-legend">
-					{modelConfig.map((model, i) => (
-						<div
-							class="legend-item"
-							data-model={i}
-							style={{ "--model-color": model.color }}
-						>
-							<span class="swatch"></span>
-							<span class="legend-label">{model.name}</span>
-						</div>
-					))}
-				</div>
+				<!-- /ChartArea -->
 			</div>
-			<!-- /Chart Container -->
+			<!-- Legend -->
+			<div class="cluster chart-legend">
+				{modelConfig.map((model, i) => (
+					<div
+						class="with-icon legend-item"
+						data-model={i}
+						style={{ "--model-color": model.color }}
+					>
+						<span class="icon swatch"></span>
+						<span class="legend-label">{model.name}</span>
+					</div>
+				))}
+			</div>
 		</section>
 	</div>
 </Layout>
 
 <style>
+	/* Center caps the width and keeps fluid gutters; Stack spaces the sections. */
 	.page {
-		display: grid;
-		grid-template-columns: minmax(1rem, 1fr) minmax(0, 8fr) minmax(1rem, 1fr);
-		grid-template-rows: auto auto 1fr;
-		row-gap: 1.5rem;
+		--center-max: 75rem;
+		--center-gutters: var(--space-s-l);
+		--stack-space: var(--space-l);
+
 		min-block-size: 100dvh;
 		font-family: var(--font-silkscreen);
-
-		& > * {
-			grid-column-start: 2;
-		}
 	}
 
 	.header {
-		justify-self: center;
-		padding-block-start: 1.5rem;
+		padding-block-start: var(--space-m);
 	}
 
 	.home {
@@ -381,31 +374,30 @@ const lines = datasets
 	}
 
 	.home-logo {
-		inline-size: 2.5rem;
-		block-size: 2.5rem;
+		inline-size: var(--space-l);
+		block-size: auto;
 	}
 
 	.intro {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		padding-block: 1rem;
+		--stack-space: var(--space-s);
 	}
 
 	.tabs {
-		display: flex;
-		gap: 0.75rem;
+		--cluster-space: var(--space-xs);
 	}
 
+	/* Pressing moves the tab onto its own shadow. */
 	.tab {
-		padding: 0.5rem 1rem;
-		border: 4px solid var(--color-green-700);
+		--offset: var(--border-thick);
+
+		padding: var(--space-2xs) var(--space-s);
+		border: var(--border-thick) solid var(--color-green-700);
 		border-radius: 0;
 		background-color: var(--color-green-500);
 		color: var(--color-neutral-900);
 		font-size: var(--step--1);
 		font-weight: 700;
-		box-shadow: 4px 4px 0 0 rgb(0 0 0 / 0.5);
+		box-shadow: var(--offset) var(--offset) 0 0 rgb(0 0 0 / 0.5);
 		transition-property: translate, box-shadow;
 		transition-duration: var(--duration);
 		transition-timing-function: var(--ease);
@@ -421,47 +413,48 @@ const lines = datasets
 
 		@media (hover: hover) {
 			&:enabled:hover {
-				translate: 0.125rem 0.125rem;
-				box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.5);
+				translate: calc(var(--offset) / 2) calc(var(--offset) / 2);
+				box-shadow: calc(var(--offset) / 2) calc(var(--offset) / 2) 0 0
+					rgb(0 0 0 / 0.5);
 			}
 		}
 
 		&:enabled:active {
-			translate: 0.25rem 0.25rem;
+			translate: var(--offset) var(--offset);
 			box-shadow: none;
 		}
 	}
 
 	/* Window chrome around the benchmark description */
 	.window {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		border: 4px solid var(--color-panel-border);
+		--box-padding: 0;
+		--box-border-width: var(--border-thick);
+
+		border-color: var(--color-panel-border);
 		background-color: var(--color-panel-bg);
-		box-shadow: 4px 4px 0 0 light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+		box-shadow: var(--border-thick) var(--border-thick) 0 0
+			light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
 		font-size: var(--step--2);
 	}
 
 	.window-bar {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-block-end: 4px solid var(--color-panel-border);
+		--box-padding: var(--space-2xs) var(--space-xs);
+		--box-border-width: 0;
+		--cluster-space: var(--space-s);
+		--cluster-align: center;
+
+		border-block-end: var(--border-thick) solid var(--color-panel-border);
 		background-color: var(--color-panel-bar);
 	}
 
 	.window-controls {
-		display: flex;
-		gap: 0.375rem;
+		--cluster-space: var(--space-3xs);
 	}
 
 	.window-control {
-		box-sizing: border-box;
-		inline-size: 0.75rem;
-		block-size: 0.75rem;
-		border: 2px solid var(--control-border);
+		inline-size: var(--space-xs);
+		block-size: var(--space-xs);
+		border: var(--border-medium) solid var(--control-border);
 		background-color: var(--control-bg);
 
 		&.close {
@@ -481,13 +474,13 @@ const lines = datasets
 	}
 
 	.window-title {
-		margin-inline-start: 0.5rem;
 		color: var(--color-fg-subtle);
 	}
 
 	.window-content {
-		flex: 1;
-		padding: 1rem;
+		--box-padding: var(--space-s);
+		--box-border-width: 0;
+		--stack-space: var(--space-xs);
 
 		& p {
 			line-height: 1.625;
@@ -496,8 +489,6 @@ const lines = datasets
 	}
 
 	.cursor {
-		display: block;
-		margin-block-start: 0.75rem;
 		color: var(--color-success);
 
 		@media (prefers-reduced-motion: no-preference) {
@@ -512,18 +503,17 @@ const lines = datasets
 	}
 
 	.window-footer {
-		overflow-x: auto;
-		padding: 0.75rem 1rem;
-		border-block-start: 4px solid var(--color-panel-border);
+		--box-padding: var(--space-xs) var(--space-s);
+		--box-border-width: 0;
+
+		border-block-start: var(--border-thick) solid var(--color-panel-border);
 		background-color: var(--color-panel-bar);
 	}
 
 	.averages {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem 1rem;
+		--cluster-space: var(--space-2xs) var(--space-s);
+		--cluster-justify: center;
+		--cluster-align: center;
 	}
 
 	.swatch {
@@ -531,58 +521,40 @@ const lines = datasets
 	}
 
 	.average {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
 		color: var(--color-success);
 
 		&.over-limit {
 			color: var(--color-danger);
 		}
-
-		& .swatch {
-			inline-size: 0.5rem;
-			block-size: 0.5rem;
-			flex-shrink: 0;
-		}
-	}
-
-	.average-label {
-		white-space: nowrap;
 	}
 
 	.average-value {
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Chart */
+	/* Chart: the plot takes the height the page has left. */
 	.chart-section {
-		display: flex;
-		flex-direction: column;
-		min-block-size: 18.75rem;
+		--stack-space: var(--space-xs);
+
+		flex-grow: 1;
+		padding-block-end: var(--space-s);
 	}
 
-	.chart-container {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-	}
-
-	/* The axes and the data area sit on top of each other inside this box,
-	   offset by the margins below. */
+	/*
+	 * The axes and the data area sit on top of each other inside this box,
+	 * offset by the margins below. The margins are in the tick font, so they
+	 * scale with it: the left one fits five-digit y labels plus a gap.
+	 */
 	.plot {
 		--margin-top: 0px;
-		--margin-right: 8px;
-		--margin-bottom: 25px;
-		--margin-left: 25px;
+		--margin-right: var(--space-2xs);
+		--margin-bottom: 2em;
+		--margin-left: calc(5ch + var(--space-2xs));
 
 		position: relative;
-		box-sizing: border-box;
-		flex: 1;
-		inline-size: 100%;
+		flex-grow: 1;
 		min-block-size: 15.625rem;
-		padding: 1rem;
-		container-type: inline-size;
+		font-size: var(--step--2);
 	}
 
 	.axis {
@@ -598,23 +570,23 @@ const lines = datasets
 	}
 
 	.x-axis {
-		width: calc(100% - var(--margin-left) - var(--margin-right));
-		height: calc(100% - var(--margin-top));
+		inline-size: calc(100% - var(--margin-left) - var(--margin-right));
+		block-size: calc(100% - var(--margin-top));
 		translate: var(--margin-left) var(--margin-top);
 	}
 
 	.y-axis {
-		height: calc(100% - var(--margin-top) - var(--margin-bottom));
+		block-size: calc(100% - var(--margin-top) - var(--margin-bottom));
 		translate: 0 var(--margin-top);
 
 		& .axis {
-			translate: 1rem 0;
+			translate: 5ch 0;
 		}
 	}
 
 	.chart-area {
-		width: calc(100% - var(--margin-left) - var(--margin-right));
-		height: calc(100% - var(--margin-top) - var(--margin-bottom));
+		inline-size: calc(100% - var(--margin-left) - var(--margin-right));
+		block-size: calc(100% - var(--margin-top) - var(--margin-bottom));
 		translate: var(--margin-left) var(--margin-top);
 	}
 
@@ -645,13 +617,12 @@ const lines = datasets
 	}
 
 	.y-tick {
-		font-size: var(--step--2);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.data {
-		width: 100%;
-		height: 100%;
+		inline-size: 100%;
+		block-size: 100%;
 		overflow: visible;
 	}
 
@@ -676,53 +647,49 @@ const lines = datasets
 	}
 
 	.chart-legend {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 2rem;
-		padding-block: 0.75rem;
+		--cluster-space: var(--space-2xs) var(--space-l);
+		--cluster-justify: center;
+		--cluster-align: center;
 	}
 
+	/* The swatch takes its cap height from this font size. */
 	.legend-item {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		cursor: pointer;
+		--icon-space: var(--space-2xs);
 
-		& .swatch {
-			inline-size: 0.75rem;
-			block-size: 0.75rem;
-		}
+		font-size: var(--step--2);
+		cursor: pointer;
 	}
 
 	.legend-label {
-		font-size: var(--step--2);
 		color: var(--color-fg-muted);
 	}
 
-	/* When hovering any legend item, dim all chart lines */
-	.chart-container:has(.legend-item:hover) .chart-line {
-		opacity: 0.15;
-	}
-	/* Keep the hovered model's line fully visible */
-	.chart-container:has(.legend-item[data-model="0"]:hover)
-		.chart-line[data-model="0"],
-	.chart-container:has(.legend-item[data-model="1"]:hover)
-		.chart-line[data-model="1"],
-	.chart-container:has(.legend-item[data-model="2"]:hover)
-		.chart-line[data-model="2"],
-	.chart-container:has(.legend-item[data-model="3"]:hover)
-		.chart-line[data-model="3"],
-	.chart-container:has(.legend-item[data-model="4"]:hover)
-		.chart-line[data-model="4"],
-	.chart-container:has(.legend-item[data-model="5"]:hover)
-		.chart-line[data-model="5"],
-	.chart-container:has(.legend-item[data-model="6"]:hover)
-		.chart-line[data-model="6"],
-	.chart-container:has(.legend-item[data-model="7"]:hover)
-		.chart-line[data-model="7"],
-	.chart-container:has(.legend-item[data-model="8"]:hover)
-		.chart-line[data-model="8"] {
-		opacity: 1;
+	@media (hover: hover) {
+		/* When hovering any legend item, dim all chart lines */
+		.chart-section:has(.legend-item:hover) .chart-line {
+			opacity: 0.15;
+		}
+
+		/* Keep the hovered model's line fully visible */
+		.chart-section:has(.legend-item[data-model="0"]:hover)
+			.chart-line[data-model="0"],
+		.chart-section:has(.legend-item[data-model="1"]:hover)
+			.chart-line[data-model="1"],
+		.chart-section:has(.legend-item[data-model="2"]:hover)
+			.chart-line[data-model="2"],
+		.chart-section:has(.legend-item[data-model="3"]:hover)
+			.chart-line[data-model="3"],
+		.chart-section:has(.legend-item[data-model="4"]:hover)
+			.chart-line[data-model="4"],
+		.chart-section:has(.legend-item[data-model="5"]:hover)
+			.chart-line[data-model="5"],
+		.chart-section:has(.legend-item[data-model="6"]:hover)
+			.chart-line[data-model="6"],
+		.chart-section:has(.legend-item[data-model="7"]:hover)
+			.chart-line[data-model="7"],
+		.chart-section:has(.legend-item[data-model="8"]:hover)
+			.chart-line[data-model="8"] {
+			opacity: 1;
+		}
 	}
 </style>
