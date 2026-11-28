@@ -110,8 +110,9 @@ not chosen.
 
 ## Brand Commitments
 
-- The name is **craftlions ai**, always lowercase. The logo is
-  `src/assets/logoWithText.svg`.
+- The name is **craftlions ai**, always lowercase. The full logo, lion icon
+  over wordmark, is `src/assets/logoWithText.svg`. The site header uses only
+  the wordmark, `src/assets/wordmark.svg`.
 - The series is **Advent of AI 2026**.
 - The visual rules the repo has committed to are in `AGENTS.md`. They become
   DESIGN.md's job once that file exists.
@@ -123,7 +124,8 @@ not chosen.
   only the schedule and the categories are real. Titles, summaries,
   takeaways and code may all change. Do not quote them as published content
   or build claims on them.
-- **Logo:** `src/assets/logoWithText.svg`.
+- **Logo:** `src/assets/logoWithText.svg`, and the wordmark cut from it,
+  `src/assets/wordmark.svg`.
 - **Wrong share image.** The default social image is
   `public/craftlions_ai_bench_dark_og.png`. It is left over from the removed
   bench page ("Bench AI. With style.") and does not describe Advent of AI.

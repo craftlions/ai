@@ -1,5 +1,5 @@
 ---
-import Logo from "../assets/logoWithText.svg";
+import Logo from "../assets/wordmark.svg";
 import PillLink from "./PillLink.astro";
 
 interface Props {
@@ -31,6 +31,7 @@ const { showBackLink = false } = Astro.props;
 	.brand {
 		display: inline-block;
 		border-radius: var(--radius-s);
+		color: var(--color-fg);
 		text-decoration: none;
 
 		&:focus-visible {
@@ -39,10 +40,19 @@ const { showBackLink = false } = Astro.props;
 		}
 	}
 
-	/* One fluid --space-2xl wide, small enough that the page title leads. */
+	/*
+	 * Set the wordmark like a word of Inter at --step-2: its x-height is 25.4
+	 * of the drawing's 36 units, so a height of 36 / 25.4 ex gives its letters
+	 * the x-height of the text at that size. Small enough that the page title
+	 * leads.
+	 */
 	.logo {
-		inline-size: var(--space-2xl);
-		block-size: auto;
+		--wordmark-x-height: 25.4;
+		--wordmark-height: 36;
+
+		font-size: var(--step-2);
+		inline-size: auto;
+		block-size: calc(1ex * var(--wordmark-height) / var(--wordmark-x-height));
 	}
 
 	.actions {
