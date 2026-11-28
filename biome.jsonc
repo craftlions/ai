@@ -12,14 +12,6 @@
 	"formatter": {
 		"enabled": true
 	},
-	"tailwind": {
-		"stylesheet": "./src/styles/global.css"
-	},
-	"css": {
-		"parser": {
-			"tailwindDirectives": true
-		}
-	},
 	"html": {
 		"experimentalFullSupportEnabled": true,
 		"formatter": {
@@ -45,11 +37,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "recommended",
-			"nursery": {
-				"noTailwindLegacyUtilities": "warn",
-				"useTailwindSortedClasses": "warn"
-			}
+			"preset": "recommended"
 		},
 		"domains": {
 			"astro": "recommended"
