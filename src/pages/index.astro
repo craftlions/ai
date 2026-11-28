@@ -119,11 +119,11 @@ const skipLabel = {
 	"all-open": `Skip to Day ${firstDoor.day}`,
 }[todayDoor.state];
 
-// Stats the door above already states are left out: its countdown to door 1
-// and its count of open doors.
+// The page shows one stat, the clock for the next door, and only while
+// today's door below does not already count down to it. A count of open
+// doors would repeat the door's own big number: Day 8 is 8 of 25.
 const showNextDoor =
 	nextUnlockDay !== null && nextUnlockIso && todayDoor.state !== "countdown";
-const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 ---
 
 <Layout
@@ -162,28 +162,17 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 								</p>
 							</div>
 
-							{(showNextDoor || showOpenCount) && (
-								<dl class="cluster metrics" aria-label="Calendar status">
-									{showNextDoor && (
-										<div class="stack metric">
-											<dt class="metric-label">{`Door ${nextUnlockDay} opens in`}</dt>
-											<dd
-												class="metric-value metric-clock"
-												data-countdown-target={nextUnlockIso}
-												data-countdown-base={simulatedDateIso ?? undefined}
-												data-countdown-done="00:00:00"
-											>
-												{formatClockPlaceholder(nextUnlockDaysRemaining)}
-											</dd>
-										</div>
-									)}
-
-									{showOpenCount && (
-										<div class="stack metric">
-											<dt class="metric-label">Doors open</dt>
-											<dd class="metric-value">{`${unlockedCount}/${TOTAL_DOORS}`}</dd>
-										</div>
-									)}
+							{showNextDoor && (
+								<dl class="stack metric" aria-label="Calendar status">
+									<dt class="metric-label">{`Door ${nextUnlockDay} opens in`}</dt>
+									<dd
+										class="metric-value"
+										data-countdown-target={nextUnlockIso}
+										data-countdown-base={simulatedDateIso ?? undefined}
+										data-countdown-done="00:00:00"
+									>
+										{formatClockPlaceholder(nextUnlockDaysRemaining)}
+									</dd>
 								</dl>
 							)}
 						</section>
@@ -303,37 +292,27 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 		font-weight: 500;
 	}
 
-	/* Compact secondary dashboard stats so today's door dominates the viewport. */
-	.metrics {
-		--cluster-space: var(--space-m-l);
-		--cluster-align: flex-end;
-		margin: 0;
-	}
-
 	/*
-	 * A number over its label (a dl puts the label first in the source).
-	 * The number's line box is trimmed below and the
-	 * label's above, so the stack space is the visible gap from the
-	 * digits' baseline to the top of the label's capitals.
+	 * The next door's clock over its label (a dl puts the label first in
+	 * the source). The number's line box is trimmed below and the label's
+	 * above, so the stack space is the visible gap from the digits'
+	 * baseline to the top of the label's capitals.
 	 */
 	.metric {
 		--stack-space: var(--space-3xs);
 		flex-direction: column-reverse;
+		margin: 0;
 	}
 
+	/* The clock ticks, so its figures share one width and it holds still. */
 	.metric-value {
 		font-family: var(--font-display);
 		font-weight: var(--font-display-weight);
 		font-size: var(--step-3);
-		line-height: 1;
-		color: var(--color-ink);
-		margin-block-end: calc(var(--half-leading) * -1);
-	}
-
-	/* The clock ticks, so its figures share one width and it holds still. */
-	.metric-clock {
-		color: var(--color-cream);
 		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		color: var(--color-cream);
+		margin-block-end: calc(var(--half-leading) * -1);
 	}
 
 	.metric-label {

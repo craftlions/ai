@@ -76,8 +76,7 @@ read early.
 - Today's door leads the calendar page. Before December 1 it counts down to
   door 1, on December 25 it is the finale, and after the season it starts
   the reader at door 1. The calendar below it is the archive.
-- Calendar status counters: a countdown to the next door and doors open out
-  of 25.
+- A calendar status clock: the countdown to the next door.
 - An opt-in Jingle Bells soundtrack. It is a public-domain melody synthesized
   with the Web Audio API, uses no audio files, and only plays after a press.
 - A 404 page.
