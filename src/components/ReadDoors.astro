@@ -49,13 +49,25 @@ const readKey = `advent-of-ai-${ADVENT_YEAR}:read`;
 	}
 
 	// On the calendar, every door the reader has read is marked, along with
-	// its accessible name. The script sits after the doors and runs while
-	// the page is parsed, so a read door never paints closed and then flips.
-	const read = load(readKey);
-	for (const door of document.querySelectorAll("[data-door]")) {
-		if (!read.has(Number(door.getAttribute("data-door")))) continue;
-		door.toggleAttribute("data-read", true);
-		const label = door.getAttribute("data-read-label");
-		if (label) door.setAttribute("aria-label", label);
+	// its accessible name.
+	function showReadDoors() {
+		const read = load(readKey);
+		for (const door of document.querySelectorAll(
+			"[data-door]:not([data-read])",
+		)) {
+			if (!read.has(Number(door.getAttribute("data-door")))) continue;
+			door.toggleAttribute("data-read", true);
+			const label = door.getAttribute("data-read-label");
+			if (label) door.setAttribute("aria-label", label);
+		}
 	}
+
+	// The script sits after the doors and runs while the page is parsed, so
+	// a read door never paints closed and then flips. A page restored from
+	// the back-forward cache skips the parse, so it runs again then, for a
+	// door read in the meantime.
+	showReadDoors();
+	addEventListener("pageshow", (event) => {
+		if (event.persisted) showReadDoors();
+	});
 </script>
