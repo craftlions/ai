@@ -23,6 +23,7 @@ import {
 	TOTAL_DOORS,
 } from "../lib/advent";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
+import { formatUtcDayAndTime } from "../scripts/local-time";
 
 const effective = getEffectiveAdventDate();
 const naturalUnlocked = getNaturalUnlockedDay(effective.date);
@@ -176,16 +177,31 @@ const showNextDoor =
 								</p>
 							</div>
 
+							{/*
+								When the next door opens, said in words and in the reader's
+								own time, with the clock under it. Without JavaScript the
+								moment stays in UTC and the clock shows its whole days.
+							*/}
 							{showNextDoor && (
-								<dl class="stack metric" aria-label="Calendar status">
-									<dt class="metric-label">{`Door ${nextUnlockDay} opens in`}</dt>
+								<dl class="stack next-door">
+									<dt class="next-door-label">{`Door ${nextUnlockDay} opens`}</dt>
+									<dd class="next-door-when">
+										<time
+											datetime={nextUnlockIso}
+											data-local-time="relative"
+											data-local-time-base={simulatedDateIso ?? undefined}
+										>
+											{formatUtcDayAndTime(nextUnlockIso)}
+										</time>
+									</dd>
 									<dd
-										class="metric-value"
+										class="next-door-clock"
 										data-countdown-target={nextUnlockIso}
 										data-countdown-base={simulatedDateIso ?? undefined}
-										data-countdown-done="00:00:00"
+										data-countdown-prefix="in "
+										data-countdown-done="in 00:00:00"
 									>
-										{formatClockPlaceholder(nextUnlockDaysRemaining)}
+										{`in ${formatClockPlaceholder(nextUnlockDaysRemaining)}`}
 									</dd>
 								</dl>
 							)}
@@ -298,36 +314,47 @@ const showNextDoor =
 	}
 
 	/*
-	 * The next door's clock over its label (a dl puts the label first in
-	 * the source). The number's line box is trimmed below and the label's
-	 * above, so the stack space is the visible gap from the digits'
-	 * baseline to the top of the label's capitals.
+	 * When the next door opens, read top down as a sentence: the label,
+	 * the moment in the display face, and the clock that counts to it.
+	 * The moment is a step under the series name, so the two never read
+	 * as a pair of headlines. The label's and the moment's line boxes are
+	 * trimmed, so the stack space is the visible gap between their texts.
 	 */
-	.metric {
-		--stack-space: var(--space-3xs);
-		flex-direction: column-reverse;
+	.next-door {
+		--stack-space: var(--space-2xs);
 		margin: 0;
 	}
 
-	/* The clock ticks, so its figures share one width and it holds still. */
-	.metric-value {
-		font-family: var(--font-display);
-		font-weight: var(--font-display-weight);
-		font-size: var(--step-3);
-		font-variant-numeric: tabular-nums;
-		line-height: 1;
-		color: var(--color-cream);
-		margin-block-end: calc(var(--half-leading) * -1);
-	}
-
-	.metric-label {
+	.next-door-label {
+		margin-block-start: calc(var(--half-leading) * -1);
 		font-size: var(--step--2);
 		font-weight: 800;
 		letter-spacing: var(--label-tracking);
 		line-height: 1.1;
 		text-transform: uppercase;
 		color: var(--color-fg-muted);
-		margin-block-start: calc(var(--half-leading) * -1);
+	}
+
+	.next-door-when {
+		margin-block: calc(var(--half-leading) * -1);
+		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
+		font-size: var(--step-2);
+		line-height: var(--leading-display);
+		color: var(--color-cream);
+	}
+
+	/*
+	 * The clock supports the moment, in the schedule line's type. It keeps
+	 * that line's size and leading untrimmed, so where the hero's two
+	 * columns sit side by side on one bottom edge, its baseline is the
+	 * schedule's. It ticks, so its figures share one width and hold still.
+	 */
+	.next-door-clock {
+		color: var(--color-silver);
+		font-size: var(--step--1);
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 	}
 
 	/* One unified printed calendar sheet holding all 25 doors. */
@@ -431,6 +458,8 @@ const showNextDoor =
 
 <script>
 	import { startLiveCountdowns } from "../scripts/live-countdown";
+	import { showLocalTimes } from "../scripts/local-time";
 
 	startLiveCountdowns();
+	showLocalTimes();
 </script>

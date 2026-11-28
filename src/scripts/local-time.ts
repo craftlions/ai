@@ -1,4 +1,36 @@
+import { effectiveNowMs } from "./live-countdown";
+
 type HourCycle = "h12" | "h23";
+
+const DAY_MS = 86_400_000;
+
+interface TimeOptions {
+	timeZone?: string | undefined;
+	hourCycle?: HourCycle;
+}
+
+/** A moment's clock time, such as `19:00` or `7:00 PM`. */
+function formatTime(
+	date: Date,
+	{ timeZone, hourCycle = "h23" }: TimeOptions,
+): string {
+	return new Intl.DateTimeFormat("en", {
+		hour: hourCycle === "h23" ? "2-digit" : "numeric",
+		minute: "2-digit",
+		hourCycle,
+		timeZone,
+	}).format(date);
+}
+
+/** A moment's day, such as `Mon, Nov 30`. */
+function formatDay(date: Date, timeZone?: string): string {
+	return new Intl.DateTimeFormat("en", {
+		weekday: "short",
+		month: "short",
+		day: "numeric",
+		timeZone,
+	}).format(date);
+}
 
 /**
  * A moment as a short day and time, such as `Mon, Nov 30 · 19:00`. The
@@ -7,26 +39,35 @@ type HourCycle = "h12" | "h23";
  */
 export function formatDayAndTime(
 	date: Date,
-	{ timeZone, hourCycle = "h23" }: { timeZone?: string; hourCycle?: HourCycle },
+	{ timeZone, hourCycle = "h23" }: TimeOptions,
 ): string {
-	const day = new Intl.DateTimeFormat("en", {
-		weekday: "short",
-		month: "short",
-		day: "numeric",
-		timeZone,
-	}).format(date);
-	const time = new Intl.DateTimeFormat("en", {
-		hour: hourCycle === "h23" ? "2-digit" : "numeric",
-		minute: "2-digit",
-		hourCycle,
-		timeZone,
-	}).format(date);
-	return `${day} · ${time}`;
+	return `${formatDay(date, timeZone)} · ${formatTime(date, { timeZone, hourCycle })}`;
 }
 
 /** The server's text for a moment: its UTC day and time. */
 export function formatUtcDayAndTime(iso: string): string {
 	return `${formatDayAndTime(new Date(iso), { timeZone: "UTC" })} UTC`;
+}
+
+/**
+ * A moment's day said the way a person would, counted in the reader's own
+ * time zone: `Today`, `Tomorrow`, a weekday within the week, and the date
+ * beyond it. Counted in UTC, "tomorrow" is wrong for much of the Americas
+ * and Asia-Pacific, so only the reader's clock can say it.
+ */
+function formatRelativeDay(date: Date, nowMs: number): string {
+	const now = new Date(nowMs);
+	const days = Math.round(
+		(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
+			Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) /
+			DAY_MS,
+	);
+	if (days === 0) return "Today";
+	if (days === 1) return "Tomorrow";
+	if (days > 1 && days < 7) {
+		return new Intl.DateTimeFormat("en", { weekday: "long" }).format(date);
+	}
+	return formatDay(date);
 }
 
 /** The reader's clock: 12-hour or 24-hour, from their locale. */
@@ -39,18 +80,55 @@ function readerHourCycle(): HourCycle {
 
 /**
  * Rewrites every `time[data-local-time]` in the reader's time zone. The
- * server renders the UTC day and time, so the line is right without
- * JavaScript, and a reader whose zone is UTC at that moment keeps it.
+ * server renders the UTC moment, so the line is right without JavaScript.
+ * The attribute's value picks the words:
+ * - empty: the day and time, `Mon, Dec 14 · 1:00 AM your time`. A reader
+ *   whose zone is UTC at that moment keeps the server's text.
+ * - `time`: the clock time alone, `1:00 AM`, where the day goes without
+ *   saying. A reader in UTC keeps the server's text here too.
+ * - `relative`: the day as a person says it, `Tomorrow, 1:00 AM`. It is
+ *   always rewritten, since the server cannot know the reader's today.
+ *   `data-local-time-base` carries a simulated date in development.
+ *
+ * A relative day goes stale at the reader's midnight, so those lines are
+ * redrawn every minute and whenever the page is shown again.
  */
 export function showLocalTimes(): void {
 	const hourCycle = readerHourCycle();
-	for (const node of document.querySelectorAll<HTMLTimeElement>(
-		"time[data-local-time]",
-	)) {
+	const nodes = Array.from(
+		document.querySelectorAll<HTMLTimeElement>("time[data-local-time]"),
+	);
+
+	function render(node: HTMLTimeElement) {
 		const date = new Date(node.dateTime);
-		if (Number.isNaN(date.getTime()) || date.getTimezoneOffset() === 0) {
-			continue;
+		if (Number.isNaN(date.getTime())) return;
+		const format = node.dataset.localTime;
+
+		if (format === "relative") {
+			const nowMs = effectiveNowMs(node.dataset.localTimeBase ?? null);
+			node.textContent = `${formatRelativeDay(date, nowMs)}, ${formatTime(date, { hourCycle })}`;
+			return;
 		}
-		node.textContent = `${formatDayAndTime(date, { hourCycle })} your time`;
+
+		if (date.getTimezoneOffset() === 0) return;
+		node.textContent =
+			format === "time"
+				? formatTime(date, { hourCycle })
+				: `${formatDayAndTime(date, { hourCycle })} your time`;
 	}
+
+	for (const node of nodes) render(node);
+
+	const relative = nodes.filter(
+		(node) => node.dataset.localTime === "relative",
+	);
+	if (relative.length === 0) return;
+	const refresh = () => {
+		for (const node of relative) render(node);
+	};
+	setInterval(refresh, 60_000);
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "visible") refresh();
+	});
+	window.addEventListener("pageshow", refresh);
 }

@@ -37,7 +37,7 @@ export function formatClockPlaceholder(daysRemaining: number): string {
  * calendar date combined with the real current UTC time-of-day so the HH:MM:SS
  * clock still ticks live every second.
  */
-function effectiveNowMs(simulatedDateIso: string | null): number {
+export function effectiveNowMs(simulatedDateIso: string | null): number {
 	const realNow = new Date();
 	if (!simulatedDateIso) return realNow.getTime();
 	const parts = simulatedDateIso.split("-").map(Number);

@@ -1,6 +1,6 @@
 ---
 import type { CategoryAccent, DoorCategory } from "../content.config";
-import { getDoorPath } from "../lib/advent";
+import { getDoorPath, getDoorUnlockIso } from "../lib/advent";
 import Chip from "./Chip.astro";
 import LiveDot from "./LiveDot.astro";
 
@@ -48,14 +48,19 @@ const props = Astro.props;
 			A sealed door's number is its date, so only the next door says when.
 			The live clock for it is on the page once, above. Day words like
 			"tomorrow" are counted in UTC and are wrong for much of the Americas
-			and Asia-Pacific, so the last day names the hour instead. Days are
-			spelled out because a capital "3D" reads as three-dimensional.
+			and Asia-Pacific, so the last day names the hour instead, in the
+			reader's own clock once the page's script has run. Days are spelled
+			out because a capital "3D" reads as three-dimensional.
 		*/}
 		{props.isUpNext && (
 			<span class="door-foot">
-				{props.daysRemaining === 1
-					? "00:00 UTC"
-					: `in ${props.daysRemaining} days`}
+				{props.daysRemaining === 1 ? (
+					<time datetime={getDoorUnlockIso(props.day)} data-local-time="time">
+						00:00 UTC
+					</time>
+				) : (
+					`in ${props.daysRemaining} days`
+				)}
 			</span>
 		)}
 	</a>
