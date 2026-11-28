@@ -29,7 +29,12 @@ const props = Astro.props;
 {props.status === "locked" ? (
 	<a
 		href={`/day/${props.day}`}
-		class:list={["door", "door-locked", { "door-up-next": props.isUpNext }]}
+		class:list={[
+			"stack",
+			"door",
+			"door-locked",
+			{ "door-up-next": props.isUpNext },
+		]}
 		aria-label={
 			props.isUpNext
 				? `Door ${props.day}, up next — unlocks December ${props.day} at 00:00 UTC`
@@ -43,8 +48,6 @@ const props = Astro.props;
 		<span class="door-number" aria-hidden="true">
 			{props.day}
 		</span>
-
-		<span class="door-title-slot" aria-hidden="true"></span>
 
 		<span class="door-foot">
 			{props.isUpNext ? (
@@ -71,7 +74,11 @@ const props = Astro.props;
 ) : (
 	<a
 		href={`/day/${props.day}`}
-		class:list={["door", props.status === "today" ? "door-today" : "door-open"]}
+		class:list={[
+			"stack",
+			"door",
+			props.status === "today" ? "door-today" : "door-open",
+		]}
 		data-accent={props.accent}
 		aria-label={`Door ${props.day}: ${props.title}`}
 	>
@@ -103,12 +110,12 @@ const props = Astro.props;
 
 <style>
 	/*
-	 * Uniform 4-row grid across every door card:
-	 *   Row 1: one chip tall, with or without a chip, so every big number
-	 *          sits level across a row
-	 *   Row 2: readable Lilita One door number
-	 *   Row 3: flexible title slot (1fr) giving lesson titles generous room
-	 *   Row 4: footer pinned to the bottom edge
+	 * Every door is a Stack of the same parts:
+	 *   chips: a row one chip tall, with or without a chip, so every big
+	 *          number sits level across a grid row
+	 *   number: the readable Lilita One door number
+	 *   title: the lesson title, as many lines as it needs
+	 *   foot: pushed to the bottom edge by an auto margin
 	 *
 	 * Derived parameters:
 	 * - --p: interior inset
@@ -125,12 +132,8 @@ const props = Astro.props;
 		--u: var(--border-thick);
 		--side: calc(var(--u) * 1.5);
 		--lift: 0px;
-		--chip-row: var(--chip-block-size);
+		--stack-space: var(--space-xs);
 
-		display: grid;
-		grid-template-rows: var(--chip-row) auto 1fr auto;
-		row-gap: var(--space-xs);
-		align-items: start;
 		inline-size: 100%;
 		padding: var(--p);
 		border: var(--door-border) solid transparent;
@@ -247,7 +250,7 @@ const props = Astro.props;
 		--cluster-space: var(--space-3xs);
 		--cluster-align: center;
 
-		min-block-size: var(--chip-row);
+		min-block-size: var(--chip-block-size);
 	}
 
 	/* Big door number trimmed by its half-leading for consistent row alignment. */
@@ -287,7 +290,7 @@ const props = Astro.props;
 	}
 
 	.door-foot {
-		align-self: end;
+		margin-block-start: auto;
 		font-size: var(--step--2);
 		font-weight: 800;
 		letter-spacing: 0.03em;
