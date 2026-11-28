@@ -1,0 +1,3 @@
+# Generated files. linguist-generated collapses them in GitHub diffs and
+# keeps them out of the repository language stats.
+aube-lock.yaml linguist-generated=true
