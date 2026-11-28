@@ -264,11 +264,16 @@ const showNextDoor =
 		color: var(--color-silver);
 	}
 
-	/* Small light text on dark paper, a step heavier like the meta lines. */
+	/*
+	 * Small light text on dark paper, a step heavier like the meta lines.
+	 * The dates are one unbreakable word, so pretty wrapping can leave them
+	 * alone on a second line. Balanced, the two lines run about even.
+	 */
 	.schedule {
 		color: var(--color-silver);
 		font-size: var(--step--1);
 		font-weight: 500;
+		text-wrap: balance;
 	}
 
 	/*
