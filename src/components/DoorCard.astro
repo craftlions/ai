@@ -34,11 +34,7 @@ const props = Astro.props;
 			"door-locked",
 			{ "door-up-next": props.isUpNext },
 		]}
-		aria-label={
-			props.isUpNext
-				? `Door ${props.day}, up next — unlocks December ${props.day} at 00:00 UTC`
-				: `Door ${props.day}, sealed — unlocks December ${props.day} at 00:00 UTC`
-		}
+		aria-label={`Door ${props.day}, ${props.isUpNext ? "up next" : "sealed"}, opens December ${props.day} at 00:00 UTC`}
 	>
 		<span class="cluster door-chips">
 			{props.isUpNext && <Chip tone="next">Up next</Chip>}
@@ -91,9 +87,10 @@ const props = Astro.props;
 
 		<span class="door-title">{props.title}</span>
 
+		{/* Doors open on the schedule; the reader reads. */}
 		<span class="door-foot">
 			<span class="door-cta" aria-hidden="true">
-				{props.status === "today" ? "Open lesson" : "Read"} <Arrow />
+				Read <Arrow />
 			</span>
 		</span>
 	</a>
