@@ -155,7 +155,7 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 								<dl class="cluster metrics" aria-label="Calendar status">
 									{showNextDoor && (
 										<div class="stack metric">
-											<dt class="metric-label">{`Next door (${nextUnlockDay}) in`}</dt>
+											<dt class="metric-label">{`Door ${nextUnlockDay} opens in`}</dt>
 											<dd
 												class="metric-value metric-clock"
 												data-countdown-target={nextUnlockIso}
@@ -169,7 +169,7 @@ const showOpenCount = unlockedCount > 0 && todayDoor.state !== "all-open";
 
 									{showOpenCount && (
 										<div class="stack metric">
-											<dt class="metric-label">Open</dt>
+											<dt class="metric-label">Doors open</dt>
 											<dd class="metric-value">{`${unlockedCount}/${TOTAL_DOORS}`}</dd>
 										</div>
 									)}
