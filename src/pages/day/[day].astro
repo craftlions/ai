@@ -397,9 +397,17 @@ const Content = rendered?.Content;
 			}
 		}
 
+		/*
+		 * Inline code stays inline so long code can wrap. An inline box paints
+		 * its background over the font's content area, not the line box, so
+		 * --half-leading would overshoot here. Above the capitals the content
+		 * area overhangs by about 0.25em in most fonts, and the UA's monospace
+		 * font is not known in advance, so the inline padding adds that.
+		 */
 		& :global(:not(pre) > code) {
 			--py: 0.14em;
-			padding: var(--py) calc(var(--py) + 0.25em);
+			--overhang: 0.25em;
+			padding: var(--py) calc(var(--py) + var(--overhang));
 			border-radius: var(--radius-s);
 			background-color: color-mix(
 				in oklch,
