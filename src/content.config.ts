@@ -19,7 +19,7 @@ export type DoorCategory = (typeof DOOR_CATEGORIES)[number];
  * pressable controls. Neither is used as a category accent.
  */
 export const CATEGORY_ACCENT = {
-	prompting: "orange",
+	prompting: "sky",
 	agents: "purple",
 	tooling: "coral",
 	models: "lavender",

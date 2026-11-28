@@ -59,6 +59,12 @@
 		 * - indigo is as light as it can be with ink on it (4.75:1).
 		 *   indigo-deep, the side of a pressed indigo face, stays the same
 		 *   11.3% lightness under it.
+		 *
+		 * Red means now, so the category pastels keep away from it: each one
+		 * stands at least 0.14 from every other color here in OKLab, and at
+		 * least 0.18 from red. Sky took the place of an orange 0.05 from red,
+		 * and coral keeps its hue a step lighter, 0.19 from red where it was
+		 * 0.09. Each dark partner reads at 7.5:1 or more on its pastel.
 		 */
 		--color-paper: oklch(14.5% 0 none);
 		--color-ink: oklch(97.6% 0.003 106.4);
@@ -72,8 +78,9 @@
 		--color-indigo-deep: oklch(43.7% 0.174 272.9);
 		--color-mint: oklch(90.9% 0.028 157.3);
 		--color-forest: oklch(33.1% 0.047 159.8);
-		--color-orange: oklch(65.7% 0.179 40.4);
-		--color-coral: oklch(71.1% 0.147 31.2);
+		--color-sky: oklch(78% 0.11 235);
+		--color-navy: oklch(26% 0.07 245);
+		--color-coral: oklch(80% 0.105 33);
 		--color-red: oklch(64.3% 0.202 28.3);
 
 		/* Semantic colors */
@@ -228,9 +235,9 @@
 		--duration: 150ms;
 	}
 
-	[data-accent="orange"] {
-		--accent: var(--color-orange);
-		--on-accent: var(--color-paper);
+	[data-accent="sky"] {
+		--accent: var(--color-sky);
+		--on-accent: var(--color-navy);
 	}
 
 	[data-accent="purple"] {
