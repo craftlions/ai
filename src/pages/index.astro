@@ -1,9 +1,8 @@
 ---
-export const prerender = true;
+export const prerender = false;
 
 import type { DoorCardProps } from "../components/DoorCard.astro";
 import type { TodayDoorProps } from "../components/TodayDoor.astro";
-import { getCollection } from "astro:content";
 import Arrow from "../components/Arrow.astro";
 import DoorCard from "../components/DoorCard.astro";
 import PillLink from "../components/PillLink.astro";
@@ -24,37 +23,33 @@ import {
 	getNextUnlockDay,
 	TOTAL_DOORS,
 } from "../lib/advent";
+import { getOpenDoors } from "../lib/doors";
 import { formatClockPlaceholder } from "../scripts/live-countdown";
 import { formatUtcDayAndTime, formatUtcPhrase } from "../scripts/local-time";
 
 const effective = getEffectiveAdventDate();
 const naturalUnlocked = getNaturalUnlockedDay(effective.date);
-const unlockedCount = effective.unlockAll ? TOTAL_DOORS : naturalUnlocked;
 const nextUnlockDay = effective.unlockAll
 	? null
 	: getNextUnlockDay(effective.date);
 const simulatedDateIso = effective.source === "system" ? null : effective.iso;
 
-const entries = await getCollection("doors");
-const byDay = new Map(entries.map((entry) => [entry.data.day, entry]));
+const openDoors = await getOpenDoors(Astro, effective);
+const unlockedCount = openDoors.size;
 
 const doors: DoorCardProps[] = Array.from(
 	{ length: TOTAL_DOORS },
 	(_, index) => {
 		const day = index + 1;
 		const status = getDoorStatus(day, effective);
-		if (status === "locked") {
+		const entry = openDoors.get(day);
+		if (!entry || status === "locked") {
 			return {
 				status: "locked",
 				day,
 				daysRemaining: daysUntilDoor(day, effective.date),
 				isUpNext: day === nextUnlockDay,
 			};
-		}
-
-		const entry = byDay.get(day);
-		if (!entry) {
-			throw new Error(`Missing content entry for Advent door ${day}`);
 		}
 
 		return {
@@ -80,7 +75,7 @@ if (!firstDoor) {
 }
 
 function openDoorDetails(day: number) {
-	const entry = byDay.get(day);
+	const entry = openDoors.get(day);
 	if (!entry) {
 		throw new Error(`Missing content entry for Advent door ${day}`);
 	}

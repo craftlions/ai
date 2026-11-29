@@ -14,7 +14,7 @@ export interface CalendarDate {
 	day: number;
 }
 
-export type DateSource = "dev" | "env" | "system";
+export type DateSource = "dev" | "system";
 export type DoorStatus = "past" | "today" | "locked";
 
 export interface EffectiveAdventDate {
@@ -52,16 +52,14 @@ export function formatIsoDate(date: CalendarDate): string {
 	return `${y}-${m}-${d}`;
 }
 
-function getEnvAdventDate(): string | undefined {
-	const envRecord =
-		typeof process !== "undefined"
-			? (process.env as { ADVENT_DATE?: string })
-			: undefined;
-	if (envRecord?.ADVENT_DATE) return envRecord.ADVENT_DATE;
-	const metaEnv = import.meta.env as { ADVENT_DATE?: unknown };
-	return typeof metaEnv.ADVENT_DATE === "string"
-		? metaEnv.ADVENT_DATE
-		: undefined;
+export function parseDoorDay(param: string | undefined): number | null {
+	const day = Number(param);
+	const isDoor =
+		String(day) === param &&
+		Number.isInteger(day) &&
+		day >= 1 &&
+		day <= TOTAL_DOORS;
+	return isDoor ? day : null;
 }
 
 export function getEffectiveAdventDate(): EffectiveAdventDate {
@@ -74,19 +72,6 @@ export function getEffectiveAdventDate(): EffectiveAdventDate {
 				date: parsed,
 				iso: formatIsoDate(parsed),
 				source: "dev",
-				unlockAll,
-			};
-		}
-	}
-
-	const envRaw = getEnvAdventDate();
-	if (envRaw) {
-		const parsed = parseIsoDate(envRaw);
-		if (parsed) {
-			return {
-				date: parsed,
-				iso: formatIsoDate(parsed),
-				source: "env",
 				unlockAll,
 			};
 		}

@@ -1,7 +1,8 @@
 ---
-export const prerender = true;
+export const prerender = false;
 
-import { getCollection, render } from "astro:content";
+import type { Door } from "../../lib/doors";
+import { render } from "astro:content";
 import Arrow from "../../components/Arrow.astro";
 import Chip from "../../components/Chip.astro";
 import PillLink from "../../components/PillLink.astro";
@@ -17,103 +18,67 @@ import {
 	getEffectiveAdventDate,
 	getNaturalUnlockedDay,
 	getTodayDoorNumber,
-	isDoorUnlocked,
+	parseDoorDay,
 	TOTAL_DOORS,
 } from "../../lib/advent";
+import { getOpenDoors } from "../../lib/doors";
 import { formatClockPlaceholder } from "../../scripts/live-countdown";
 import { formatUtcDayAndTime } from "../../scripts/local-time";
 
-export async function getStaticPaths() {
-	const effective = getEffectiveAdventDate();
-	const entries = await getCollection("doors");
-	const naturalUnlocked = getNaturalUnlockedDay(effective.date);
-	const todayDoorNum = getTodayDoorNumber(effective.date);
-	const simulatedDateIso = effective.source === "system" ? null : effective.iso;
-
-	const byDay = new Map(entries.map((entry) => [entry.data.day, entry]));
-
-	const todayEntry =
-		todayDoorNum !== null && isDoorUnlocked(todayDoorNum, effective)
-			? byDay.get(todayDoorNum)
-			: undefined;
-	const todayLink = todayEntry
-		? {
-				day: todayEntry.data.day,
-				title: todayEntry.data.title,
-			}
-		: null;
-
-	return Array.from({ length: TOTAL_DOORS }, (_, index) => {
-		const day = index + 1;
-
-		if (!isDoorUnlocked(day, effective)) {
-			return {
-				params: { day: String(day) },
-				props: {
-					kind: "sealed" as const,
-					day,
-					daysRemaining: daysUntilDoor(day, effective.date),
-					unlockIso: getDoorUnlockIso(day),
-					simulatedDateIso,
-					todayLink,
-				},
-			};
-		}
-
-		const entry = byDay.get(day);
-		if (!entry) {
-			throw new Error(`Missing content entry for Advent door ${day}`);
-		}
-
-		const prevEntry =
-			day > 1 && isDoorUnlocked(day - 1, effective)
-				? byDay.get(day - 1)
-				: undefined;
-		const nextEntry =
-			day < TOTAL_DOORS && isDoorUnlocked(day + 1, effective)
-				? byDay.get(day + 1)
-				: undefined;
-
-		const nextLocked =
-			day < TOTAL_DOORS && !nextEntry
-				? {
-						day: day + 1,
-						daysRemaining: daysUntilDoor(day + 1, effective.date),
-						unlockIso: getDoorUnlockIso(day + 1),
-					}
-				: null;
-
-		return {
-			params: { day: String(day) },
-			props: {
-				kind: "open" as const,
-				entry,
-				accent: getCategoryAccent(entry.data.category),
-				isPreview: effective.unlockAll && day > naturalUnlocked,
-				simulatedDateIso,
-				prev: prevEntry
-					? {
-							day: prevEntry.data.day,
-							title: prevEntry.data.title,
-							category: prevEntry.data.category,
-							accent: getCategoryAccent(prevEntry.data.category),
-						}
-					: null,
-				next: nextEntry
-					? {
-							day: nextEntry.data.day,
-							title: nextEntry.data.title,
-							category: nextEntry.data.category,
-							accent: getCategoryAccent(nextEntry.data.category),
-						}
-					: null,
-				nextLocked,
-			},
-		};
-	});
+const day = parseDoorDay(Astro.params.day);
+if (day === null) {
+	return new Response(null, { status: 404 });
 }
 
-const props = Astro.props;
+const effective = getEffectiveAdventDate();
+const openDoors = await getOpenDoors(Astro, effective);
+const naturalUnlocked = getNaturalUnlockedDay(effective.date);
+const todayDoorNum = getTodayDoorNumber(effective.date);
+const simulatedDateIso = effective.source === "system" ? null : effective.iso;
+
+function doorLink(door: Door) {
+	return {
+		day: door.data.day,
+		title: door.data.title,
+		category: door.data.category,
+		accent: getCategoryAccent(door.data.category),
+	};
+}
+
+const entry = openDoors.get(day);
+const todayEntry =
+	todayDoorNum === null ? undefined : openDoors.get(todayDoorNum);
+const prevEntry = openDoors.get(day - 1);
+const nextEntry = openDoors.get(day + 1);
+
+const props = entry
+	? {
+			kind: "open" as const,
+			entry,
+			accent: getCategoryAccent(entry.data.category),
+			isPreview: effective.unlockAll && day > naturalUnlocked,
+			simulatedDateIso,
+			prev: prevEntry ? doorLink(prevEntry) : null,
+			next: nextEntry ? doorLink(nextEntry) : null,
+			nextLocked:
+				day < TOTAL_DOORS && !nextEntry
+					? {
+							day: day + 1,
+							daysRemaining: daysUntilDoor(day + 1, effective.date),
+							unlockIso: getDoorUnlockIso(day + 1),
+						}
+					: null,
+		}
+	: {
+			kind: "sealed" as const,
+			day,
+			daysRemaining: daysUntilDoor(day, effective.date),
+			unlockIso: getDoorUnlockIso(day),
+			simulatedDateIso,
+			todayLink: todayEntry
+				? { day: todayEntry.data.day, title: todayEntry.data.title }
+				: null,
+		};
 const rendered = props.kind === "open" ? await render(props.entry) : null;
 const Content = rendered?.Content;
 ---
