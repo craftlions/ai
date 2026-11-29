@@ -67,3 +67,7 @@ See `src/components/SoundtrackToggle.astro` and `PillLink.astro`.
 No comments in `.astro`, `.ts`, `.mjs`, `.js`, `.css`, `.json`, `.jsonc` or
 `.svg` files. `lint/no-comments.ts` enforces it on commit. Lint suppressions
 go in a `biome.jsonc` override.
+
+## Commits
+
+Commit atomically: one change per commit, each one building on its own.
