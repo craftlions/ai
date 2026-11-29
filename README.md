@@ -13,6 +13,20 @@ dependencies and the git hooks.
 mise install
 ```
 
+## Doors
+
+The repo is public, so the door lessons are not in it. They live in
+`src/content/doors/`, which git ignores. Keep that folder as a checkout of
+the private content repo, one `NN.md` file per day:
+
+```sh
+git clone <private-doors-repo> src/content/doors
+```
+
+Without it the site still runs, with every door sealed. Deploy from a
+machine that has the lessons: the build bundles them into the Worker, and
+the Worker opens each door at 00:00 UTC on its day.
+
 ## Commands
 
 | Command            | Action                                                |
@@ -31,7 +45,10 @@ mise install
 ```text
 src/
 ├── worker.ts          Worker entrypoint: static assets, then Astro
-├── pages/index.astro  The splash page
+├── pages/             The calendar and the doors, rendered on demand
+├── lib/doors.ts       The only reader of door content; returns open doors
+├── build/             Build check that keeps door content out of assets
+├── content/doors/     Private lessons, ignored by git
 ├── scripts/           Christmas countdown and the Web Audio sound
 ├── layouts/           Page shell with meta tags and fonts
 └── styles/            Tokens, reset and the layout primitives

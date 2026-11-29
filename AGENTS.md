@@ -8,6 +8,28 @@ The `browserslist` field in `package.json` is the single source for build
 targets. `astro.config.ts` turns it into the lightningcss targets and into
 Vite's `build.cssTarget`, which the CSS minifier uses.
 
+## Doors
+
+The repo is public, so door lessons never enter it. They live in
+`src/content/doors/`, which git ignores. Never commit a lesson, never move
+one into a tracked path, and never quote one in code, tests or docs.
+
+- A door opens at 00:00 UTC on its day, checked on each request.
+  `src/lib/doors.ts` is the only reader of the `doors` collection:
+  `getOpenDoors()` returns just the doors whose day has come. Pages do not
+  call `getCollection("doors")` themselves, and nothing renders a field of a
+  door that is not in that map.
+- Pages that show doors render on demand, with
+  `export const prerender = false`. `getOpenDoors()` throws during
+  prerendering, and `src/build/door-guard-plugin.ts` fails the build when a
+  client chunk bundles door content.
+- The Dev Bar is the only way to change the clock, and it exists only in
+  `astro dev`. Do not add a production override, such as an environment
+  variable, query parameter or cookie, that opens a door early.
+- Images in a door's Markdown are published to `/_astro/` under hashed names
+  when the site is built. They are unlisted but not gated, so a door's
+  images must not give away its lesson.
+
 ## CSS
 
 - Native CSS, no framework. Site-wide tokens, the element reset and page

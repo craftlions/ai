@@ -41,8 +41,8 @@ reminder and the product waitlist are secondary returns.
 
 Practical AI engineering lessons from a studio that does the work, on a real
 door-by-door schedule. The calendar keeps its promise: a door that has not
-opened is not in the build, so its title, summary and category cannot be
-read early.
+opened is never sent to a browser, and the lessons are not in the public
+repo, so a door's title, summary and category cannot be read early.
 
 ## Operating Context
 
@@ -51,11 +51,15 @@ read early.
   Americas and the morning in Asia-Pacific.
 - **Sharing single doors.** Each lesson has its own URL at `/day/<n>`. A link
   to a door that has not opened shows a sealed view with a countdown.
-- **Build-time unlocks.** Pages are prerendered. The unlock state comes from
-  the UTC date at build time, or from `ADVENT_DATE` (`YYYY-MM-DD`). A door
-  only goes live after the site is rebuilt and deployed past 00:00 UTC. The
-  in-browser countdown counts to zero but does not reveal content. This repo
-  has no daily rebuild trigger.
+- **Request-time unlocks.** The calendar and door pages render on demand in
+  the Worker, which checks the UTC time of each request. A door opens at
+  00:00 UTC without a rebuild, as long as its lesson was deployed ahead of
+  time. A door whose day has come but whose lesson is not deployed stays
+  sealed. The in-browser countdown counts to zero but does not reveal
+  content.
+- **Private lessons, public code.** The repo is public. The lessons live in
+  a private checkout at `src/content/doors/`, which git ignores, and reach
+  the Worker only through a deploy from a machine that has them.
 - **After the season.** From 2027 on, every door counts as open and the
   calendar stays up as an archive.
 - **Measurement.** Cloudflare Web Analytics runs on every page.
@@ -80,8 +84,8 @@ read early.
 - An opt-in Jingle Bells soundtrack. It is a public-domain melody synthesized
   with the Web Audio API, uses no audio files, and only plays after a press.
 - A 404 page.
-- Dev-only tools to preview any date or unlock every door: the Dev Bar and
-  `ADVENT_DATE`.
+- A dev-only tool to preview any date or unlock every door: the Dev Bar. It
+  exists only in `astro dev`; production has no way to open a door early.
 - Astro 7 on Cloudflare Workers at craftlions.ai. Browser target is Baseline
   Widely available.
 
@@ -98,7 +102,8 @@ not chosen.
 
 - What the craftlions.ai product is.
 - Which channel the reminder uses.
-- How doors get rebuilt and deployed daily.
+- Where the private lesson repo lives, and whether deploys move from a
+  laptop to CI with access to it.
 
 **Terminology**
 
@@ -119,10 +124,9 @@ not chosen.
 
 ## Evidence on Hand
 
-- **Lesson content is placeholder.** In `src/content/doors/01.md` to `25.md`,
-  only the schedule and the categories are real. Titles, summaries,
-  takeaways and code may all change. Do not quote them as published content
-  or build claims on them.
+- **No lessons in the repo.** The placeholder lessons were removed. The real
+  ones live outside the public repo, so only the schedule and the categories
+  are visible here. Do not invent lesson titles or quote content.
 - **Logo:** `src/assets/logoWithText.svg`, and the wordmark cut from it,
   `src/assets/wordmark.svg`.
 - **Wrong share image.** The default social image is
