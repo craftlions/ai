@@ -209,7 +209,7 @@ const showNextDoor =
 							December {ADVENT_YEAR}
 						</h2>
 
-						<ol class="cluster doors-grid">
+						<ol class="grid door-lanes">
 							{doors.map((door) => (
 								<li class="door-slot">
 									<DoorCard {...door} />
@@ -414,37 +414,24 @@ const showNextDoor =
 			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
 	}
 
-	.doors-grid {
-		--cluster-space: var(--space-s);
-		--cluster-align: stretch;
-		--door-min: min(
-			(var(--board-inner) + var(--cluster-space)) /
+	.door-lanes {
+		--grid-space: var(--space-s);
+		--grid-min: calc(
+			(var(--board-inner) + var(--grid-space)) /
 			5.5 -
-			var(--cluster-space),
-			(100% - var(--cluster-space)) /
-			2
+			var(--grid-space)
 		);
 
+		container-type: inline-size;
+		display: grid-lanes;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
 	.door-slot {
-		--door-inline-size: calc(
-			(var(--board-inner) - 4 * var(--cluster-space)) /
-			5
-		);
-
-		flex: 1 1 var(--door-min);
-		container-type: inline-size;
 		display: flex;
 		max-inline-size: none;
-
-		&::before {
-			content: "";
-			min-block-size: min(calc(var(--door-inline-size) * 5 / 4), 125cqi);
-		}
 	}
 </style>
 
