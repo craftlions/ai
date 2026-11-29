@@ -1,22 +1,25 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-interface Props extends HTMLAttributes<"a"> {
-	href: string;
-	tone?: "control" | "today";
-}
+type Tone = { tone?: "control" | "today" };
 
-const { href, tone = "control", class: className, ...rest } = Astro.props;
+type Props =
+	| (HTMLAttributes<"a"> & Tone & { href: string })
+	| (HTMLAttributes<"button"> & Tone & { href?: never });
+
+const { tone = "control", class: className, ...rest } = Astro.props;
+const classes = ["box", "pill", className];
 ---
 
-<a
-	href={href}
-	class:list={["box", "pill", className]}
-	data-tone={tone}
-	{...rest}
->
-	<slot />
-</a>
+{rest.href === undefined ? (
+	<button class:list={classes} data-tone={tone} {...rest}>
+		<slot />
+	</button>
+) : (
+	<a class:list={classes} data-tone={tone} {...rest}>
+		<slot />
+	</a>
+)}
 
 <style>
 	.pill {
@@ -40,6 +43,7 @@ const { href, tone = "control", class: className, ...rest } = Astro.props;
 		line-height: 1;
 		text-decoration: none;
 		text-transform: uppercase;
+		cursor: pointer;
 		translate: 0 calc(var(--lift) * -1);
 		box-shadow: 0 calc(var(--side) + var(--lift)) 0 var(--pill-side);
 		transition:
@@ -59,6 +63,12 @@ const { href, tone = "control", class: className, ...rest } = Astro.props;
 
 		&:active {
 			--lift: calc(var(--side) / -2);
+		}
+
+		&:disabled {
+			--lift: calc(var(--side) / -2);
+
+			cursor: progress;
 		}
 
 		@media (forced-colors: active) {
