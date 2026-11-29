@@ -5,13 +5,8 @@ import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { adventDevPlugin } from "./src/dev/advent-dev-plugin";
 
-// Browser support comes from the "browserslist" field in package.json.
 const targets = browserslistToTargets(browserslist());
 
-// Vite minifies CSS for build.cssTarget, not for css.lightningcss.targets.
-// Left unset, it falls back to Vite's own older Baseline snapshot and lowers
-// modern CSS such as nesting and light-dark() again. build.cssTarget takes
-// esbuild-style names like "safari17.5", so convert the same targets.
 const esbuildNames: Record<string, string> = {
 	chrome: "chrome",
 	edge: "edge",
@@ -30,13 +25,9 @@ const cssTarget = Object.entries(targets).flatMap(([browser, version]) => {
 export default defineConfig({
 	site: "https://craftlions.ai",
 	adapter: cloudflare({
-		// Sharp optimizes images at build time. Images on on-demand pages go
-		// through the IMAGES binding at runtime.
 		imageService: { build: "compile", runtime: "cloudflare-binding" },
 	}),
 	session: false,
-	// Astro sets NODE_ENV before loading the config: development for astro dev,
-	// production for build and preview. Dev keeps the default logger.
 	...(process.env.NODE_ENV === "production" && {
 		logger: { entrypoint: "./src/logger.mjs" },
 	}),

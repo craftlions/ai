@@ -7,8 +7,6 @@
 		"defaultBranch": "main"
 	},
 	"files": {
-		// Installed agent skills, their agents and lock file come from upstream
-		// as they are; formatting them would break the lock file's hashes.
 		"includes": [
 			"**",
 			"!aube-lock.yaml",
@@ -52,7 +50,6 @@
 		},
 		"domains": {
 			"astro": "recommended"
-			// "project": "recommended"
 		}
 	},
 	"overrides": [

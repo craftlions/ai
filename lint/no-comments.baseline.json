@@ -1,8 +1,4 @@
 {
-	"astro.config.ts": 9,
-	"biome.jsonc": 3,
-	"cloudflare.config.ts": 6,
-	"ec.config.mjs": 3,
 	"public/favicon.svg": 5,
 	"src/assets/wordmark.svg": 1,
 	"src/components/Arrow.astro": 3,

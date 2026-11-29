@@ -7,13 +7,8 @@ export default defineConfig({
 		compatibilityDate: "2026-11-27",
 		compatibilityFlags: [
 			"nodejs_compat",
-			// Same-zone fetch() goes over the internet, never to an origin.
 			"global_fetch_strictly_public",
-			// On by default from 2026-12-01. Remove it when the date moves
-			// there, because workerd rejects flags that are already on.
 			"temporal",
-			// Spec behavior: TypeError for unparsable response heads and for
-			// Blobs made from resizable ArrayBuffers.
 			"fetch_invalid_response_type_error",
 			"no_resizable_array_buffer_in_blob",
 		],
@@ -24,7 +19,7 @@ export default defineConfig({
 			mode: "smart",
 		},
 		limits: {
-			cpuMs: 60000, // default is 30000 (30 seconds)
+			cpuMs: 60000,
 		},
 		observability: {
 			issues: {
