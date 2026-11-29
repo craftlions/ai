@@ -40,6 +40,21 @@ the Worker opens each door at 00:00 UTC on its day.
 | `aube update`      | Update the browserslist database                      |
 | `aube biome check` | Lint and format check (the pre-commit hook runs this) |
 
+## Feedback
+
+Each open door asks whether it was useful and how the level felt. The votes
+live in the `FEEDBACK` D1 database, which the first deploy creates. Find its
+ID once, then read the results with the queries in `src/db/queries/`:
+
+```sh
+cf d1 list
+cf d1 query <database-id> --sql "$(cat src/db/queries/feedback-by-door.sql)"
+cf d1 query <database-id> --sql "$(cat src/db/queries/feedback-by-level.sql)"
+```
+
+`feedback-by-door.sql` gives each door's votes, its share of Yes and its
+level split. `feedback-by-level.sql` shows how usefulness tracks the level.
+
 ## Layout
 
 ```text
@@ -48,6 +63,8 @@ src/
 ├── pages/             The calendar, the doors and their share images, on demand
 ├── lib/doors.ts       The only reader of door content; returns open doors
 ├── lib/og-card.ts     Share cards rendered with Takumi from styles/og.css
+├── actions/           Door feedback actions, gated by getOpenDoors()
+├── db/                Feedback table schema and result queries
 ├── build/             Build check that keeps door content out of assets
 ├── content/doors/     Private lessons, ignored by git
 ├── scripts/           Christmas countdown and the Web Audio sound
