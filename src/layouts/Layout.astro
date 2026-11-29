@@ -63,7 +63,6 @@ const metaDescription =
 		</div>
 		<slot />
 		{effective && <DevBar effective={effective} />}
-		<!-- Cloudflare Web Analytics -->
 		<script
 			is:inline
 			defer
@@ -71,28 +70,10 @@ const metaDescription =
 			data-cf-beacon='{"token": "e6372750c59045c89c657c18456da09f"}'
 		>
 		</script>
-		<!-- End Cloudflare Web Analytics -->
 	</body>
 </html>
 
 <style>
-	/*
-	 * Subtle festive snowfield behind the dark dashboard canvas. Four layers
-	 * of flakes tile at 6, 8, 5 and 7 units, so the field as a whole repeats
-	 * only every 840 units. Each layer puts its flake at a different spot in
-	 * its tile, which scatters them. A flake is a dot one or one and a half
-	 * --flake wide with a soft edge one --flake more, sized like the site's
-	 * fine pixel borders.
-	 *
-	 * Each layer is its own element, so it falls by moving instead of by
-	 * shifting its background. The compositor slides the painted layer, and
-	 * the page never repaints for the snow. A layer reaches one tile above
-	 * the viewport, so it still covers the viewport once it has fallen a
-	 * tile.
-	 *
-	 * Per layer: --tiles, its tile in units; --at, the flake's spot in the
-	 * tile; --tint, its color; --core, its solid width in --flake.
-	 */
 	.snowfield {
 		--snow-unit: var(--space-xl);
 		--flake: var(--border-thin);
@@ -101,7 +82,6 @@ const metaDescription =
 		inset: 0;
 		z-index: -2;
 		pointer-events: none;
-		/* Clips the layers' overhang and keeps the field out of page layout. */
 		contain: strict;
 	}
 
@@ -147,10 +127,6 @@ const metaDescription =
 		--core: 1.5;
 	}
 
-	/*
-	 * Reserve space at the bottom when the corner dev dock is mounted so
-	 * full-height pages (such as 404) never have their actions obscured.
-	 */
 	body[data-dev-bar] {
 		--dev-bar-reserve: calc(var(--space-3xl) * 1.4);
 		padding-block-end: var(--dev-bar-reserve);
@@ -166,7 +142,6 @@ const metaDescription =
 		}
 	}
 
-	/* Each layer falls by exactly one tile, so the loop is seamless. */
 	@keyframes snowfall {
 		to {
 			translate: 0 var(--tile);

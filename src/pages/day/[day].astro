@@ -46,7 +46,6 @@ export async function getStaticPaths() {
 	return Array.from({ length: TOTAL_DOORS }, (_, index) => {
 		const day = index + 1;
 
-		// Locked doors never receive content metadata so future lessons cannot leak.
 		if (!isDoorUnlocked(day, effective)) {
 			return {
 				params: { day: String(day) },
@@ -114,8 +113,6 @@ export async function getStaticPaths() {
 	});
 }
 
-// A sealed door's title and description name its opening moment, never a
-// relative "in 2 days": share previews are cached and would go stale.
 const props = Astro.props;
 const rendered = props.kind === "open" ? await render(props.entry) : null;
 const Content = rendered?.Content;
@@ -136,16 +133,6 @@ const Content = rendered?.Content;
 					<span>{props.day}</span>
 				</div>
 
-				{/*
-					Reads like the calendar's own countdown: the door, the clock, then
-					the moment in the reader's time zone. "Tomorrow" counted in UTC
-					is wrong for much of the Americas and Asia-Pacific.
-				*/}
-				{/*
-					At zero the page says the door is opening and offers to open it:
-					this page was built before the door opened, and opening the
-					door again loads the build that has the lesson.
-				*/}
 				<h1 class="sealed-heading" aria-live="polite">
 					<span data-countdown-pending>{`Door ${props.day} opens in`}</span>
 					<span data-countdown-finished hidden>
@@ -171,7 +158,6 @@ const Content = rendered?.Content;
 					</p>
 				</div>
 
-				{/* A shared link can be someone's first look at the calendar. */}
 				<p class="sealed-note">
 					Every door in Advent of AI holds a short, practical AI engineering
 					lesson, free to read with no sign-up.
@@ -184,10 +170,6 @@ const Content = rendered?.Content;
 					</PillLink>
 				</p>
 
-				{/*
-					The way back to all doors is in the header. Once this door is
-					opening, the door that was today at build time no longer is.
-				*/}
 				{props.todayLink && (
 					<PillLink
 						href={getDoorPath(props.todayLink.day)}
@@ -214,13 +196,11 @@ const Content = rendered?.Content;
 					<SiteHeader showBackLink />
 
 					<main class="stack article-flow">
-						{/* Single left edge: compact day tile sits above the title. */}
 						<header class="stack article-head">
 							<div class="cluster head-meta">
 								<span class="day-tile">{`Door ${props.entry.data.day}`}</span>
 								<Chip tone="outline">{props.entry.data.category}</Chip>
 								{props.isPreview && <Chip tone="muted">Dev preview</Chip>}
-								{/* Door 5 opens December 5, so the reading time is all the meta adds. */}
 								<span class="meta-text">{props.entry.data.readingTime}</span>
 							</div>
 
@@ -281,7 +261,6 @@ const Content = rendered?.Content;
 										<span class="pager-dir">
 											{`Next · Door ${props.nextLocked.day}`}
 										</span>
-										{/* Until the clock starts: the UTC moment, right everywhere. */}
 										<span
 											class="pager-title pager-countdown"
 											data-countdown-target={props.nextLocked.unlockIso}
@@ -310,7 +289,6 @@ const Content = rendered?.Content;
 		--cover-space: var(--space-s-l);
 	}
 
-	/* The lesson column is one measure wide, so the prose fills it exactly. */
 	.shell {
 		--center-max: var(--measure);
 		inline-size: 100%;
@@ -324,11 +302,6 @@ const Content = rendered?.Content;
 		--stack-space: var(--space-xl);
 	}
 
-	/*
-	 * Article header: tile above title, all aligned to one left edge, on a
-	 * row of dots. The summary's line box is trimmed below, so the dots sit
-	 * --space-m under its baseline.
-	 */
 	.article-head {
 		--stack-space: var(--space-s);
 		--dot: calc(var(--border-medium) * 1.25);
@@ -348,7 +321,6 @@ const Content = rendered?.Content;
 		--cluster-align: center;
 	}
 
-	/* Optical padding around one line of text; the radius is the padding. */
 	.day-tile {
 		--py: 0.35em;
 		padding: var(--py) calc(var(--py) + var(--half-leading));
@@ -383,14 +355,6 @@ const Content = rendered?.Content;
 		margin-block-end: calc(var(--half-leading) * -1);
 	}
 
-	/*
-	 * Article body: white headings & white links with category-colored accents
-	 * for strong AA/AAA contrast, dark code panels, and framed Takeaway callout.
-	 *
-	 * A lesson's lines run close to 80 characters, the long end of a
-	 * comfortable measure, in light text on dark paper. A little more
-	 * leading than the page's 1.5 keeps the eye on its line on the way back.
-	 */
 	.prose {
 		--stack-space: var(--space-m);
 
@@ -433,7 +397,6 @@ const Content = rendered?.Content;
 			color: color-mix(in oklch, var(--color-ink) 92%, var(--color-silver));
 		}
 
-		/* White text with category-colored underline passes AAA cleanly. */
 		& :global(a) {
 			color: var(--color-ink);
 			text-decoration: underline;
@@ -447,13 +410,6 @@ const Content = rendered?.Content;
 			}
 		}
 
-		/*
-		 * Inline code stays inline so long code can wrap. An inline box paints
-		 * its background over the font's content area, not the line box, so
-		 * --half-leading would overshoot here. Above the capitals the content
-		 * area overhangs by about 0.25em in most fonts, and the UA's monospace
-		 * font is not known in advance, so the inline padding adds that.
-		 */
 		& :global(:not(pre) > code) {
 			--py: 0.14em;
 			--overhang: 0.25em;
@@ -479,11 +435,6 @@ const Content = rendered?.Content;
 		}
 	}
 
-	/*
-	 * Takeaway callout aligned to the same left edge as the article prose.
-	 * Its tint and its label in the category color set it apart; the border
-	 * is even on every side.
-	 */
 	.callout-takeaway {
 		--box-padding: var(--space-m);
 		--box-border-width: var(--border-medium);
@@ -507,7 +458,6 @@ const Content = rendered?.Content;
 		font-weight: 500;
 	}
 
-	/* Bottom navigation: Previous (in its own color) + All doors + Next in one row. */
 	.pager {
 		--dot: calc(var(--border-medium) * 1.25);
 
@@ -521,11 +471,6 @@ const Content = rendered?.Content;
 			center top / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
 	}
 
-	/*
-	 * The cards sit side by side while the lesson column has its full
-	 * measure (the Switcher's default threshold) and stack once it is
-	 * narrower.
-	 */
 	.pager-row {
 		--switcher-space: var(--space-s);
 	}
@@ -624,10 +569,6 @@ const Content = rendered?.Content;
 		color: var(--color-silver);
 	}
 
-	/*
-	 * The "All doors" pill keeps its own width, centered between the cards
-	 * or on its own row once they stack.
-	 */
 	.pager-all {
 		flex: none;
 		align-self: center;
@@ -635,17 +576,12 @@ const Content = rendered?.Content;
 		white-space: nowrap;
 	}
 
-	/* Sealed future door view (replaces 404 on valid future door URLs). */
 	.sealed-view {
 		--center-max: var(--message-max);
 		--stack-space: var(--space-m);
 		inline-size: 100%;
 	}
 
-	/*
-	 * A square frame that fits a two-digit door number with --p around it.
-	 * The number's font is set on the tile, so 2ch is two digits wide.
-	 */
 	.sealed-tile {
 		--u: var(--border-thick);
 		--p: var(--space-m);
@@ -683,7 +619,6 @@ const Content = rendered?.Content;
 		color: var(--color-ink);
 	}
 
-	/* The clock and its moment read as one group, as on the calendar. */
 	.sealed-when {
 		--stack-space: var(--space-xs);
 	}
@@ -709,7 +644,6 @@ const Content = rendered?.Content;
 		color: var(--color-cream);
 	}
 
-	/* The one action keeps its own width and a step more space above it. */
 	.sealed-action {
 		align-self: start;
 		margin-block-start: var(--space-xs);

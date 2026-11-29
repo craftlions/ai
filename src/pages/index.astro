@@ -38,8 +38,6 @@ const simulatedDateIso = effective.source === "system" ? null : effective.iso;
 const entries = await getCollection("doors");
 const byDay = new Map(entries.map((entry) => [entry.data.day, entry]));
 
-// Locked doors never receive title, summary, or category metadata so future
-// lessons cannot leak into built HTML.
 const doors: DoorCardProps[] = Array.from(
 	{ length: TOTAL_DOORS },
 	(_, index) => {
@@ -75,17 +73,12 @@ const nextUnlockDaysRemaining = nextUnlockDay
 	? daysUntilDoor(nextUnlockDay, effective.date)
 	: 0;
 
-// Today's door leads the page. Before December 1 it counts down to door 1;
-// after the season it starts the reader at door 1. It reads the same door
-// list as the archive, so it never sees a door that has not opened.
 const todayEntry = doors.find((door) => door.status === "today");
 const firstDoor = doors[0];
 if (!firstDoor) {
 	throw new Error("The Advent calendar has no doors");
 }
 
-// The face says what an open door is about and how long it takes. It only
-// asks for a door that is open, so a sealed lesson's summary never loads.
 function openDoorDetails(day: number) {
 	const entry = byDay.get(day);
 	if (!entry) {
@@ -130,9 +123,6 @@ const skipLabel = {
 	"all-open": `Skip to door ${firstDoor.day}`,
 }[todayDoor.state];
 
-// The page shows one stat, the clock for the next door, and only while
-// today's door below does not already count down to it. A count of open
-// doors would repeat the door's own big number: Day 8 is 8 of 25.
 const showNextDoor =
 	nextUnlockDay !== null && nextUnlockIso && todayDoor.state !== "countdown";
 ---
@@ -157,11 +147,6 @@ const showNextDoor =
 								<h1 class="hero-title" id="hero-heading">
 									Advent of AI <span class="hero-year">{ADVENT_YEAR}</span>
 								</h1>
-								{/*
-									What the calendar is, that it costs nothing, and its schedule.
-									Once the last door is open, no new door is coming. Sign-up
-									takes a non-breaking hyphen, so the word never splits.
-								*/}
 								<p class="schedule">
 									{nextUnlockDay === null ? (
 										<>
@@ -179,16 +164,6 @@ const showNextDoor =
 								</p>
 							</div>
 
-							{/*
-								When the next door opens, said in words and in the reader's
-								own time, with the clock under it. Without JavaScript the
-								moment stays in UTC and the clock shows its whole days.
-							*/}
-							{/*
-								At zero the clock gives way to the door: "Door 13 is opening"
-								and a link to it. The page itself was built before the door
-								opened, so the link is the way to the build that has it.
-							*/}
 							{showNextDoor && (
 								<dl class="stack next-door" data-countdown-group>
 									<dt class="next-door-label" aria-live="polite">
@@ -248,11 +223,6 @@ const showNextDoor =
 						</ol>
 					</section>
 
-					{/*
-						The page ends on when to come back, in the reader's own time,
-						not on the last row of sealed doors. Once the last door is
-						open there is nothing to come back for, and no sign-off.
-					*/}
 					{nextUnlockDay !== null && nextUnlockIso && (
 						<footer
 							class="stack sign-off"
@@ -293,11 +263,6 @@ const showNextDoor =
 </Layout>
 
 <style>
-	/*
-	 * The skip link is the first stop for the keyboard. It stays clipped
-	 * away until it has focus, then shows in the page's corner, inset by
-	 * the page's own padding.
-	 */
 	.skip-link {
 		position: absolute;
 		inset-block-start: var(--space-s-l);
@@ -322,10 +287,6 @@ const showNextDoor =
 		--stack-space: var(--space-l);
 	}
 
-	/*
-	 * Today's door stays close to the title and stats above it. The
-	 * archive keeps a step more distance, so it reads as a separate part.
-	 */
 	.main-flow {
 		--stack-space: var(--space-xl);
 	}
@@ -344,10 +305,6 @@ const showNextDoor =
 		--stack-space: var(--space-2xs);
 	}
 
-	/*
-	 * The series name, set at the stats' size: two steps under the
-	 * archive's door numbers and five under today's, so the numbers lead.
-	 */
 	.hero-title {
 		font-family: var(--font-display);
 		font-weight: var(--font-display-weight);
@@ -360,11 +317,6 @@ const showNextDoor =
 		color: var(--color-silver);
 	}
 
-	/*
-	 * Small light text on dark paper, a step heavier like the meta lines.
-	 * The dates are one unbreakable word, so pretty wrapping can leave them
-	 * alone on a second line. Balanced, the two lines run about even.
-	 */
 	.schedule {
 		color: var(--color-silver);
 		font-size: var(--step--1);
@@ -372,13 +324,6 @@ const showNextDoor =
 		text-wrap: balance;
 	}
 
-	/*
-	 * When the next door opens, read top down as a sentence: the label,
-	 * the moment in the display face, and the clock that counts to it.
-	 * The moment is a step under the series name, so the two never read
-	 * as a pair of headlines. The label's and the moment's line boxes are
-	 * trimmed, so the stack space is the visible gap between their texts.
-	 */
 	.next-door {
 		--stack-space: var(--space-2xs);
 		margin: 0;
@@ -403,21 +348,10 @@ const showNextDoor =
 		color: var(--color-cream);
 	}
 
-	/*
-	 * The link to the door that is opening takes the moment's place. A
-	 * pill is a raised face, not a line of text, so it stands a step
-	 * further from the label than the moment's text does.
-	 */
 	.next-door-open {
 		margin-block-start: var(--space-xs);
 	}
 
-	/*
-	 * The clock supports the moment, in the schedule line's type. It keeps
-	 * that line's size and leading untrimmed, so where the hero's two
-	 * columns sit side by side on one bottom edge, its baseline is the
-	 * schedule's. It ticks, so its figures share one width and hold still.
-	 */
 	.next-door-clock {
 		color: var(--color-silver);
 		font-size: var(--step--1);
@@ -425,12 +359,6 @@ const showNextDoor =
 		font-variant-numeric: tabular-nums;
 	}
 
-	/*
-	 * The sign-off, a line in the display face at the size of the moment
-	 * in the stat above, which it answers. The moment itself takes the
-	 * same cream. Its line box is trimmed, so the page's padding below is
-	 * measured from the text.
-	 */
 	.sign-off {
 		--stack-space: var(--space-s);
 	}
@@ -444,18 +372,15 @@ const showNextDoor =
 		text-wrap: balance;
 	}
 
-	/* The moment never splits across lines, so it reads as one time. */
 	.sign-off-when {
 		color: var(--color-cream);
 		white-space: nowrap;
 	}
 
-	/* One unified printed calendar sheet holding all 25 doors. */
 	.calendar-board {
 		--box-padding: var(--space-m);
 		--box-border-width: var(--border-medium);
 		--stack-space: var(--space-m);
-		/* The widest the door grid inside gets: the page less padding and border. */
 		--board-inner: calc(
 			var(--page-max) -
 			2 *
@@ -463,7 +388,6 @@ const showNextDoor =
 		);
 
 		border-color: color-mix(in oklch, var(--color-silver) 22%, transparent);
-		/* Concentric with the doors in its bottom corners. */
 		border-radius: calc(
 			var(--door-radius) +
 			var(--box-padding) +
@@ -476,13 +400,6 @@ const showNextDoor =
 		);
 	}
 
-	/*
-	 * The board's heading on a row of dots. The font size is set here, on
-	 * the element whose padding subtracts --half-leading, so the token
-	 * resolves for the text it trims. Uppercase has no descenders, so the
-	 * dots sit --space-xs below the baseline. The dots run the board's full
-	 * width, past the measure that caps text blocks.
-	 */
 	.board-title {
 		--dot: calc(var(--border-medium) * 1.25);
 
@@ -502,20 +419,6 @@ const showNextDoor =
 			center bottom / calc(var(--dot) * 2.5) var(--dot) round no-repeat;
 	}
 
-	/*
-	 * The 25 doors fill a 5 × 5 sheet at full width. --door-min puts
-	 * --board-inner halfway between fitting five and six doors a row,
-	 * (width + gap) / (min + gap) = 5.5, so rounding can never tip the
-	 * count. Narrower, the rows drop to 4, 3 and 2 doors on their own.
-	 * They stop at two, half the sheet less the gap: one door a row would
-	 * turn a phone's calendar into a list 25 panels long.
-	 *
-	 * It is a Cluster, not a Grid: every door grows from --door-min to
-	 * share its row, which in a full row is the same as equal columns.
-	 * In 4, 3 or 2 a row, 25 leaves door 25 alone in the last row, and
-	 * there it grows to the sheet's full width, so the calendar ends on
-	 * the finale instead of on a gap. In 5 a row it ends on a full row.
-	 */
 	.doors-grid {
 		--cluster-space: var(--space-s);
 		--cluster-align: stretch;
@@ -532,16 +435,6 @@ const showNextDoor =
 		padding: 0;
 	}
 
-	/*
-	 * A door is a 4:5 panel. In fewer, wider columns it keeps the height
-	 * it has at the full five-column width, so the sheet does not grow
-	 * tall. A narrower door, two across a phone, stays 4:5 of its own
-	 * width. The slot is a flex row, so the door stretches to fill it,
-	 * and a door with more to say still grows past the panel.
-	 *
-	 * The height is held by a strut: an empty first item, which can read
-	 * the slot's width as 100cqi because the slot is its query container.
-	 */
 	.door-slot {
 		--door-inline-size: calc(
 			(var(--board-inner) - 4 * var(--cluster-space)) /
