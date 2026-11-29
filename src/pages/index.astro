@@ -124,7 +124,7 @@ const showNextDoor =
 
 <Layout
 	title={`Advent of AI ${ADVENT_YEAR} — craftlions ai`}
-	description={`Advent of AI ${ADVENT_YEAR}: 25 practical AI engineering lessons from craftlions ai, one door for each day from December 1 to 25, opening at 00:00 UTC.`}
+	description={`Advent of AI ${ADVENT_YEAR}: ${TOTAL_DOORS} practical AI engineering lessons from craftlions ai, one door for each day from December 1 to ${TOTAL_DOORS}, opening at 00:00 UTC.`}
 >
 	<PillLink href="#today" class="skip-link">{skipLabel}</PillLink>
 
@@ -145,15 +145,15 @@ const showNextDoor =
 								<p class="schedule">
 									{nextUnlockDay === null ? (
 										<>
-											25 practical AI engineering lessons, free to read with no
-											sign&#8209;up. One door for each day of
-											Dec&nbsp;1&ndash;25.
+											{TOTAL_DOORS} practical AI engineering lessons, free to
+											read with no sign&#8209;up. One door for each day of
+											Dec&nbsp;1&ndash;{TOTAL_DOORS}.
 										</>
 									) : (
 										<>
-											25 practical AI engineering lessons, free to read with no
-											sign&#8209;up. A new door opens every day at
-											00:00&nbsp;UTC, Dec&nbsp;1&ndash;25.
+											{TOTAL_DOORS} practical AI engineering lessons, free to
+											read with no sign&#8209;up. A new door opens every day at
+											00:00&nbsp;UTC, Dec&nbsp;1&ndash;{TOTAL_DOORS}.
 										</>
 									)}
 								</p>

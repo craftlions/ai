@@ -5,6 +5,7 @@ import Arrow from "../components/Arrow.astro";
 import PillLink from "../components/PillLink.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Layout from "../layouts/Layout.astro";
+import { TOTAL_DOORS } from "../lib/advent";
 ---
 
 <Layout
@@ -23,7 +24,8 @@ import Layout from "../layouts/Layout.astro";
 			</p>
 
 			<p class="message">
-				There's no page at this address. All 25 doors are on the calendar.
+				There's no page at this address. All {TOTAL_DOORS} doors are on the
+				calendar.
 			</p>
 
 			<PillLink href="/" class="home-btn"><Arrow back /> All doors</PillLink>

@@ -21,8 +21,8 @@ short lesson, and leave. Each door records its own reading time.
 
 ## Product Purpose
 
-Advent of AI 2026 on craftlions.ai: 25 practical AI engineering lessons, one
-door a day, unlocking at 00:00 UTC from December 1 to 25.
+Advent of AI 2026 on craftlions.ai: 24 practical AI engineering lessons, one
+door a day, unlocking at 00:00 UTC from December 1 to 24.
 
 It serves three goals in a fixed order:
 
@@ -68,7 +68,7 @@ repo, so a door's title, summary and category cannot be read early.
 
 **Built**
 
-- 25 doors. Door 25 (Christmas Day) is the finale.
+- 24 doors. Door 24 (Christmas Eve) is the finale.
 - Each door has three states:
   - **past:** opened on an earlier day.
   - **today:** the door that opened today.
@@ -78,7 +78,7 @@ repo, so a door's title, summary and category cannot be read early.
   Markdown body with titled code blocks (Expressive Code).
 - Six fixed categories: prompting, agents, tooling, models, patterns, finale.
 - Today's door leads the calendar page. Before December 1 it counts down to
-  door 1, on December 25 it is the finale, and after the season it starts
+  door 1, on December 24 it is the finale, and after the season it starts
   the reader at door 1. The calendar below it is the archive.
 - A calendar status clock: the countdown to the next door.
 - An opt-in Jingle Bells soundtrack. It is a public-domain melody synthesized

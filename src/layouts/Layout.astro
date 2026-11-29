@@ -3,7 +3,7 @@ import "../styles/global.css";
 
 import { Font } from "astro:assets";
 import DevBar from "../components/DevBar.astro";
-import { getEffectiveAdventDate } from "../lib/advent";
+import { getEffectiveAdventDate, TOTAL_DOORS } from "../lib/advent";
 
 interface Props {
 	title: string;
@@ -16,7 +16,7 @@ const { title, description, ogTitle, ogDescription } = Astro.props;
 const effective = import.meta.env.DEV ? getEffectiveAdventDate() : undefined;
 const metaDescription =
 	description ??
-	"Advent of AI 2026: 25 practical AI engineering lessons from craftlions ai, one door for each day from December 1 to 25.";
+	`Advent of AI 2026: ${TOTAL_DOORS} practical AI engineering lessons from craftlions ai, one door for each day from December 1 to ${TOTAL_DOORS}.`;
 ---
 
 <html lang="en">

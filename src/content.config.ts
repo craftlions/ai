@@ -27,7 +27,7 @@ export type CategoryAccent = (typeof CATEGORY_ACCENT)[DoorCategory];
 const doors = defineCollection({
 	loader: glob({ pattern: "[0-9][0-9].md", base: "./src/content/doors" }),
 	schema: z.object({
-		day: z.number().int().min(1).max(25),
+		day: z.number().int().min(1).max(24),
 		title: z
 			.string()
 			.min(1)

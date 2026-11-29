@@ -3,7 +3,7 @@ import { devState } from "virtual:advent-dev-state";
 import { CATEGORY_ACCENT } from "../content.config";
 
 export const ADVENT_YEAR = 2026;
-export const TOTAL_DOORS = 25;
+export const TOTAL_DOORS = 24;
 
 const DAY_MS = 86_400_000;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;

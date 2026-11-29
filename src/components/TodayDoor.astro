@@ -37,7 +37,7 @@ const linkPrefix =
 		? ""
 		: props.state === "all-open"
 			? `Door ${props.day}: `
-			: `Door ${props.day}, ${isFinale ? "Christmas Day" : "today"}: `;
+			: `Door ${props.day}, ${isFinale ? "Christmas Eve" : "today"}: `;
 
 const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 	DOOR_CATEGORIES.filter((category) => category !== "finale"),
@@ -61,7 +61,7 @@ const topics = new Intl.ListFormat("en", { type: "disjunction" }).format(
 		{props.state === "today" ? (
 			<p class="with-icon today-caption">
 				<LiveDot />
-				{`${isFinale ? "Christmas Day" : "Today"} · ${props.category}`}
+				{`${isFinale ? "Christmas Eve" : "Today"} · ${props.category}`}
 			</p>
 		) : props.state === "all-open" ? (
 			<p class="today-caption">{`All ${props.openCount} open`}</p>
