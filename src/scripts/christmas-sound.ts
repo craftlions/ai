@@ -1,30 +1,15 @@
-/**
- * Jingle Bells (James Lord Pierpont, 1857, public domain), synthesized with
- * the Web Audio API: a glockenspiel melody, a soft bass and sleigh bells made
- * from filtered noise. No audio files.
- *
- * Nothing is created or played until start() runs. Browsers only let audio
- * start from a user gesture, so call it from a click handler.
- */
-
-// Tempo in eighth notes. The tune is 16 bars of 8 eighths and loops.
 const BPM = 126;
 const EIGHTH = 60 / BPM / 2;
 const STEPS = 16 * 8;
 
-// The scheduler wakes every INTERVAL ms and books the notes due in the next
-// LOOKAHEAD seconds on the audio clock, which keeps the timing exact even
-// when the main thread is busy.
 const LOOKAHEAD = 0.2;
 const INTERVAL = 50;
 
 const VOLUME = 0.5;
 const FADE = 0.15;
 
-/** A note as [MIDI pitch, length in eighths]. */
 type Note = readonly [pitch: number, length: number];
 
-// The chorus in C major, phrase by phrase. 72 is C5.
 const C = 72;
 const D = 74;
 const E = 76;
@@ -85,27 +70,25 @@ const melody = [
 	...oneHorseOpenSleigh,
 ];
 
-// Bass root and fifth for each bar, played on beats 1 and 3.
 const bass: readonly (readonly [number, number])[] = [
 	[48, 43],
 	[48, 43],
 	[48, 43],
-	[48, 43], // C
+	[48, 43],
 	[41, 48],
 	[48, 43],
 	[50, 45],
-	[43, 50], // F C D7 G7
+	[43, 50],
 	[48, 43],
 	[48, 43],
 	[48, 43],
-	[48, 43], // C
+	[48, 43],
 	[41, 48],
 	[48, 43],
 	[43, 50],
-	[48, 43], // F C G7 C
+	[48, 43],
 ];
 
-/** Indexes notes by the eighth they start on. */
 function byStep(notes: readonly Note[]) {
 	const map = new Map<number, Note>();
 	let step = 0;
@@ -117,7 +100,6 @@ function byStep(notes: readonly Note[]) {
 }
 const melodyAt = byStep(melody);
 
-// Glockenspiel bars ring at these inharmonic partials: [ratio, gain, decay].
 const BELL_PARTIALS = [
 	[1, 1, 1.4],
 	[2.76, 0.4, 0.6],
@@ -136,7 +118,6 @@ export function createChristmasSound() {
 	let step = 0;
 	let nextTime = 0;
 
-	/** One voice: an envelope from silence to peak and back. */
 	function envelope(
 		audio: AudioContext,
 		time: number,
@@ -197,7 +178,6 @@ export function createChristmasSound() {
 		});
 		const gain = envelope(audio, time, accent ? 0.16 : 0.08, 0.12);
 		source.connect(filter).connect(gain).connect(out);
-		// A random offset into the buffer makes every shake sound a bit different.
 		source.start(time, Math.random() * 0.8, 0.15);
 	}
 
@@ -222,8 +202,6 @@ export function createChristmasSound() {
 		}
 	}
 
-	// Pause the audio clock while the tab is hidden. The scheduler only books
-	// notes ahead of that clock, so the tune picks up where it left off.
 	function onVisibilityChange() {
 		if (!ctx || !timer) return;
 		if (document.hidden) void ctx.suspend();
@@ -234,10 +212,8 @@ export function createChristmasSound() {
 		if (timer) return;
 		if (!ctx) {
 			ctx = new AudioContext({ latencyHint: "interactive" });
-			// The compressor keeps chords and sleigh bells from clipping.
 			bus = new DynamicsCompressorNode(ctx);
 			bus.connect(ctx.destination);
-			// One second of white noise, the raw material for the sleigh bells.
 			noise = new AudioBuffer({
 				length: ctx.sampleRate,
 				sampleRate: ctx.sampleRate,
@@ -247,8 +223,6 @@ export function createChristmasSound() {
 		}
 		void ctx.resume();
 
-		// A fresh output per run. Notes booked by an earlier run stay
-		// connected to its old, disconnected output and are never heard.
 		output = new GainNode(ctx, { gain: 0 });
 		output.connect(bus ?? ctx.destination);
 		output.gain.linearRampToValueAtTime(VOLUME, ctx.currentTime + FADE);
@@ -275,7 +249,6 @@ export function createChristmasSound() {
 		setTimeout(
 			() => {
 				fading.disconnect();
-				// Suspend only if no new run started during the fade.
 				if (!timer) void audio.suspend();
 			},
 			FADE * 1000 + 50,

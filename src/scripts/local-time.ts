@@ -9,7 +9,6 @@ interface TimeOptions {
 	hourCycle?: HourCycle;
 }
 
-/** A moment's clock time, such as `19:00` or `7:00 PM`. */
 function formatTime(
 	date: Date,
 	{ timeZone, hourCycle = "h23" }: TimeOptions,
@@ -22,7 +21,6 @@ function formatTime(
 	}).format(date);
 }
 
-/** A moment's day, such as `Mon, Nov 30`. */
 function formatDay(date: Date, timeZone?: string): string {
 	return new Intl.DateTimeFormat("en", {
 		weekday: "short",
@@ -32,11 +30,6 @@ function formatDay(date: Date, timeZone?: string): string {
 	}).format(date);
 }
 
-/**
- * A moment as a short day and time, such as `Mon, Nov 30 · 19:00`. The
- * words are English like the page, while the clock can follow the reader's
- * own convention: `19:00` on a 24-hour clock, `7:00 PM` on a 12-hour one.
- */
 export function formatDayAndTime(
 	date: Date,
 	{ timeZone, hourCycle = "h23" }: TimeOptions,
@@ -44,23 +37,15 @@ export function formatDayAndTime(
 	return `${formatDay(date, timeZone)} · ${formatTime(date, { timeZone, hourCycle })}`;
 }
 
-/** The server's text for a moment: its UTC day and time. */
 export function formatUtcDayAndTime(iso: string): string {
 	return `${formatDayAndTime(new Date(iso), { timeZone: "UTC" })} UTC`;
 }
 
-/** The server's text for a moment inside a sentence: `on Sun, Dec 13 at 00:00 UTC`. */
 export function formatUtcPhrase(iso: string): string {
 	const date = new Date(iso);
 	return `on ${formatDay(date, "UTC")} at ${formatTime(date, { timeZone: "UTC" })} UTC`;
 }
 
-/**
- * A moment's day said the way a person would, counted in the reader's own
- * time zone: `Today`, `Tomorrow`, a weekday within the week, and the date
- * beyond it. Counted in UTC, "tomorrow" is wrong for much of the Americas
- * and Asia-Pacific, so only the reader's clock can say it.
- */
 function formatRelativeDay(
 	date: Date,
 	nowMs: number,
@@ -81,7 +66,6 @@ function formatRelativeDay(
 	return inSentence ? `on ${day}` : day;
 }
 
-/** The reader's clock: 12-hour or 24-hour, from their locale. */
 function readerHourCycle(): HourCycle {
 	const { hourCycle } = new Intl.DateTimeFormat(undefined, {
 		hour: "numeric",
@@ -89,23 +73,6 @@ function readerHourCycle(): HourCycle {
 	return hourCycle === "h11" || hourCycle === "h12" ? "h12" : "h23";
 }
 
-/**
- * Rewrites every `time[data-local-time]` in the reader's time zone. The
- * server renders the UTC moment, so the line is right without JavaScript.
- * The attribute's value picks the words:
- * - empty: the day and time, `Mon, Dec 14 · 1:00 AM your time`. A reader
- *   whose zone is UTC at that moment keeps the server's text.
- * - `time`: the clock time alone, `1:00 AM`, where the day goes without
- *   saying. A reader in UTC keeps the server's text here too.
- * - `relative`: the day as a person says it, `Tomorrow, 1:00 AM`. It is
- *   always rewritten, since the server cannot know the reader's today.
- *   `data-local-time-base` carries a simulated date in development.
- * - `phrase`: the same inside a sentence, `tomorrow at 1:00 AM` or
- *   `on Tuesday at 1:00 AM`, after the server's `on Sun, Dec 13 at 00:00 UTC`.
- *
- * A relative day goes stale at the reader's midnight, so those lines are
- * redrawn every minute and whenever the page is shown again.
- */
 export function showLocalTimes(): void {
 	const hourCycle = readerHourCycle();
 	const nodes = Array.from(

@@ -7,10 +7,6 @@ function pad2(n: number): string {
 	return String(n).padStart(2, "0");
 }
 
-/**
- * Formats a remaining duration as `HH:MM:SS` when under 24 hours,
- * or `Xd HH:MM:SS` when 1 or more days remain.
- */
 export function formatClockRemaining(msRemaining: number): string {
 	const clamped = Math.max(0, Math.floor(msRemaining / SECOND_MS) * SECOND_MS);
 	const days = Math.floor(clamped / DAY_MS);
@@ -21,22 +17,10 @@ export function formatClockRemaining(msRemaining: number): string {
 	return days > 0 ? `${days}d ${clock}` : clock;
 }
 
-/**
- * The clock's server-rendered text, shown until the script takes over.
- * `daysRemaining` counts calendar days to the target's date, so the time
- * left is more than `daysRemaining - 1` whole days and at most
- * `daysRemaining`; the whole-day part is `daysRemaining - 1`.
- */
 export function formatClockPlaceholder(daysRemaining: number): string {
 	return daysRemaining > 1 ? `${daysRemaining - 1}d --:--:--` : "--:--:--";
 }
 
-/**
- * Computes the effective "now" in UTC milliseconds.
- * When `simulatedDateIso` is set (dev bar or ADVENT_DATE override), uses that
- * calendar date combined with the real current UTC time-of-day so the HH:MM:SS
- * clock still ticks live every second.
- */
 export function effectiveNowMs(simulatedDateIso: string | null): number {
 	const realNow = new Date();
 	if (!simulatedDateIso) return realNow.getTime();
@@ -56,11 +40,6 @@ export function effectiveNowMs(simulatedDateIso: string | null): number {
 	);
 }
 
-/**
- * Shows a countdown group's finished parts in place of its pending ones,
- * or the other way round. The server renders the pending parts, so the
- * page reads as a countdown until a clock here says otherwise.
- */
 function setFinished(group: HTMLElement, finished: boolean): void {
 	if (group.hasAttribute("data-finished") === finished) return;
 	group.toggleAttribute("data-finished", finished);
@@ -76,26 +55,6 @@ function setFinished(group: HTMLElement, finished: boolean): void {
 	}
 }
 
-/**
- * Activates all `[data-countdown-target]` elements on the page.
- * Each element carries:
- * - `data-countdown-target`: ISO UTC timestamp (e.g. `2026-12-13T00:00:00Z`)
- * - `data-countdown-base` (optional): simulated `YYYY-MM-DD` date when not using system date
- * - `data-countdown-prefix` (optional): text prepended before the clock (e.g. `in `)
- * - `data-countdown-done` (optional): fallback text when timer hits 00:00:00
- *
- * A clock inside a `[data-countdown-group]` also finishes its group: at
- * zero, the group's `[data-countdown-pending]` parts hide and its
- * `[data-countdown-finished]` parts, rendered `hidden`, show. That is how a
- * page says a door is opening instead of holding a clock at zero, which
- * also covers a page loaded after its moment from a stale build or cache.
- *
- * A group that shows no clock names its moment itself, with
- * `data-countdown-until` and, in development, `data-countdown-base`.
- *
- * The clocks stop when the page is hidden for good or put in the
- * back/forward cache, and start again if it is shown from there.
- */
 export function startLiveCountdowns(): void {
 	const nodes = Array.from(
 		document.querySelectorAll<HTMLElement>("[data-countdown-target]"),
@@ -154,7 +113,6 @@ export function startLiveCountdowns(): void {
 	window.addEventListener("pageshow", (event) => {
 		if (event.persisted) start();
 	});
-	// A background tab's timers slow down, so catch up the moment it shows.
 	document.addEventListener("visibilitychange", () => {
 		if (document.visibilityState === "visible") update();
 	});
