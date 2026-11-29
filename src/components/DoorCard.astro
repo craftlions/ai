@@ -29,30 +29,32 @@ const props = Astro.props;
 	<a
 		href={getDoorPath(props.day)}
 		class:list={[
-			"stack",
+			"with-sidebar",
 			"door",
 			"door-locked",
 			{ "door-up-next": props.isUpNext },
 		]}
 		aria-label={`Door ${props.day}, ${props.isUpNext ? "up next" : "sealed"}, opens December ${props.day} at 00:00 UTC`}
 	>
-		<span class="cluster door-chips">
-			{props.isUpNext && <Chip tone="next">Up next</Chip>}
-		</span>
-
 		<span class="door-number" aria-hidden="true">
 			{props.day}
 		</span>
 
 		{props.isUpNext && (
-			<span class="door-foot">
-				{props.daysRemaining === 1 ? (
-					<time datetime={getDoorUnlockIso(props.day)} data-local-time="time">
-						00:00 UTC
-					</time>
-				) : (
-					`in ${props.daysRemaining} days`
-				)}
+			<span class="stack door-body">
+				<span class="cluster door-chips">
+					<Chip tone="next">Up next</Chip>
+				</span>
+
+				<span class="door-foot">
+					{props.daysRemaining === 1 ? (
+						<time datetime={getDoorUnlockIso(props.day)} data-local-time="time">
+							00:00 UTC
+						</time>
+					) : (
+						`in ${props.daysRemaining} days`
+					)}
+				</span>
 			</span>
 		)}
 	</a>
@@ -60,7 +62,7 @@ const props = Astro.props;
 	<a
 		href={getDoorPath(props.day)}
 		class:list={[
-			"stack",
+			"with-sidebar",
 			"door",
 			props.status === "today" ? "door-today" : "door-open",
 		]}
@@ -69,23 +71,25 @@ const props = Astro.props;
 		aria-label={`Door ${props.day}${props.status === "today" ? ", today" : ""}: ${props.title}`}
 		data-read-label={`Door ${props.day}${props.status === "today" ? ", today" : ""}, already read: ${props.title}`}
 	>
-		<span class="cluster door-chips">
-			{props.status === "today" ? (
-				<Chip tone="live">
-					<LiveDot />
-					Today
-				</Chip>
-			) : (
-				<Chip>{props.category}</Chip>
-			)}
-			{props.isPreview && <Chip tone="muted">Dev</Chip>}
-		</span>
-
 		<span class="door-number" aria-hidden="true">
 			{props.day}
 		</span>
 
-		<span class="door-title">{props.title}</span>
+		<span class="stack door-body">
+			<span class="cluster door-chips">
+				{props.status === "today" ? (
+					<Chip tone="live">
+						<LiveDot />
+						Today
+					</Chip>
+				) : (
+					<Chip>{props.category}</Chip>
+				)}
+				{props.isPreview && <Chip tone="muted">Dev</Chip>}
+			</span>
+
+			<span class="door-title">{props.title}</span>
+		</span>
 	</a>
 )}
 
@@ -96,9 +100,16 @@ const props = Astro.props;
 		--u: var(--border-thick);
 		--side: calc(var(--u) * 1.5);
 		--lift: 0px;
-		--stack-space: var(--space-xs);
+		--sidebar-space: var(--space-xs) var(--space-s);
+		--sidebar-width: 2ch;
+		--sidebar-content-min: clamp(
+			50%,
+			(100cqi - var(--doors-two-up)) *
+			999,
+			100%
+		);
 
-		container-type: inline-size;
+		align-content: flex-start;
 		inline-size: 100%;
 		padding: var(--p);
 		border: var(--door-border) solid transparent;
@@ -211,11 +222,13 @@ const props = Astro.props;
 		}
 	}
 
+	.door-body {
+		--stack-space: var(--space-xs);
+	}
+
 	.door-chips {
 		--cluster-space: var(--space-3xs);
 		--cluster-align: center;
-
-		min-block-size: var(--chip-block-size);
 	}
 
 	.door-number {
@@ -253,16 +266,7 @@ const props = Astro.props;
 		font-weight: 800;
 	}
 
-	@container (inline-size < 7em) {
-		.door-title {
-			font-size: var(--step--1);
-			hyphens: auto;
-			overflow-wrap: break-word;
-		}
-	}
-
 	.door-foot {
-		margin-block-start: auto;
 		font-size: var(--step--2);
 		font-weight: 800;
 		letter-spacing: var(--label-tracking);
