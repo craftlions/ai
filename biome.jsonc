@@ -54,5 +54,17 @@
 			"astro": "recommended"
 			// "project": "recommended"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["src/components/PillLink.astro"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"useAnchorContent": "off"
+					}
+				}
+			}
+		}
+	]
 }

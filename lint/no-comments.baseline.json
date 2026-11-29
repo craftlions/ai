@@ -10,7 +10,7 @@
 	"src/components/DevBar.astro": 5,
 	"src/components/DoorCard.astro": 12,
 	"src/components/LiveDot.astro": 2,
-	"src/components/PillLink.astro": 5,
+	"src/components/PillLink.astro": 4,
 	"src/components/ReadDoors.astro": 18,
 	"src/components/SiteHeader.astro": 1,
 	"src/components/SoundtrackToggle.astro": 4,
