@@ -22,6 +22,7 @@ import {
 	TOTAL_DOORS,
 } from "../../lib/advent";
 import { getOpenDoors } from "../../lib/doors";
+import { doorOgImage, sealedOgImage } from "../../lib/og";
 import { formatClockPlaceholder } from "../../scripts/live-countdown";
 import { formatUtcDayAndTime } from "../../scripts/local-time";
 
@@ -87,6 +88,7 @@ const Content = rendered?.Content;
 	<Layout
 		title={`Door ${props.day} — Advent of AI ${ADVENT_YEAR}`}
 		description={`Door ${props.day} of Advent of AI ${ADVENT_YEAR} opens December ${props.day} at 00:00 UTC. Every door holds a short, practical AI engineering lesson, free to read.`}
+		ogImage={sealedOgImage(props.day)}
 	>
 		<div class="cover page">
 			<div class="center shell">
@@ -154,6 +156,7 @@ const Content = rendered?.Content;
 		description={props.entry.data.summary}
 		ogTitle={`Door ${props.entry.data.day} — ${props.entry.data.title}`}
 		ogDescription={props.entry.data.summary}
+		ogImage={doorOgImage(props.entry.data.day, props.entry.data.title)}
 	>
 		<div class="cover page" data-accent={props.accent}>
 			<div class="center shell">

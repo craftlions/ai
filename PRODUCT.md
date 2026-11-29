@@ -84,6 +84,7 @@ repo, so a door's title, summary and category cannot be read early.
 - An opt-in Jingle Bells soundtrack. It is a public-domain melody synthesized
   with the Web Audio API, uses no audio files, and only plays after a press.
 - A 404 page.
+- Share images for the calendar and every door, open or sealed.
 - A dev-only tool to preview any date or unlock every door: the Dev Bar. It
   exists only in `astro dev`; production has no way to open a door early.
 - Astro 7 on Cloudflare Workers at craftlions.ai. Browser target is Baseline
@@ -129,7 +130,10 @@ not chosen.
   are visible here. Do not invent lesson titles or quote content.
 - **Logo:** `src/assets/logoWithText.svg`, and the wordmark cut from it,
   `src/assets/wordmark.svg`.
-- **No share image.** Pages set no `og:image` or `twitter:image`.
+- **Share images.** Takumi renders 1200×630 cards in the Worker at request
+  time: the calendar at `/og.png`, an open door at `/og/<n>.png`, and a
+  sealed door at `/og/sealed/<n>.png`, which shows only the number and the
+  unlock date.
 - **Seasonal favicon.** `public/favicon.svg` is the lion icon in a Santa hat
   for the advent season.
 - **Nothing else exists yet.** There are no testimonials, subscriber or
