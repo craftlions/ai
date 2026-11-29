@@ -24,6 +24,7 @@ import {
 } from "../../lib/advent";
 import { getOpenDoors } from "../../lib/doors";
 import { doorOgImage, sealedOgImage } from "../../lib/og";
+import { sitePath } from "../../lib/paths";
 import { formatClockPlaceholder } from "../../scripts/live-countdown";
 import { formatUtcDayAndTime } from "../../scripts/local-time";
 
@@ -228,7 +229,7 @@ const creditParts = new Intl.ListFormat("en", { type: "conjunction" })
 									<div class="pager-spacer" aria-hidden="true" />
 								)}
 
-								<PillLink href="/" class="pager-all">
+								<PillLink href={sitePath()} class="pager-all">
 									All doors
 								</PillLink>
 

@@ -25,6 +25,7 @@ const cssTarget = Object.entries(targets).flatMap(([browser, version]) => {
 
 export default defineConfig({
 	site: "https://craftlions.ai",
+	base: "/2026",
 	adapter: cloudflare({
 		imageService: { build: "compile", runtime: "cloudflare-binding" },
 	}),

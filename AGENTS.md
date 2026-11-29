@@ -17,10 +17,16 @@ is the only source of build targets.
 - Read doors only through `getOpenDoors()` in `src/lib/doors.ts`. A page that
   shows doors sets `export const prerender = false`.
 - No production clock override. The Dev Bar is dev only.
-- A door's images are public under `/_astro/` before the door opens.
+- A door's images are public under `/2026/_astro/` before the door opens.
 - Share images render on demand in `src/lib/og-card.ts`. `/og/<n>.png`
   reads its door through `getOpenDoors()` and 404s while it is sealed. The
   sealed card shows only the number and the unlock date.
+
+## Paths
+
+- The site lives under Astro's `base: "/2026"`. Build every internal URL with
+  `sitePath()` from `src/lib/paths.ts`, never a bare `/`. The Worker
+  redirects any path outside the base into it.
 
 ## CSS
 

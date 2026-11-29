@@ -6,6 +6,7 @@ import {
 	getNaturalUnlockedDay,
 	TOTAL_DOORS,
 } from "../lib/advent";
+import { sitePath } from "../lib/paths";
 
 interface Props {
 	effective: EffectiveAdventDate;
@@ -121,7 +122,7 @@ const presets = [
 					<span class="sr-only">Jump to page</span>
 					<select class="dev-input dev-select" id="dev-jump">
 						<option value="">Jump to&hellip;</option>
-						<option value="/">Calendar (/)</option>
+						<option value={sitePath()}>Calendar</option>
 						{days.map((day) => (
 							<option value={getDoorPath(day)}>
 								{`Day ${day}${day > visibleUnlocked ? " (locked)" : ""}`}

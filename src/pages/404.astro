@@ -6,6 +6,7 @@ import PillLink from "../components/PillLink.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Layout from "../layouts/Layout.astro";
 import { TOTAL_DOORS } from "../lib/advent";
+import { sitePath } from "../lib/paths";
 ---
 
 <Layout
@@ -28,7 +29,9 @@ import { TOTAL_DOORS } from "../lib/advent";
 				calendar.
 			</p>
 
-			<PillLink href="/" class="home-btn"><Arrow back /> All doors</PillLink>
+			<PillLink href={sitePath()} class="home-btn"
+				><Arrow back /> All doors</PillLink
+			>
 		</main>
 	</div>
 </Layout>

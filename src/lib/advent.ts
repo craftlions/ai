@@ -1,6 +1,7 @@
 import type { CategoryAccent, DoorCategory } from "../content.config";
 import { devState } from "virtual:advent-dev-state";
 import { CATEGORY_ACCENT } from "../content.config";
+import { sitePath } from "./paths";
 
 export const ADVENT_YEAR = 2026;
 export const TOTAL_DOORS = 24;
@@ -157,7 +158,7 @@ export function daysUntilDoor(
 }
 
 export function getDoorPath(doorDay: number): string {
-	return `/day/${doorDay}/`;
+	return sitePath(`/day/${doorDay}/`);
 }
 
 export function getDoorUnlockIso(doorDay: number, year = ADVENT_YEAR): string {

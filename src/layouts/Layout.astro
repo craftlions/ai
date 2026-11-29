@@ -6,6 +6,7 @@ import { Font } from "astro:assets";
 import DevBar from "../components/DevBar.astro";
 import { getEffectiveAdventDate, TOTAL_DOORS } from "../lib/advent";
 import { calendarOgImage, OG_HEIGHT, OG_WIDTH } from "../lib/og";
+import { sitePath } from "../lib/paths";
 
 interface Props {
 	title: string;
@@ -35,7 +36,7 @@ const metaDescription =
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="color-scheme" content="dark">
 		<meta name="theme-color" content="#0a0a0a">
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+		<link rel="icon" type="image/svg+xml" href={sitePath("/favicon.svg")}>
 		<title>{title}</title>
 		<meta name="description" content={metaDescription}>
 

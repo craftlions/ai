@@ -49,7 +49,7 @@ repo, so a door's title, summary and category cannot be read early.
 - **The December ritual.** One visit per day, triggered by the unlock. Doors
   open at 00:00 UTC, which is the previous afternoon or evening in the
   Americas and the morning in Asia-Pacific.
-- **Sharing single doors.** Each lesson has its own URL at `/day/<n>`. A link
+- **Sharing single doors.** Each lesson has its own URL at `/2026/day/<n>`. A link
   to a door that has not opened shows a sealed view with a countdown.
 - **Request-time unlocks.** The calendar and door pages render on demand in
   the Worker, which checks the UTC time of each request. A door opens at
@@ -136,9 +136,9 @@ not chosen.
 - **Logo:** `src/assets/logoWithText.svg`, and the wordmark cut from it,
   `src/assets/wordmark.svg`.
 - **Share images.** Takumi renders 1200×630 cards in the Worker at request
-  time: the calendar at `/og.png`, an open door at `/og/<n>.png`, and a
-  sealed door at `/og/sealed/<n>.png`, which shows only the number and the
-  unlock date.
+  time: the calendar at `/2026/og.png`, an open door at `/2026/og/<n>.png`,
+  and a sealed door at `/2026/og/sealed/<n>.png`, which shows only the
+  number and the unlock date.
 - **Seasonal favicon.** `public/favicon.svg` is the lion icon in a Santa hat
   for the advent season.
 - **Nothing else exists yet.** There are no testimonials, subscriber or

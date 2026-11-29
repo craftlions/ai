@@ -1,5 +1,6 @@
 ---
 import Logo from "../assets/wordmark.svg";
+import { sitePath } from "../lib/paths";
 import Arrow from "./Arrow.astro";
 import PillLink from "./PillLink.astro";
 
@@ -11,7 +12,11 @@ const { showBackLink = false } = Astro.props;
 ---
 
 <header class="cluster masthead">
-	<a href="/" class="brand" aria-label="craftlions ai — Advent of AI home">
+	<a
+		href={sitePath()}
+		class="brand"
+		aria-label="craftlions ai — Advent of AI home"
+	>
 		<Logo class="logo" role="img" aria-label="craftlions ai" />
 	</a>
 
@@ -19,7 +24,7 @@ const { showBackLink = false } = Astro.props;
 		<slot name="actions" />
 
 		{showBackLink && (
-			<PillLink href="/">
+			<PillLink href={sitePath()}>
 				<Arrow back /> All doors
 			</PillLink>
 		)}
