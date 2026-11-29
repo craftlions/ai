@@ -10,10 +10,9 @@ interface Props {
 	description?: string;
 	ogTitle?: string;
 	ogDescription?: string;
-	ogImage?: string;
 }
 
-const { title, description, ogTitle, ogDescription, ogImage } = Astro.props;
+const { title, description, ogTitle, ogDescription } = Astro.props;
 const effective = import.meta.env.DEV ? getEffectiveAdventDate() : undefined;
 const metaDescription =
 	description ??
@@ -34,22 +33,12 @@ const metaDescription =
 		<meta property="og:type" content="website">
 		<meta property="og:title" content={ogTitle ?? title}>
 		<meta property="og:description" content={ogDescription ?? metaDescription}>
-		<meta
-			property="og:image"
-			content={ogImage ??
-				"https://craftlions.ai/craftlions_ai_bench_dark_og.png"}
-		>
 
-		<meta name="twitter:card" content="summary_large_image">
+		<meta name="twitter:card" content="summary">
 		<meta property="twitter:domain" content="craftlions.ai">
 		<meta property="twitter:url" content={Astro.url.href}>
 		<meta name="twitter:title" content={ogTitle ?? title}>
 		<meta name="twitter:description" content={ogDescription ?? metaDescription}>
-		<meta
-			name="twitter:image"
-			content={ogImage ??
-				"https://craftlions.ai/craftlions_ai_bench_dark_og.png"}
-		>
 
 		<Font cssVariable="--font-inter" preload />
 		<Font cssVariable="--font-rubik" preload />

@@ -129,9 +129,7 @@ not chosen.
   are visible here. Do not invent lesson titles or quote content.
 - **Logo:** `src/assets/logoWithText.svg`, and the wordmark cut from it,
   `src/assets/wordmark.svg`.
-- **Wrong share image.** The default social image is
-  `public/craftlions_ai_bench_dark_og.png`. It is left over from the removed
-  bench page ("Bench AI. With style.") and does not describe Advent of AI.
+- **No share image.** Pages set no `og:image` or `twitter:image`.
 - **Seasonal favicon.** `public/favicon.svg` is the lion icon in a Santa hat
   for the advent season.
 - **Nothing else exists yet.** There are no testimonials, subscriber or
