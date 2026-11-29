@@ -1,19 +1,3 @@
-/*
- * Layout primitives from Every Layout (every-layout.dev). Each one solves a
- * single layout problem intrinsically: it reacts to its content and the space
- * it gets, without viewport breakpoints. Compose them by nesting, or by
- * putting several on one element.
- *
- * Every primitive declares its props as custom properties on itself, with a
- * default from the Utopia scale. Configure an instance by setting the prop on
- * the same element, in a scoped style or a style attribute. Values set on an
- * ancestor do not leak into nested primitives, because each primitive resets
- * its own props.
- *
- * global.css imports this file into the layout layer.
- */
-
-/* Stack: vertical flow with even space between children. */
 .stack {
 	--stack-space: var(--space-m);
 
@@ -27,10 +11,6 @@
 	}
 }
 
-/*
- * Box: padding and a border around content. The transparent outline shows up
- * in forced colors mode, where backgrounds are removed.
- */
 .box {
 	--box-padding: var(--space-m);
 	--box-border-width: var(--border-thin);
@@ -41,11 +21,6 @@
 	outline-offset: calc(var(--box-border-width) * -1);
 }
 
-/*
- * Center: a horizontally centered column no wider than --center-max, with at
- * least --center-gutters on either side. Add .intrinsic to also center the
- * children by their own content width.
- */
 .center {
 	--center-max: var(--measure);
 	--center-gutters: 0;
@@ -62,7 +37,6 @@
 	}
 }
 
-/* Cluster: inline items that wrap as space runs out. */
 .cluster {
 	--cluster-space: var(--space-s);
 	--cluster-justify: flex-start;
@@ -75,11 +49,6 @@
 	align-items: var(--cluster-align);
 }
 
-/*
- * Cover: at least --cover-min-block-size tall, with the .centered child in the
- * middle of the space the other children leave. Children before it stay at
- * the top, children after it at the bottom.
- */
 .cover {
 	--cover-space: var(--space-m);
 	--cover-min-block-size: 100dvh;
@@ -99,10 +68,6 @@
 	}
 }
 
-/*
- * Icon: an icon as tall as the capital letters next to it. Inside .with-icon,
- * --icon-space replaces the word space between icon and text.
- */
 .icon {
 	inline-size: 1cap;
 	block-size: 1cap;
@@ -116,13 +81,6 @@
 	gap: var(--icon-space);
 }
 
-/*
- * Switcher: children side by side while the container is at least
- * --switcher-threshold wide, and all stacked below it. Each child's basis
- * is far below zero above the threshold and far above the container's width
- * below it, so the switch needs no query. A child with its own flex value
- * opts out and keeps its width.
- */
 .switcher {
 	--switcher-threshold: var(--measure);
 	--switcher-space: var(--space-m);
@@ -137,10 +95,6 @@
 	}
 }
 
-/*
- * Frame: a box at the aspect ratio --frame-n / --frame-d with its content
- * centered. Media inside fill it and are cropped to fit.
- */
 .frame {
 	--frame-n: 16;
 	--frame-d: 9;
@@ -158,15 +112,10 @@
 	}
 }
 
-/* Container: a query container for @container rules on its descendants. */
 .container {
 	container-type: inline-size;
 }
 
-/*
- * Grid: auto-fitting columns at least --grid-min wide, never overflowing on
- * narrow viewports. Purely intrinsic, no viewport media queries.
- */
 .grid {
 	--grid-min: 14rem;
 	--grid-space: var(--space-m);

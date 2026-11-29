@@ -1,14 +1,7 @@
-/*
- * Site-wide styles: layer order, design tokens, a small element reset, page
- * defaults and the layout primitives from layout.css. Component styles live
- * in each component's scoped <style> block. Those stay unlayered, so they
- * always win over these layers.
- */
 @layer reset, theme, base, layout;
 @import "./layout.css" layer(layout);
 
 @layer reset {
-	/* Sizes include padding and border, so boxes never outgrow what they get. */
 	*,
 	*::before,
 	*::after {
@@ -23,11 +16,6 @@
 		display: block;
 	}
 
-	/*
-	 * Hidden means hidden, even on an element a layout primitive displays
-	 * as flex or grid. An important declaration in this first layer still
-	 * wins over every normal one after it.
-	 */
 	[hidden]:not([hidden="until-found"]) {
 		display: none !important;
 	}
@@ -46,26 +34,8 @@
 
 @layer theme {
 	:root {
-		/* The site is dark only, like the live dashboard its look follows. */
 		color-scheme: dark;
 
-		/*
-		 * Palette: near-black paper, off-white ink and pastel highlights, after
-		 * the bfcm.shopify.com live dashboard. Each pastel has a dark partner
-		 * for text on top of it.
-		 *
-		 * These values are set by contrast, since small uppercase labels sit
-		 * on them and need 4.5:1:
-		 * - indigo is as light as it can be with ink on it (4.75:1).
-		 *   indigo-deep, the side of a pressed indigo face, stays the same
-		 *   11.3% lightness under it.
-		 *
-		 * Red means now, so the category pastels keep away from it: each one
-		 * stands at least 0.14 from every other color here in OKLab, and at
-		 * least 0.18 from red. Sky took the place of an orange 0.05 from red,
-		 * and coral keeps its hue a step lighter, 0.19 from red where it was
-		 * 0.09. Each dark partner reads at 7.5:1 or more on its pastel.
-		 */
 		--color-paper: oklch(14.5% 0 none);
 		--color-ink: oklch(97.6% 0.003 106.4);
 		--color-gray: oklch(64% 0 none);
@@ -83,60 +53,25 @@
 		--color-coral: oklch(80% 0.105 33);
 		--color-red: oklch(64.3% 0.202 28.3);
 
-		/* Semantic colors */
 		--color-bg: var(--color-paper);
 		--color-fg: var(--color-ink);
 		--color-fg-muted: var(--color-gray);
 		--color-rule: var(--color-silver);
 		--color-focus: var(--color-purple);
 		--color-live: var(--color-red);
-		/* Text on the live red: paper (5.4:1), since ink reaches only 3.4:1. */
 		--color-on-live: var(--color-paper);
 
-		/*
-		 * Accent: a door category's pastel and the dark partner that reads on
-		 * top of it. [data-accent] below picks the pair for an element and
-		 * everything inside it.
-		 */
 		--accent: var(--color-purple);
 		--on-accent: var(--color-plum);
 
-		/*
-		 * Typography. Astro's <Font> defines --font-inter and --font-rubik,
-		 * fallbacks included. Rubik sets the big numbers and the display
-		 * headings, Inter the rest. Only Rubik's ExtraBold is loaded: its
-		 * softened corners match the rounded, pressable faces of the doors
-		 * and pills, and it has tabular figures for the clocks.
-		 */
 		--font-sans: var(--font-inter);
 		--font-display: var(--font-rubik);
 		--font-display-weight: 800;
 
-		/*
-		 * Display leading, for a Rubik heading that may wrap. Its capitals
-		 * stand 0.70em and its descenders hang 0.22em, so 1.08 leaves 0.16em
-		 * between a descender and the capitals of the next line: tight, as
-		 * display type wants, without touching.
-		 */
 		--leading-display: 1.08;
 
-		/*
-		 * Labels are Inter capitals at weight 800. Capitals are spaced to sit
-		 * among lowercase letters, so a word set in capitals alone needs a
-		 * little air between them. Every label, chip, pill and button takes
-		 * the same tracking, so the role reads as one.
-		 */
 		--label-tracking: 0.04em;
 
-		/*
-		 * Fluid type and space scales from Utopia. Each value grows linearly
-		 * with the viewport between 320px and 1240px and holds still outside
-		 * that range. The rem parts keep the user's font size setting in play.
-		 * Regenerate the block from the links instead of editing values by hand.
-		 *
-		 * Type: 16px at a 1.2 ratio up to 20px at a 1.25 ratio.
-		 * @link https://utopia.fyi/type/calculator?c=320,16,1.2,1240,20,1.25,8,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
-		 */
 		--step--2: clamp(0.6944rem, 0.6577rem + 0.1836vi, 0.8rem);
 		--step--1: clamp(0.8333rem, 0.7754rem + 0.2899vi, 1rem);
 		--step-0: clamp(1rem, 0.913rem + 0.4348vi, 1.25rem);
@@ -149,11 +84,6 @@
 		--step-7: clamp(3.5832rem, 2.7563rem + 4.1344vi, 5.9605rem);
 		--step-8: clamp(4.2998rem, 3.2039rem + 5.4796vi, 7.4506rem);
 
-		/*
-		 * Space: multiples of 16px up to multiples of 20px. One-up pairs such
-		 * as --space-s-m and the custom --space-s-l pair change faster.
-		 * @link https://utopia.fyi/space/calculator?c=320,16,1.2,1240,20,1.25,8,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12
-		 */
 		--space-3xs: clamp(0.25rem, 0.2283rem + 0.1087vi, 0.3125rem);
 		--space-2xs: clamp(0.5rem, 0.4565rem + 0.2174vi, 0.625rem);
 		--space-xs: clamp(0.75rem, 0.6848rem + 0.3261vi, 0.9375rem);
@@ -173,38 +103,17 @@
 		--space-2xl-3xl: clamp(4rem, 2.7826rem + 6.087vi, 7.5rem);
 		--space-s-l: clamp(1rem, 0.4783rem + 2.6087vi, 2.5rem);
 
-		/*
-		 * Optical metrics. A line box is taller than the capitals in it. The
-		 * half-leading is the empty band above the cap height and below the
-		 * baseline, taking the capitals as centered in the line box, as in
-		 * most UI fonts. Add it to inline padding so text gets the same
-		 * visible space on every side: px = py + (1lh - 1cap) / 2. Subtract it
-		 * to trim a line box down to its capitals. The units resolve on the
-		 * element that uses the token, so it fits any font size and line height.
-		 */
 		--half-leading: calc((1lh - 1cap) / 2);
 
-		/* The measure axiom: no line of text runs longer than this. */
 		--measure: 60ch;
 
-		/*
-		 * Column widths: the calendar page, and the narrow column of a short
-		 * message such as a sealed door or a 404.
-		 */
 		--page-max: 72rem;
 		--message-max: 36rem;
 
-		/* Border widths, kept in pixels for the pixel-art edges. */
 		--border-thin: 1px;
 		--border-medium: 2px;
 		--border-thick: 4px;
 
-		/*
-		 * Chips: small uppercase labels, set at --chip-size with a line height
-		 * of 1 and a thin border. That makes a chip's height known anywhere:
-		 * one line plus the block padding and the border on both sides. Its
-		 * corner radius is its block padding.
-		 */
 		--chip-size: var(--step--2);
 		--chip-py: calc(var(--chip-size) * 0.35);
 		--chip-block-size: calc(
@@ -213,11 +122,6 @@
 			(var(--chip-py) + var(--border-thin))
 		);
 
-		/*
-		 * Doors. A chip sits in a door's corner, so the door's radius is the
-		 * chip's plus the door's padding and border between them: the two
-		 * corners share a center. A box around doors adds its own the same way.
-		 */
 		--door-padding: var(--space-s);
 		--door-border: var(--border-medium);
 		--door-radius: calc(
@@ -226,11 +130,9 @@
 			var(--door-border)
 		);
 
-		/* Corner radii. The pill radius rounds any box into a capsule. */
 		--radius-s: 0.375em;
 		--radius-pill: 100vmax;
 
-		/* Motion */
 		--ease: cubic-bezier(0.4, 0, 0.2, 1);
 		--duration: 150ms;
 	}
@@ -281,15 +183,10 @@
 		font-size: var(--step-0);
 	}
 
-	/* Text blocks follow the measure axiom wherever they appear. */
 	:where(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
 		max-inline-size: var(--measure);
 	}
 
-	/*
-	 * Line breaks: a heading balances its lines, and running text avoids a
-	 * lone word on its last line. Browsers without them keep the default.
-	 */
 	:where(h1, h2, h3, h4, h5, h6) {
 		text-wrap: balance;
 	}
@@ -298,16 +195,11 @@
 		text-wrap: pretty;
 	}
 
-	/*
-	 * Selected text takes the accent pair of where it sits: a lesson's
-	 * category color, or the site's purple elsewhere.
-	 */
 	::selection {
 		background-color: var(--accent);
 		color: var(--on-accent);
 	}
 
-	/* Visually hidden text kept accessible to screen readers. */
 	.sr-only {
 		position: absolute;
 		inline-size: 1px;

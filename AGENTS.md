@@ -17,8 +17,11 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
 - Component styles go in the component's scoped `<style>` block and stay
   unlayered, so they win over the global layers.
 - Size type with the fluid `--step-*` tokens and spacing with the fluid
-  `--space-*` tokens. They come from Utopia; regenerate them from the links in
-  `global.css` instead of editing values. Fixed pixels are only for the
+  `--space-*` tokens. They come from Utopia; regenerate them from the
+  [type](https://utopia.fyi/type/calculator?c=320,16,1.2,1240,20,1.25,8,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12)
+  and
+  [space](https://utopia.fyi/space/calculator?c=320,16,1.2,1240,20,1.25,8,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12)
+  calculators instead of editing values. Fixed pixels are only for the
   `--border-*` widths and offsets tied to them.
 - Build layout from the Every Layout primitives in `layout.css` (Stack, Box,
   Center, Cluster, Cover, Icon, Switcher, Frame, Container, Grid) rather than
