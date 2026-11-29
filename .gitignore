@@ -6,6 +6,9 @@ dist/
 .cloudflare/
 .wrangler/
 
+# door lessons; the repo is public, so they live in a private checkout here
+src/content/doors/
+
 # dependencies
 node_modules/
 
