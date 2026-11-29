@@ -1,12 +1,5 @@
 ---
 interface Props {
-	/**
-	 * accent: the accent pair of the nearest [data-accent].
-	 * outline: ink text in an accent border.
-	 * live: red, reserved for "now".
-	 * next: the sealed door that opens next.
-	 * muted: dev-only labels.
-	 */
 	tone?: "accent" | "outline" | "live" | "next" | "muted";
 }
 
@@ -16,15 +9,6 @@ const { tone = "accent" } = Astro.props;
 <span class="box with-icon chip" data-tone={tone}><slot /></span>
 
 <style>
-	/*
-	 * A small uppercase label. Its size comes from the --chip-* tokens in
-	 * global.css, so the boxes around a chip can derive from its height and
-	 * radius. The inline padding adds the half-leading, so the capitals get
-	 * the same visible space on all four sides, and the radius is the block
-	 * padding. Every tone has the border, so every chip is the same height.
-	 * A live dot on a chip takes the chip's ink, since the chip itself may
-	 * be the live red.
-	 */
 	.chip {
 		--py: var(--chip-py);
 		--live-dot-color: currentColor;

@@ -144,24 +144,14 @@ const presets = [
 </aside>
 
 <style>
-	/* Docked in the bottom-right corner so centered page actions stay unobstructed. */
 	.dev-dock {
 		position: fixed;
 		z-index: 1000;
 		inset-block-end: var(--space-s);
 		inset-inline-end: var(--space-s);
-		/*
-		 * Keep the same inset on the other side. A fixed box's 100% is the
-		 * viewport without its scrollbar, which 100vi would include.
-		 */
 		max-inline-size: calc(100% - 2 * var(--space-s));
 	}
 
-	/*
-	 * Strictly monochrome grey so the dev bar never competes with site
-	 * semantics. The controls in the top corners share --control-r, so the
-	 * panel's radius adds its padding and border to stay concentric.
-	 */
 	.dev-panel {
 		--p: var(--space-xs);
 		--control-r: 0.3em;
@@ -369,18 +359,14 @@ const presets = [
 			}
 			try {
 				sessionStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0");
-			} catch {
-				// Ignore storage failures in restricted contexts.
-			}
+			} catch {}
 		}
 
 		try {
 			if (sessionStorage.getItem(STORAGE_KEY) === "1") {
 				setCollapsed(true);
 			}
-		} catch {
-			// Ignore storage failures.
-		}
+		} catch {}
 
 		collapseButton?.addEventListener("click", () => {
 			setCollapsed(!dock.hasAttribute("data-collapsed"));

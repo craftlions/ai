@@ -1,11 +1,9 @@
 ---
 interface Props {
-	/** Point back, toward the start of the line, as in "← All doors". */
 	back?: boolean;
 	class?: string;
 }
 
-// Passing class on lets a parent's scoped styles move the arrow.
 const { back = false, class: className } = Astro.props;
 ---
 
@@ -20,24 +18,6 @@ const { back = false, class: className } = Astro.props;
 </svg>
 
 <style>
-	/*
-	 * An arrow drawn as a glyph of Inter would be. The Inter subset the site
-	 * loads has no arrows, so a typed → falls back to a thin system arrow
-	 * beside heavy capitals. The drawing is in Inter's own units, 2048 to
-	 * the em:
-	 *
-	 * - The box is one em wide and one cap height (1490) tall. On the
-	 *   baseline its middle is the middle of the capitals, which suits the
-	 *   uppercase labels it sits in.
-	 * - Each side keeps 116 units, the side bearing of Inter's straight
-	 *   capitals at weight 800, so a word space before it looks like one.
-	 * - The stroke is 288 units, the crossbar of Inter's H at weight 800,
-	 *   the weight of every label the arrow sits in.
-	 * - The head's arms run at 45°. With their flat ends they reach exactly
-	 *   from the baseline to the cap height, so each arm spans
-	 *   745 - 144 sin 45° from the shaft. The mitred tip pokes 144 / sin 45°
-	 *   past its point, so the point sits that far inside the ink's edge.
-	 */
 	.arrow {
 		display: inline-block;
 		inline-size: 1em;

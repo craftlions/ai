@@ -10,10 +10,6 @@ import LiveDot from "./LiveDot.astro";
 	aria-label="Play Jingle Bells"
 >
 	<span class="sound-disc" aria-hidden="true">
-		<!--
-			Play triangle centered on its centroid inside a circle of half the
-			disc's radius; pause bars span its inscribed rectangle.
-		-->
 		<svg class="sound-glyph" viewBox="0 0 48 48" aria-hidden="true">
 			<path class="glyph-play" d="M33 24 19.5 31.7942V16.2058Z" />
 			<g class="glyph-pause">
@@ -22,11 +18,6 @@ import LiveDot from "./LiveDot.astro";
 			</g>
 		</svg>
 	</span>
-	<!--
-		The button centers the disc; the label and dot share a baseline. The
-		name holds still and aria-pressed carries on and off, so a screen reader
-		never hears an action and a state that disagree.
-	-->
 	<span class="with-icon">
 		<span>Jingle Bells</span>
 		<LiveDot class="sound-live" />
@@ -34,20 +25,6 @@ import LiveDot from "./LiveDot.astro";
 </button>
 
 <style>
-	/*
-	 * Compact header soundtrack toggle. Indigo is reserved exclusively for
-	 * pressable controls; red live dot appears only while audio is live.
-	 *
-	 * Derived geometry:
-	 * - --py: padding around the disc, on all four sides: the label keeps
-	 *   the same distance as the edges do
-	 * - --disc: 1.5lh so the play disc stays compact in the header
-	 * - --pill: half total height (--py + --disc / 2)
-	 * - --curve: r(1 - pi/4) added on the end so the round cap has equal
-	 *   optical inset to a straight edge
-	 * - --lift: hover lifts the face by half the side and pressing sinks it
-	 *   by half
-	 */
 	.sound-toggle {
 		--py: 0.3em;
 		--u: var(--border-medium);
@@ -118,7 +95,6 @@ import LiveDot from "./LiveDot.astro";
 		stroke-width: 3;
 	}
 
-	/* The live dot shows only while the audio plays. */
 	.sound-toggle:not([data-playing]) .glyph-pause,
 	.sound-toggle[data-playing] .glyph-play,
 	.sound-toggle:not([data-playing]) .sound-live {

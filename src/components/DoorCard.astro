@@ -44,14 +44,6 @@ const props = Astro.props;
 			{props.day}
 		</span>
 
-		{/*
-			A sealed door's number is its date, so only the next door says when.
-			The live clock for it is on the page once, above. Day words like
-			"tomorrow" are counted in UTC and are wrong for much of the Americas
-			and Asia-Pacific, so the last day names the hour instead, in the
-			reader's own clock once the page's script has run. Days are spelled
-			out because a capital "3D" reads as three-dimensional.
-		*/}
 		{props.isUpNext && (
 			<span class="door-foot">
 				{props.daysRemaining === 1 ? (
@@ -99,27 +91,6 @@ const props = Astro.props;
 )}
 
 <style>
-	/*
-	 * Every door is a Stack of the same parts:
-	 *   chips: a row one chip tall, with or without a chip, so every big
-	 *          number sits level across a grid row
-	 *   number: the door number in the display face
-	 *   title: an open door's lesson title, as many lines as it needs
-	 *   foot: the next sealed door's opening, pushed to the bottom edge by
-	 *         an auto margin
-	 *
-	 * The whole door is the link, and its raised face says it presses, so
-	 * no door carries a Read label. A read door shows it by its color.
-	 *
-	 * Derived parameters:
-	 * - --p: interior inset
-	 * - --r: corner radius, concentric with the chip in the corner (see
-	 *   --door-radius in global.css)
-	 * - --u: thick-border extrusion unit
-	 * - --side: 3D extrusion depth derived from --u
-	 * - --lift: hover lifts the face by half the side and pressing sinks it
-	 *   by half, while the base stays put
-	 */
 	.door {
 		--p: var(--door-padding);
 		--r: var(--door-radius);
@@ -128,7 +99,6 @@ const props = Astro.props;
 		--lift: 0px;
 		--stack-space: var(--space-xs);
 
-		/* The title steps down in a narrow door, and the flap's eye is set in cqi. */
 		container-type: inline-size;
 		inline-size: 100%;
 		padding: var(--p);
@@ -152,10 +122,6 @@ const props = Astro.props;
 		}
 	}
 
-	/*
-	 * Sealed door: hatched dark paper with a perforated silver edge.
-	 * Silver only (never red). Readable door number and countdown.
-	 */
 	.door-locked {
 		border-style: dashed;
 		border-color: color-mix(in oklch, var(--color-silver) 38%, transparent);
@@ -179,7 +145,6 @@ const props = Astro.props;
 		}
 	}
 
-	/* Tomorrow's / next door: crisper silver perforation so "Up next" stands out. */
 	.door-up-next {
 		border-color: color-mix(in oklch, var(--color-silver) 78%, transparent);
 		background-color: color-mix(
@@ -190,10 +155,6 @@ const props = Astro.props;
 		color: var(--color-ink);
 	}
 
-	/*
-	 * Open past door: quiet dark card with a restrained category pastel accent
-	 * (chip + subtle bottom extrusion), giving lesson titles maximum clarity.
-	 */
 	.door-open {
 		--base: color-mix(in oklch, var(--accent) 55%, var(--color-paper));
 
@@ -223,16 +184,6 @@ const props = Astro.props;
 		}
 	}
 
-	/*
-	 * A door the reader has read stands open, like a door on a paper
-	 * calendar, and shows the picture behind it: the face takes the
-	 * category's pastel and the text its dark partner. The base under the
-	 * face keeps its color, so only the face changes. Over the month the
-	 * read doors fill the board with color, and a missed door stays dark.
-	 *
-	 * --face and --ink hold the pair where it resolves, so the parts below
-	 * can swap it without a custom property referring to itself.
-	 */
 	.door-open[data-read] {
 		--face: var(--accent);
 		--ink: var(--on-accent);
@@ -242,28 +193,6 @@ const props = Astro.props;
 		color: var(--ink);
 	}
 
-	/*
-	 * The first time the calendar shows a door the reader has read, the
-	 * door still looks shut: a flap in the unread face covers it and
-	 * carries only the number, as on a paper calendar. Once the door is in
-	 * view the flap swings toward the reader on its inline-start hinge and
-	 * shows the open face behind it. ReadDoors sets data-reveal to "shut",
-	 * then to "open", and removes it once the flap is gone.
-	 *
-	 * - The flap lies over the border box, so it matches the door exactly.
-	 * - Its number sits where the door's own number does: under the chips
-	 *   row and the stack space, trimmed by its half-leading. So the number
-	 *   holds still while the face changes around it.
-	 * - The eye sits six door widths away, 600cqi of the door's own width.
-	 *   Edge-on, the free edge is then a door width closer than the hinge
-	 *   and stands 6 / 5 as tall: it visibly comes forward, yet overhangs
-	 *   the door by only a tenth of its height at either end.
-	 * - The flap waits two beats of --duration, so the eye finds the shut
-	 *   door, plus --reveal-order beats when several doors open in the same
-	 *   view (ReadDoors spreads them over at most three). It swings for four
-	 *   beats, gathering speed like a flap pulled open, and leaves edge-on
-	 *   at 90°, where its back is hidden.
-	 */
 	@media (prefers-reduced-motion: no-preference) {
 		.door[data-reveal] {
 			position: relative;
@@ -312,10 +241,6 @@ const props = Astro.props;
 		}
 	}
 
-	/*
-	 * Today's door: unmistakable primary action — warm cream face with red
-	 * "now" extrusion and live badge.
-	 */
 	.door-today {
 		margin-block-end: var(--side);
 		border-color: var(--color-cream);
@@ -342,7 +267,6 @@ const props = Astro.props;
 		min-block-size: var(--chip-block-size);
 	}
 
-	/* Big door number trimmed by its half-leading for consistent row alignment. */
 	.door-number {
 		font-family: var(--font-display);
 		font-weight: var(--font-display-weight);
@@ -378,14 +302,6 @@ const props = Astro.props;
 		font-weight: 800;
 	}
 
-	/*
-	 * A narrow door, two across a phone, steps its title down a size. A
-	 * long word such as "Deterministic" runs about 6.5em in the title's
-	 * type, so once the door's content box is under 7em at the page's
-	 * size, the title takes --step--1. A word that still does not fit
-	 * breaks with a hyphen, or, in a browser without a hyphenation
-	 * dictionary, breaks anyway instead of crossing the door's edge.
-	 */
 	@container (inline-size < 7em) {
 		.door-title {
 			font-size: var(--step--1);
@@ -402,11 +318,6 @@ const props = Astro.props;
 		text-transform: uppercase;
 	}
 
-	/*
-	 * The parts of a read door, after the rules they override. The chip
-	 * would vanish into a face of its own color, so it turns over: the dark
-	 * partner becomes its face and the pastel its text.
-	 */
 	.door-open[data-read] .door-chips {
 		--accent: var(--ink);
 		--on-accent: var(--face);

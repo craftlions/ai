@@ -1,19 +1,11 @@
 ---
 import { ADVENT_YEAR } from "../lib/advent";
 
-/*
- * The doors a reader has read, kept in their own browser so the calendar
- * can show them standing open. Nothing leaves the browser, and every page
- * works the same when storage is empty or blocked. The key names the
- * season, so a later calendar on this site starts empty.
- */
 const readKey = `advent-of-ai-${ADVENT_YEAR}:read`;
-// The read doors the calendar has already swung open, each only once.
 const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 ---
 
 <script is:inline define:vars={{ readKey, revealedKey }}>
-	/** Door numbers from storage, or none when it is blocked or garbled. */
 	function load(key) {
 		try {
 			const days = JSON.parse(localStorage.getItem(key) ?? "[]");
@@ -29,14 +21,9 @@ const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 				key,
 				JSON.stringify([...days].sort((a, b) => a - b)),
 			);
-		} catch {
-			// Storage is blocked, so the calendar does not remember.
-		}
+		} catch {}
 	}
 
-	// A lesson counts as read once its end, the pager after the takeaway,
-	// scrolls into view. It reloads the record first, since another tab
-	// may have added a door meanwhile.
 	const end = document.querySelector("[data-door-end]");
 	if (end) {
 		const day = Number(end.getAttribute("data-door-end"));
@@ -50,10 +37,6 @@ const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 		observer.observe(end);
 	}
 
-	// A read door the calendar has not shown open yet starts shut and
-	// swings open once it is in view (see DoorCard). Doors that come into
-	// view together open in calendar order, a beat apart, but the last
-	// starts within three beats of the first however many there are.
 	function swingOpen(entries, observer) {
 		const seen = entries
 			.filter((entry) => entry.isIntersecting)
@@ -84,9 +67,6 @@ const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 
 	const shutDoors = new IntersectionObserver(swingOpen, { threshold: 0.6 });
 
-	// On the calendar, every door the reader has read is marked, along with
-	// its accessible name. Without motion a door simply stands open and
-	// counts as shown.
 	function showReadDoors() {
 		const read = load(readKey);
 		const revealed = load(revealedKey);
@@ -113,10 +93,6 @@ const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 		}
 	}
 
-	// The script sits after the doors and runs while the page is parsed, so
-	// a read door never paints closed and then flips. A page restored from
-	// the back-forward cache skips the parse, so it runs again then, for a
-	// door read in the meantime.
 	showReadDoors();
 	addEventListener("pageshow", (event) => {
 		if (event.persisted) showReadDoors();
