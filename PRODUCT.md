@@ -62,7 +62,8 @@ repo, so a door's title, summary and category cannot be read early.
   the Worker only through a deploy from a machine that has them.
 - **After the season.** From 2027 on, every door counts as open and the
   calendar stays up as an archive.
-- **Measurement.** Cloudflare Web Analytics runs on every page.
+- **Measurement.** Cloudflare Web Analytics runs on every page. Door
+  feedback votes live in D1.
 
 ## Capabilities and Constraints
 
@@ -85,6 +86,10 @@ repo, so a door's title, summary and category cannot be read early.
   with the Web Audio API, uses no audio files, and only plays after a press.
 - A 404 page.
 - Share images for the calendar and every door, open or sealed.
+- Door feedback after the takeaway: "Was this door useful?" with Yes or No,
+  then an optional level (too basic, about right, too advanced). Votes are
+  anonymous rows in D1 with no free text, no IP address and no cookie, and
+  each IP is rate limited without being stored.
 - A dev-only tool to preview any date or unlock every door: the Dev Bar. It
   exists only in `astro dev`; production has no way to open a door early.
 - Astro 7 on Cloudflare Workers at craftlions.ai. Browser target is Baseline

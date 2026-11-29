@@ -1,0 +1,126 @@
+---
+import { actions } from "astro:actions";
+import {
+	FEEDBACK_ERROR,
+	FEEDBACK_LEVEL_LABELS,
+	FEEDBACK_LEVELS,
+	FEEDBACK_STORAGE_KEY,
+	FEEDBACK_VOTE_LABELS,
+	FEEDBACK_VOTES,
+} from "../lib/feedback";
+import PillLink from "./PillLink.astro";
+
+interface Props {
+	day: number;
+}
+
+const { day } = Astro.props;
+const voted = Astro.getActionResult(actions.feedback.vote);
+const rated = Astro.getActionResult(actions.feedback.level);
+const step = rated?.data ? "done" : voted?.data ? "level" : "vote";
+const failed = Boolean(voted?.error ?? rated?.error);
+---
+
+<section
+	class="door-feedback"
+	aria-label="Feedback"
+	data-feedback={day}
+	data-feedback-key={FEEDBACK_STORAGE_KEY}
+>
+	<form
+		method="POST"
+		action={actions.feedback.vote}
+		data-feedback-step="vote"
+		hidden={step !== "vote"}
+	>
+		<input type="hidden" name="day" value={day}>
+		<fieldset class="feedback-group" tabindex="-1">
+			<legend class="feedback-question">Was this door useful?</legend>
+			<div class="cluster feedback-options">
+				{FEEDBACK_VOTES.map((vote) => (
+					<PillLink type="submit" name="vote" value={vote}>
+						{FEEDBACK_VOTE_LABELS[vote]}
+					</PillLink>
+				))}
+			</div>
+		</fieldset>
+	</form>
+
+	<form
+		method="POST"
+		action={actions.feedback.level}
+		data-feedback-step="level"
+		hidden={step !== "level"}
+	>
+		<input type="hidden" name="day" value={day}>
+		<input type="hidden" name="id" value={voted?.data?.id ?? ""}>
+		<fieldset class="feedback-group" tabindex="-1">
+			<legend class="feedback-question">Thanks. How was the level?</legend>
+			<div class="cluster feedback-options">
+				{FEEDBACK_LEVELS.map((level) => (
+					<PillLink type="submit" name="level" value={level}>
+						{FEEDBACK_LEVEL_LABELS[level]}
+					</PillLink>
+				))}
+			</div>
+		</fieldset>
+	</form>
+
+	<p
+		class="feedback-question"
+		data-feedback-step="done"
+		tabindex="-1"
+		hidden={step !== "done"}
+	>
+		Thanks for the feedback.
+	</p>
+
+	<p
+		class="feedback-status"
+		role="status"
+		data-feedback-status
+		data-error={FEEDBACK_ERROR}
+	>
+		{failed ? FEEDBACK_ERROR : ""}
+	</p>
+</section>
+
+<style>
+	.feedback-group {
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.feedback-question {
+		padding: 0;
+		font-family: var(--font-display);
+		font-weight: var(--font-display-weight);
+		font-size: var(--step-1);
+		line-height: var(--leading-display);
+		color: var(--color-ink);
+		text-wrap: balance;
+	}
+
+	.feedback-options {
+		--cluster-space: var(--space-xs);
+
+		margin-block-start: var(--space-s);
+	}
+
+	.feedback-status {
+		color: var(--color-silver);
+		font-size: var(--step--1);
+
+		&:not(:empty) {
+			margin-block-start: var(--space-s);
+		}
+	}
+</style>
+
+<script>
+	import { startDoorFeedback } from "../scripts/door-feedback";
+
+	startDoorFeedback();
+</script>

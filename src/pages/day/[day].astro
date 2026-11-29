@@ -5,6 +5,7 @@ import type { Door } from "../../lib/doors";
 import { render } from "astro:content";
 import Arrow from "../../components/Arrow.astro";
 import Chip from "../../components/Chip.astro";
+import DoorFeedback from "../../components/DoorFeedback.astro";
 import PillLink from "../../components/PillLink.astro";
 import ReadDoors from "../../components/ReadDoors.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
@@ -202,6 +203,8 @@ const creditParts = new Intl.ListFormat("en", { type: "conjunction" })
 								</p>
 							)}
 						</div>
+
+						<DoorFeedback day={props.entry.data.day} />
 
 						<nav
 							class="pager"

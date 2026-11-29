@@ -42,6 +42,11 @@ export default defineConfig({
 			IMAGES: bindings.images({}),
 			CF_VERSION_METADATA: bindings.versionMetadata(),
 			ASSETS: bindings.assets(),
+			FEEDBACK: bindings.d1({ name: "advent-feedback" }),
+			FEEDBACK_LIMIT: bindings.rateLimit({
+				namespace: "1001",
+				simple: { limit: 10, period: 60 },
+			}),
 		},
 	},
 });
