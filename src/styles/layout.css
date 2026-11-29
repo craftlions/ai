@@ -49,6 +49,27 @@
 	align-items: var(--cluster-align);
 }
 
+.with-sidebar {
+	--sidebar-space: var(--space-m);
+	--sidebar-width: auto;
+	--sidebar-content-min: 50%;
+
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sidebar-space);
+
+	& > :first-child {
+		flex-basis: var(--sidebar-width);
+		flex-grow: 1;
+	}
+
+	& > :last-child {
+		flex-basis: 0;
+		flex-grow: 999;
+		min-inline-size: var(--sidebar-content-min);
+	}
+}
+
 .cover {
 	--cover-space: var(--space-m);
 	--cover-min-block-size: 100dvh;
