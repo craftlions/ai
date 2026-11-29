@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!--
-	The craftlions wordmark, cut from logoWithText.svg without the lion icon.
-	The paths keep the lockup's coordinates, so the viewBox crops to the
-	letters: 36 units from the top of the f to the bottom of the round letters,
-	of which the lowercase x-height is 25.4.
--->
 <svg
 	width="211.4"
 	height="36"

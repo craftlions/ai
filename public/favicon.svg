@@ -1,27 +1,3 @@
-<!--
-	The craftlions lion in a Santa hat for the advent season.
-
-	The lion is the icon from src/assets/logoWithText.svg, path and gradient
-	unchanged, drawn in the lockup's coordinates. Every edge of it is vertical
-	or 30 degrees off horizontal, an isometric grid, and the hat is built on
-	the same grid:
-
-	- The brim is a band 22 units high laid along the left ear's top edge,
-	  the 30 degree line down from the ear tip at (182.8, 155.1), with
-	  vertical ends.
-	- The cone is an equilateral triangle, 76 units a side, standing on the
-	  brim. Its other two sides fall on the grid as well, a vertical and a
-	  30 degree line, so it leans 30 degrees to the right like a Santa hat.
-	- The pompom is a pointy-top hexagon centred on the cone's tip; its
-	  edges are grid lines too.
-
-	The tile is the site's paper colour, so the cream brim reads on light and
-	dark browser chrome alike. Its corners are 22.5% of its side. The lion
-	gets a 5 unit stroke in its own gradient: its walls are 8.6 units, under a
-	pixel at 16px, and the stroke keeps them visible there. The hat takes the
-	site's red, deep red and cream. An XML comment cannot hold a double
-	hyphen, so the token names are left out here.
--->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 	<title>craftlions ai</title>
 	<defs>
@@ -43,7 +19,6 @@
 
 	<rect width="240" height="240" rx="54" fill="#0a0a0a" />
 
-	<!-- Centres the lion and hat, 149 by 213 units with the stroke, in the tile. -->
 	<g transform="translate(-127 -74)">
 		<path
 			fill="url(#lion)"
@@ -53,16 +28,13 @@
 			d="M317.2,155.1 L317.2,268.9 L312.9,271.4 L295,281.7 L286.5,286.6 L277.9,281.7 L260.8,291.6 L258.6,292.9 L250,297.8 L241.4,292.9 L239.2,291.6 L230.7,286.6 L222.1,281.7 L213.6,286.6 L205,281.7 L187.1,271.4 L182.8,268.9 L182.8,155.1 L222.1,177.8 L230.7,182.7 L230.7,217.4 L239.2,222.3 L250,228.6 L260.8,222.3 L269.4,217.4 L269.4,182.7 L277.9,177.8 L317.2,155.1 Z M239.3,261.9 L245.7,258.1 L245.7,235.9 L239.3,232.2 L222.1,222.3 L222.1,187.7 L191.4,169.9 L191.4,263.9 L213.6,276.7 L239.3,261.9 Z M269.4,276.8 L260.8,271.8 L254.3,268.1 L250,265.6 L245.7,268.1 L239.3,271.8 L230.7,276.8 L235.8,279.7 L239.3,281.7 L247.8,286.7 L250,287.9 L252.2,286.7 L260.8,281.7 L269.4,276.8 Z M308.7,170 L278,187.7 L278,222.7 L269.4,227.5 L260.8,232.3 L254.3,236 L254.3,258.2 L260.8,262 L269.4,266.9 L278,271.9 L286.5,276.8 L308.7,264 L308.7,170 Z"
 		/>
 
-		<!-- Cone: equilateral, base on the brim, tip straight above its right end. -->
 		<polygon fill="url(#hat)" points="173.3,140.6 239.1,102.6 239.1,178.6" />
 
-		<!-- Brim: 22 units high along the ear's 30 degree edge, past the tip. -->
 		<polygon
 			fill="#f3ebc7"
 			points="170.7,139.1 241.7,180.1 241.7,202.1 170.7,161.1"
 		/>
 
-		<!-- Pompom: hexagon of radius 15 on the cone's tip at (239.1, 102.6). -->
 		<polygon
 			fill="#f3ebc7"
 			points="252.1,110.1 239.1,117.6 226.1,110.1 226.1,95.1 239.1,87.6 252.1,95.1"
