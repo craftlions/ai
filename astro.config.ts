@@ -3,6 +3,7 @@ import { defineConfig, fontProviders, svgoOptimizer } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
+import { doorGuardPlugin } from "./src/build/door-guard-plugin";
 import { adventDevPlugin } from "./src/dev/advent-dev-plugin";
 
 const targets = browserslistToTargets(browserslist());
@@ -57,7 +58,7 @@ export default defineConfig({
 		enabled: false,
 	},
 	vite: {
-		plugins: [adventDevPlugin()],
+		plugins: [adventDevPlugin(), doorGuardPlugin()],
 		css: {
 			transformer: "lightningcss",
 			lightningcss: { targets },
