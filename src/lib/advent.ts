@@ -10,7 +10,6 @@ const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export interface CalendarDate {
 	year: number;
-	/** 1-based month (1 = January, 12 = December). */
 	month: number;
 	day: number;
 }
@@ -29,7 +28,6 @@ export function getCategoryAccent(category: DoorCategory): CategoryAccent {
 	return CATEGORY_ACCENT[category];
 }
 
-/** Parse a YYYY-MM-DD calendar date strictly, rejecting rollover dates like 2026-02-31. */
 export function parseIsoDate(value: string): CalendarDate | null {
 	const match = ISO_DATE_RE.exec(value.trim());
 	if (!match) return null;
@@ -66,15 +64,6 @@ function getEnvAdventDate(): string | undefined {
 		: undefined;
 }
 
-/**
- * Resolves the effective UTC date used to determine which Advent doors are
- * unlocked at build time (or during `astro dev` with the Dev Bar).
- *
- * Precedence:
- * 1. Dev Bar override (`virtual:advent-dev-state`, dev only)
- * 2. `ADVENT_DATE` environment variable (`YYYY-MM-DD`, UTC)
- * 3. Current system UTC date
- */
 export function getEffectiveAdventDate(): EffectiveAdventDate {
 	const unlockAll = import.meta.env.DEV ? Boolean(devState?.unlockAll) : false;
 
@@ -117,7 +106,6 @@ export function getEffectiveAdventDate(): EffectiveAdventDate {
 	};
 }
 
-/** Highest door number (0..TOTAL_DOORS) unlocked naturally on `date` in UTC. */
 export function getNaturalUnlockedDay(
 	date: CalendarDate,
 	year = ADVENT_YEAR,
@@ -128,7 +116,6 @@ export function getNaturalUnlockedDay(
 	return Math.min(TOTAL_DOORS, Math.max(0, date.day));
 }
 
-/** The door number scheduled to open next, or null when all 25 doors are open. */
 export function getNextUnlockDay(
 	date: CalendarDate,
 	year = ADVENT_YEAR,
@@ -137,7 +124,6 @@ export function getNextUnlockDay(
 	return unlocked < TOTAL_DOORS ? unlocked + 1 : null;
 }
 
-/** Today's active Advent door (1..25) during December, or null outside Dec 1–25. */
 export function getTodayDoorNumber(
 	date: CalendarDate,
 	year = ADVENT_YEAR,
@@ -174,7 +160,6 @@ export function isDoorUnlocked(
 	return getDoorStatus(doorDay, effective, year) !== "locked";
 }
 
-/** Whole UTC days remaining until `year-12-{doorDay}`. Returns 0 if already reached. */
 export function daysUntilDoor(
 	doorDay: number,
 	date: CalendarDate,
@@ -186,16 +171,10 @@ export function daysUntilDoor(
 	return Math.round((targetUtc - todayUtc) / DAY_MS);
 }
 
-/**
- * A door's page path. Each door is built as `/day/N/index.html`, so its URL
- * ends in a slash. A link without it is answered with a redirect, and the
- * reader waits a round trip before the door starts to load.
- */
 export function getDoorPath(doorDay: number): string {
 	return `/day/${doorDay}/`;
 }
 
-/** Exact UTC timestamp (ms) when a door unlocks (`YYYY-12-DDT00:00:00Z`). */
 export function getDoorUnlockIso(doorDay: number, year = ADVENT_YEAR): string {
 	const dd = String(doorDay).padStart(2, "0");
 	return `${year}-12-${dd}T00:00:00Z`;

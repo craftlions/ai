@@ -13,11 +13,6 @@ export const DOOR_CATEGORIES = [
 
 export type DoorCategory = (typeof DOOR_CATEGORIES)[number];
 
-/**
- * Each category owns exactly one color from the site palette.
- * Red is reserved for "now" (live dot, today); indigo is reserved for
- * pressable controls. Neither is used as a category accent.
- */
 export const CATEGORY_ACCENT = {
 	prompting: "sky",
 	agents: "purple",
@@ -33,8 +28,6 @@ const doors = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/doors" }),
 	schema: z.object({
 		day: z.number().int().min(1).max(25),
-		// A spaced em dash stays with the word before it, so a wrapped title
-		// never starts a line with the dash.
 		title: z
 			.string()
 			.min(1)

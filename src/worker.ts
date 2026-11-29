@@ -5,7 +5,6 @@ export default {
 	async fetch(request, env, ctx) {
 		const state = new FetchState(request);
 
-		// Static files come straight from the ASSETS binding.
 		const asset = await cf(state, env, ctx);
 		if (asset) return asset;
 

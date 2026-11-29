@@ -72,8 +72,6 @@ function invalidateVirtualModule(server: ViteDevServer) {
 				env.runner.evaluatedModules.invalidateModule(runnerMod);
 			}
 		}
-		// Signal Astro's dev server / prerender runner to clear its route cache so
-		// `getStaticPaths()` re-evaluates with the updated simulated date.
 		if (name !== "client") {
 			env.hot.send("astro:content-changed", {});
 		}
@@ -87,17 +85,6 @@ function sendJson(res: ServerResponse, status: number, body: unknown) {
 	res.end(JSON.stringify(body));
 }
 
-/**
- * Dev-only Vite plugin powering the custom Advent Dev Bar.
- *
- * In `astro dev`, exposes a virtual module `virtual:advent-dev-state` and a
- * local endpoint at `/__advent-dev/state` so the dev bar can override the
- * simulated UTC date and unlock-all flag without touching production code or
- * requiring SSR on prerendered routes.
- *
- * In `astro build`, `devState` compiles to a constant `null` and is completely
- * dead-code eliminated.
- */
 export function adventDevPlugin(): Plugin {
 	let isServe = false;
 	const state: AdventDevState = {
