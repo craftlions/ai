@@ -41,6 +41,10 @@ export function formatUtcDayAndTime(iso: string): string {
 	return `${formatDayAndTime(new Date(iso), { timeZone: "UTC" })} UTC`;
 }
 
+export function formatUtcDay(iso: string): string {
+	return formatDay(new Date(iso), "UTC");
+}
+
 export function formatUtcPhrase(iso: string): string {
 	const date = new Date(iso);
 	return `on ${formatDay(date, "UTC")} at ${formatTime(date, { timeZone: "UTC" })} UTC`;

@@ -13,6 +13,9 @@ is the only source of build targets.
   shows doors sets `export const prerender = false`.
 - No production clock override. The Dev Bar is dev only.
 - A door's images are public under `/_astro/` before the door opens.
+- Share images render on demand in `src/lib/og-card.ts`. `/og/<n>.png`
+  reads its door through `getOpenDoors()` and 404s while it is sealed. The
+  sealed card shows only the number and the unlock date.
 
 ## CSS
 

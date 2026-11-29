@@ -45,8 +45,9 @@ the Worker opens each door at 00:00 UTC on its day.
 ```text
 src/
 ├── worker.ts          Worker entrypoint: static assets, then Astro
-├── pages/             The calendar and the doors, rendered on demand
+├── pages/             The calendar, the doors and their share images, on demand
 ├── lib/doors.ts       The only reader of door content; returns open doors
+├── lib/og-card.ts     Share cards rendered with Takumi from styles/og.css
 ├── build/             Build check that keeps door content out of assets
 ├── content/doors/     Private lessons, ignored by git
 ├── scripts/           Christmas countdown and the Web Audio sound
