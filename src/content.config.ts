@@ -36,6 +36,14 @@ const doors = defineCollection({
 		category: z.enum(DOOR_CATEGORIES),
 		readingTime: z.string().default("3 min read"),
 		takeaway: z.string().min(1),
+		credits: z
+			.array(
+				z.object({
+					name: z.string().min(1),
+					url: z.url().optional(),
+				}),
+			)
+			.default([]),
 	}),
 });
 

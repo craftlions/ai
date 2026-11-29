@@ -82,6 +82,15 @@ const props = entry
 		};
 const rendered = props.kind === "open" ? await render(props.entry) : null;
 const Content = rendered?.Content;
+
+const credits = entry?.data.credits ?? [];
+const creditUrls = credits.map((credit) => credit.url);
+const creditParts = new Intl.ListFormat("en", { type: "conjunction" })
+	.formatToParts(credits.map((credit) => credit.name))
+	.map((part) => ({
+		text: part.value,
+		url: part.type === "element" ? creditUrls.shift() : undefined,
+	}));
 ---
 
 {props.kind === "sealed" ? (
@@ -178,10 +187,21 @@ const Content = rendered?.Content;
 
 						<article class="stack prose">{Content && <Content />}</article>
 
-						<aside class="box stack callout-takeaway" aria-label="Takeaway">
-							<p class="callout-label">Takeaway</p>
-							<p class="callout-text">{props.entry.data.takeaway}</p>
-						</aside>
+						<div class="stack article-end">
+							<aside class="box stack callout-takeaway" aria-label="Takeaway">
+								<p class="callout-label">Takeaway</p>
+								<p class="callout-text">{props.entry.data.takeaway}</p>
+							</aside>
+
+							{creditParts.length > 0 && (
+								<p class="credits">
+									<span class="credits-label">Inspired by</span>{" "}
+									{creditParts.map((part) =>
+										part.url ? <a href={part.url}>{part.text}</a> : part.text,
+									)}
+								</p>
+							)}
+						</div>
 
 						<nav
 							class="pager"
@@ -411,6 +431,35 @@ const Content = rendered?.Content;
 		border-color: color-mix(in oklch, var(--accent) 45%, var(--color-paper));
 		border-radius: var(--space-2xs);
 		background-color: color-mix(in oklch, var(--accent) 9%, var(--color-paper));
+	}
+
+	.article-end {
+		--stack-space: var(--space-s);
+	}
+
+	.credits {
+		color: var(--color-silver);
+		font-size: var(--step--1);
+
+		& a {
+			color: var(--color-ink);
+			text-decoration: underline;
+			text-decoration-color: var(--accent);
+			text-decoration-thickness: var(--border-medium);
+			text-underline-offset: 0.2em;
+
+			&:focus-visible {
+				outline: var(--border-thick) solid var(--color-focus);
+				outline-offset: var(--border-medium);
+			}
+		}
+	}
+
+	.credits-label {
+		font-size: var(--step--2);
+		font-weight: 800;
+		letter-spacing: var(--label-tracking);
+		text-transform: uppercase;
 	}
 
 	.callout-label {
