@@ -1,6 +1,7 @@
 # craftlions ai
 
-The splash page for [craftlions.ai](https://craftlions.ai). An
+Advent of AI 2026 at
+[advent.craftlions.ai/2026](https://advent.craftlions.ai/2026/). An
 [Astro](https://astro.build) site that runs on Cloudflare Workers.
 
 ## Setup

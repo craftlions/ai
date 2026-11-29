@@ -3,7 +3,7 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
 	accountId: "1dc7f5dfd6f1830ea5b903d051c6d624",
 	worker: {
-		name: "craftlions-ai",
+		name: "advent-craftlions-ai",
 		compatibilityDate: "2026-11-27",
 		compatibilityFlags: [
 			"nodejs_compat",
@@ -37,7 +37,7 @@ export default defineConfig({
 				headSamplingRate: 1,
 			},
 		},
-		domains: ["craftlions.ai"],
+		domains: ["advent.craftlions.ai"],
 		env: {
 			IMAGES: bindings.images({}),
 			CF_VERSION_METADATA: bindings.versionMetadata(),

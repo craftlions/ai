@@ -21,8 +21,8 @@ short lesson, and leave. Each door records its own reading time.
 
 ## Product Purpose
 
-Advent of AI 2026 on craftlions.ai: 24 practical AI engineering lessons, one
-door a day, unlocking at 00:00 UTC from December 1 to 24.
+Advent of AI 2026 at advent.craftlions.ai/2026: 24 practical AI engineering
+lessons, one door a day, unlocking at 00:00 UTC from December 1 to 24.
 
 It serves three goals in a fixed order:
 
@@ -92,8 +92,8 @@ repo, so a door's title, summary and category cannot be read early.
   each IP is rate limited without being stored.
 - A dev-only tool to preview any date or unlock every door: the Dev Bar. It
   exists only in `astro dev`; production has no way to open a door early.
-- Astro 7 on Cloudflare Workers at craftlions.ai. Browser target is Baseline
-  Widely available.
+- Astro 7 on Cloudflare Workers at advent.craftlions.ai/2026. Browser target
+  is Baseline Widely available.
 
 **Planned, not built**
 
