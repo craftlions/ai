@@ -7,4 +7,12 @@ steps {
   ["biome"] = (Builtins.biome) {
     glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.md", "**/*.mjs", "**/*.svg", "**/*.ts", "**/*.yaml")
   }
+  ["no-comments"] {
+    glob = List("**/*.astro", "**/*.css", "**/*.js", "**/*.json", "**/*.jsonc", "**/*.mjs", "**/*.svg", "**/*.ts")
+    exclude = List(".agents", ".claude/agents", ".claude/skills", ".impeccable", "skills-lock.json")
+    check = "node lint/no-comments.ts {{files}}"
+    fix = "node lint/no-comments.ts --write {{files}}"
+    stage = "lint/no-comments.baseline.json"
+    diagnostic_format = "gcc"
+  }
 }

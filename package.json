@@ -21,11 +21,15 @@
 		"lightningcss": "1.33.0"
 	},
 	"devDependencies": {
+		"@astrojs/compiler-rs": "0.5.3",
 		"@astrojs/ts-content-mapper": "0.2.0",
 		"@biomejs/biome": "2.6.9",
 		"@cloudflare/vite-plugin": "2.0.0-rc.6",
+		"@types/css-tree": "3.2.0",
 		"@types/node": "26.6.11",
 		"cf": "1.0.0-rc.6",
+		"css-tree": "3.2.1",
+		"oxc-parser": "0.160.0",
 		"typescript": "7.1.0-dev.20261127.1",
 		"update-browserslist-db": "1.4.0"
 	},

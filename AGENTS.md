@@ -56,8 +56,8 @@ Vite's `build.cssTarget`, which the CSS minifier uses.
 ## Derived values
 
 Design the rule, not the instance. A component declares a few parameters and
-derives every other size from them in `calc()`, with a comment that says why.
-No magic numbers. The sound toggle in `src/components/SoundtrackToggle.astro`
+derives every other size from them in `calc()`, named so the derivation reads
+without a comment. No magic numbers. The sound toggle in `src/components/SoundtrackToggle.astro`
 and the pill link in `src/components/PillLink.astro` are worked examples.
 
 - Optical padding: line boxes carry empty half-leading above the capitals and
@@ -86,3 +86,13 @@ and the pill link in `src/components/PillLink.astro` are worked examples.
 - Glyphs center on their centroid, not their bounding box, such as a play
   triangle in a circle.
 - Size relative to the text: `lh`, `cap` and `ex` units, `em` padding.
+
+## Comments
+
+Code has no comments: `.astro`, `.ts`, `.mjs`, `.js`, `.css`, `.json`,
+`.jsonc` and `.svg` files. `lint/no-comments.ts` reads each file with its own
+parser (`@astrojs/compiler-rs`, `oxc-parser`, css-tree's tokenizer) and hk
+runs it on every commit. `lint/no-comments.baseline.json` holds the comments
+a file may still have, and the count only goes down: the pre-commit hook
+lowers it with `node lint/no-comments.ts --write`. Put a lint suppression in
+a `biome.jsonc` override, not a `biome-ignore` comment.
