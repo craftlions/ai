@@ -2,10 +2,9 @@
 import { ADVENT_YEAR } from "../lib/advent";
 
 const readKey = `advent-of-ai-${ADVENT_YEAR}:read`;
-const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 ---
 
-<script is:inline define:vars={{ readKey, revealedKey }}>
+<script is:inline define:vars={{ readKey }}>
 	function load(key) {
 		try {
 			const days = JSON.parse(localStorage.getItem(key) ?? "[]");
@@ -37,59 +36,15 @@ const revealedKey = `advent-of-ai-${ADVENT_YEAR}:revealed`;
 		observer.observe(end);
 	}
 
-	function swingOpen(entries, observer) {
-		const seen = entries
-			.filter((entry) => entry.isIntersecting)
-			.map((entry) => entry.target)
-			.sort(
-				(a, b) =>
-					Number(a.getAttribute("data-door")) -
-					Number(b.getAttribute("data-door")),
-			);
-		if (seen.length === 0) return;
-		const shown = load(revealedKey);
-		const beat = Math.min(1, 3 / Math.max(1, seen.length - 1));
-		seen.forEach((door, order) => {
-			observer.unobserve(door);
-			shown.add(Number(door.getAttribute("data-door")));
-			door.style.setProperty("--reveal-order", String(order * beat));
-			door.setAttribute("data-reveal", "open");
-			const settle = (event) => {
-				if (event.animationName !== "door-swing") return;
-				door.removeEventListener("animationend", settle);
-				door.removeAttribute("data-reveal");
-				door.style.removeProperty("--reveal-order");
-			};
-			door.addEventListener("animationend", settle);
-		});
-		save(revealedKey, shown);
-	}
-
-	const shutDoors = new IntersectionObserver(swingOpen, { threshold: 0.6 });
-
 	function showReadDoors() {
 		const read = load(readKey);
-		const revealed = load(revealedKey);
-		const swing = matchMedia("(prefers-reduced-motion: no-preference)").matches;
 		for (const door of document.querySelectorAll(
 			"[data-door]:not([data-read])",
 		)) {
-			const day = Number(door.getAttribute("data-door"));
-			if (!read.has(day)) continue;
+			if (!read.has(Number(door.getAttribute("data-door")))) continue;
 			door.toggleAttribute("data-read", true);
 			const label = door.getAttribute("data-read-label");
 			if (label) door.setAttribute("aria-label", label);
-
-			if (door.getAttribute("data-status") !== "past" || revealed.has(day)) {
-				continue;
-			}
-			if (swing) {
-				door.setAttribute("data-reveal", "shut");
-				shutDoors.observe(door);
-			} else {
-				revealed.add(day);
-				save(revealedKey, revealed);
-			}
 		}
 	}
 

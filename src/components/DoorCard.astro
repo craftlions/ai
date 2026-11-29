@@ -66,7 +66,6 @@ const props = Astro.props;
 		]}
 		data-accent={props.accent}
 		data-door={props.day}
-		data-status={props.status}
 		aria-label={`Door ${props.day}${props.status === "today" ? ", today" : ""}: ${props.title}`}
 		data-read-label={`Door ${props.day}${props.status === "today" ? ", today" : ""}, already read: ${props.title}`}
 	>
@@ -191,54 +190,6 @@ const props = Astro.props;
 		border-color: var(--face);
 		background-color: var(--face);
 		color: var(--ink);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.door[data-reveal] {
-			position: relative;
-			z-index: 1;
-
-			&::before {
-				content: attr(data-door);
-				position: absolute;
-				inset: calc(var(--door-border) * -1);
-				padding: calc(
-						var(--p) +
-						var(--chip-block-size) +
-						var(--stack-space) -
-						var(--half-leading)
-					)
-					var(--p);
-				border: var(--door-border) solid
-					color-mix(in oklch, var(--accent) 45%, var(--color-paper));
-				border-radius: var(--r);
-				background-color: color-mix(
-					in oklch,
-					var(--color-ink) 3.5%,
-					var(--color-paper)
-				);
-				color: var(--color-ink);
-				font-family: var(--font-display);
-				font-weight: var(--font-display-weight);
-				font-size: var(--step-5);
-				line-height: 1;
-				transform: perspective(600cqi) rotateY(0deg);
-				transform-origin: left center;
-				backface-visibility: hidden;
-			}
-		}
-
-		.door[data-reveal="open"]::before {
-			animation: door-swing calc(var(--duration) * 4)
-				cubic-bezier(0.32, 0, 0.67, 0)
-				calc(var(--duration) * (2 + var(--reveal-order, 0))) forwards;
-		}
-	}
-
-	@keyframes door-swing {
-		to {
-			transform: perspective(600cqi) rotateY(-90deg);
-		}
 	}
 
 	.door-today {
