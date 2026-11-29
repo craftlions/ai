@@ -9,6 +9,11 @@ is the only source of build targets.
 
 - The repo is public. Lessons live in `src/content/doors/`, which git
   ignores. Never commit, move or quote one.
+- Never create, overwrite, edit or delete a file in `src/content/doors/`,
+  not even a test placeholder. The folder has no git history, so a write
+  there cannot be undone. Test with the lessons that are there and the Dev
+  Bar. `.claude/hooks/protect-doors.ts` blocks these writes for Claude Code
+  unless the session starts with `ADVENT_DOORS_WRITABLE=1`.
 - Read doors only through `getOpenDoors()` in `src/lib/doors.ts`. A page that
   shows doors sets `export const prerender = false`.
 - No production clock override. The Dev Bar is dev only.
